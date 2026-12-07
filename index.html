@@ -749,7 +749,8 @@ async function clsExists(c){
   if(fbReady)await fbReady;if(!fb)return true;
   try{const q=await fb.fs.getDocs(fb.fs.query(fb.fs.collection(fb.db,'classes',c,'players'),fb.fs.limit(1)));return !q.empty}catch(e){return true}
 }
-async function okCls(c){return !c||await clsExists(c)||confirm('Třída '+c+' ještě neexistuje.\n\nOpravdu chceš založit novou třídu? Jestli se chceš přidat ke spolužákům, dej Zrušit a zkontroluj kód třídy.')}
+let linkCls='';
+async function okCls(c){return !c||c===linkCls||await clsExists(c)||confirm('Třída '+c+' ještě neexistuje.\n\nOpravdu chceš založit novou třídu? Jestli se chceš přidat ke spolužákům, dej Zrušit a zkontroluj kód třídy.')}
 const cleanRow=d=>({id:d.id,name:String((d.data().name)||'?').slice(0,20),av:AVS[d.data().av]?d.data().av:'kote',ph:typeof d.data().ph==='string'&&d.data().ph.length<60000&&/^[A-Za-z0-9+/=]+$/.test(d.data().ph)?d.data().ph:null,best:Math.max(0,Math.min(100000,+d.data().best||0)),gal:(Array.isArray(d.data().gal)?d.data().gal:[]).slice(-200).filter(x=>x&&typeof x.p==='string').map(x=>({p:x.p,t:String(x.t||'')}))});
 function listen(){
   if(unsub){unsub();unsub=null}
@@ -796,9 +797,10 @@ $('joinForm').addEventListener('submit',async e=>{
 });
 
 /* ---------- start ---------- */
-try{const u=normCls(new URLSearchParams(location.search).get('trida'));if(u){S.lastCls=u;$('joinCls').value=u}}catch(e){}
+try{const u=normCls(new URLSearchParams(location.search).get('trida'));if(u){S.lastCls=u;linkCls=u;$('joinCls').value=u}}catch(e){}
 S.players.forEach(ensure);
 if(!P())S.active=S.players[0]?S.players[0].id:null;
+if(linkCls&&P()&&!P().cls){P().cls=linkCls;save()}
 fbReady=initFb();
 if(P()){renderAll();const p=P();if(p.lives<=0)showDead();else if(p.fin&&!p.saved)showCele()}
 else{lay.innerHTML=layers(PICS[0],false).replace(/class="pc" style="fill:[^"]+"/g,'class="pc" style="fill:url(#dots)"');showIntro()}
