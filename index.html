@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Počítací omalovánky</title>
+<meta name="claude:search" content="Hra omalovánky podle příkladů pro první třídu: jednorožec, koťátko, princezna, srdíčkové balónky a zajíček jsou rozdělené na políčka s příklady na sčítání a odčítání do deseti. Hráč si vybere zvířecího avatara, klikne na políčko, spočítá příklad a vybere barvu s výsledkem, sbírá body a pohlednice. Měkký hravý dětský vzhled s pěti životy, kostříkem po chybách a žebříčkem hráčů.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+/* VOICE: měkký, hravý, jako hračka pro prvňáčka; velké cíle, žádný stres
+   IDEA: krabice s barvami a album pohlednic; tlačítka jsou kapky barvy, které se zmáčknou
+   PICTURE: velký obrázek k vybarvení, vedle něj avatar, který se ptá na příklad v bublině
+   COLOUR and TYPE: žvýkačkově růžový papír, švestkový inkoust, šeříková, mátová a máslová; Fredoka
+   LAYOUT: lišta hráče nahoře, obrázek vlevo, bublina, kapky a žebříček vpravo; na telefonu pod sebou */
+:root{color-scheme:light;--bg:#ffeaf4;--ink:#3d2b56;--soft:#8a76a3;--card:#fff;--accent:#ff5fa2;--lilac:#b9a6ff;--mint:#9ee6cf;--butter:#ffe38a;--edge:#f6c4dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:500 17px/1.45 Fredoka,"Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background:radial-gradient(420px 320px at 8% 6%,#e8ddff 0,transparent 70%),radial-gradient(380px 300px at 96% 18%,#d6f6ea 0,transparent 70%),radial-gradient(460px 360px at 70% 102%,#fff1bf 0,transparent 70%),var(--bg) fixed}
+button,input{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent}
+.btn{min-height:48px;padding:8px 20px;border-radius:999px;border:0;background:#fff;box-shadow:0 4px 0 var(--edge);cursor:pointer;font-weight:600;font-size:16px;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.btn.main{background:var(--accent);color:#fff;box-shadow:0 5px 0 #d93f82;font-size:18px}
+.btn.main:active{box-shadow:0 2px 0 #d93f82}
+button:focus-visible,input:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(12px,3vw,28px) max(4vw,12px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:12px}
+.pill{background:#fff;border-radius:999px;box-shadow:0 4px 0 var(--edge);min-height:56px;display:flex;align-items:center}
+.chip{gap:10px;padding:4px 18px 4px 5px;border:0;cursor:pointer;text-align:start;line-height:1.05}
+.chip small,.score small,.pile small{display:block;color:var(--soft);font-size:14px;font-weight:500}
+.chip b{font-size:19px;font-weight:700}
+.av{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#f3e9ff}
+.av svg,.av img{width:100%;height:100%;display:block;object-fit:cover}
+.lives{gap:1px;padding:4px 12px}
+.lives span{display:block}
+.lives svg{width:34px;height:34px;display:block}
+.lives .lost{animation:spin .6s}
+@keyframes spin{0%{transform:scale(1.7) rotate(-30deg)}60%{transform:scale(.8) rotate(12deg)}}
+.score{padding:4px 20px;line-height:1.05;display:block;align-content:center}
+.score b{font-size:24px;font-weight:700;margin-right:6px}
+.score .row2{display:flex;align-items:baseline}
+.pop{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.3)}}
+.pile{margin-left:auto;gap:10px;border:0;padding:6px 18px 6px 10px;cursor:pointer}
+.pile.bump{animation:bump .5s}
+.stack{position:relative;width:60px;height:44px;flex:none}
+.stack>*{position:absolute;inset:0;background:#fff;border-radius:6px;padding:2px;overflow:hidden;box-shadow:0 2px 5px rgba(61,43,86,.25)}
+.stack svg{width:100%;height:100%;display:block;border-radius:4px}
+.stack .empty{box-shadow:none;border:2.5px dashed #e2b6cf;background:transparent}
+.pile b{font-size:22px;font-weight:700}
+.pile span{text-align:start;line-height:1.05}
+h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:6px 0 2px;font-weight:700;text-wrap:balance;letter-spacing:-.01em}
+.sub{margin:0 0 12px;color:var(--soft)}
+.bar{height:16px;border-radius:999px;background:#fff;box-shadow:inset 0 2px 0 #f3d5e4;overflow:hidden;margin-bottom:16px;padding:3px}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#ff7b7b,#ffb36b,#ffe066,#7fdc8f,#7cc4ff,#b48cff);transition:width .5s}
+@media(max-width:600px){.pile{margin-left:0}.lives svg{width:27px;height:27px}.chip b{font-size:17px}}
+</style>
+<div class="wrap">
+<div class="top">
+  <button class="pill chip" id="whoBtn" aria-label="Změnit hráče"><span class="av" id="pAv"></span><span><small>Hraje</small><b id="pName">…</b></span></button>
+  <div class="pill lives" id="lives" aria-label="Životy"></div>
+  <div class="pill score" aria-live="polite"><small>Body</small><span class="row2"><b id="score">0</b><small id="best">nejvíc 0</small></span></div>
+  <button class="pill pile" id="pile" aria-label="Moje pohlednice"><span class="stack" id="stack"></span><span><small>Pohlednice</small><b id="pileN">0</b></span></button>
+</div>
+<h1 id="picName">Jednorožec a duha</h1>
+<p class="sub">Klikni na políčko, spočítej příklad a vyber kapku se stejným číslem.</p>
+<div class="bar" aria-hidden="true"><i id="barI"></i></div>
+
+<style>
+.game{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+.pic{position:relative;background:#fff;border-radius:32px;padding:12px;box-shadow:0 8px 0 var(--edge)}
+.pic svg{display:block;width:100%;height:auto;border-radius:22px}
+.reg,.pc{stroke:#3d2b56;stroke-width:2.5;stroke-linejoin:round}
+.reg{cursor:pointer;outline:none;transform-box:fill-box}
+.reg.sel{stroke:#ff3d8f;stroke-width:6;animation:pulse .9s ease-in-out infinite alternate}
+.reg.done{cursor:default}
+.reg.shake{animation:shake .4s}
+.reg:focus-visible{stroke:#4f9dff;stroke-width:6}
+@keyframes pulse{to{stroke:#ffb0d4}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.lab{font:600 15px Fredoka,"Baloo 2",system-ui,sans-serif;fill:#3d2b56;stroke:#fff;stroke-width:4.5;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.lab.sm{font-size:12.5px}.lab.hide{display:none}
+.deco{pointer-events:none}
+</style>
+<div class="game">
+<div class="pic">
+  <svg id="art" viewBox="0 0 600 450" role="img" aria-label="Obrázek rozdělený na políčka s příklady">
+    <defs><pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fffcfa"/><circle cx="5" cy="5" r="1.2" fill="#f0dde8"/></pattern></defs>
+    <g id="layers"></g><g id="labels"></g>
+  </svg>
+</div>
+
+<style>
+.side{display:grid;gap:16px}
+.task{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start}
+.task .av{width:64px;height:64px;box-shadow:0 4px 0 var(--edge);background:#fff}
+.bubble{position:relative;background:#fff;border-radius:26px;padding:14px 18px 16px;box-shadow:0 5px 0 var(--edge);min-height:148px}
+.bubble::before{content:"";position:absolute;left:-10px;top:22px;width:22px;height:22px;background:#fff;transform:rotate(45deg);border-radius:4px}
+.hint{margin:0;color:var(--soft);font-size:16px;position:relative}
+.q{font-size:clamp(36px,6vw,50px);font-weight:700;line-height:1.1;margin:2px 0 4px;white-space:nowrap;position:relative}
+.fb{min-height:1.5em;font-weight:600;font-size:17px;position:relative}
+.fb.ok{color:#1f9e6e}.fb.bad{color:#e0436b}
+#nextBtn{display:none;margin-top:10px}
+.pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;background:#fff;border-radius:28px;padding:14px 10px 10px;box-shadow:0 5px 0 var(--edge)}
+.col{display:grid;justify-items:center;gap:2px;border:0;background:none;cursor:pointer;padding:2px 0;border-radius:16px}
+.drop{width:58px;height:58px;border-radius:50% 50% 50% 50%/56% 56% 44% 44%;display:grid;place-items:center;font-weight:700;font-size:25px;color:#3d2b56;box-shadow:inset -5px -6px 0 rgba(0,0,0,.12),inset 5px 5px 0 rgba(255,255,255,.45),0 4px 0 rgba(61,43,86,.18);transition:transform .1s}
+.drop.w{box-shadow:inset -5px -6px 0 rgba(61,43,86,.08),0 0 0 2.5px #eadcf0,0 4px 0 rgba(61,43,86,.15)}
+.col:hover .drop{transform:translateY(-3px) rotate(-4deg)}
+.col:active .drop{transform:scale(.9)}
+.col .nm{font-size:14px;font-weight:600;color:var(--soft)}
+.board{background:#fff;border-radius:28px;padding:16px 16px 14px;box-shadow:0 5px 0 var(--edge)}
+.board h2{font-size:21px;margin:0 0 8px;line-height:1.1;font-weight:700}
+.board ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.board li{display:grid;grid-template-columns:24px 38px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 10px 4px 6px;border-radius:999px}
+.board li.me{background:#fff0f7}
+.board .av{width:38px;height:38px}
+.board .rk{font-weight:700;text-align:center;color:var(--soft)}
+.board li:first-child .rk{color:#e8a400}
+.board .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .pts{text-align:right;font-weight:700;white-space:nowrap;line-height:1.05}.board .pts small{display:block;font-weight:500;color:var(--soft);font-size:13px}
+.board p{margin:8px 0 0;color:var(--soft);font-size:14px}
+.join{display:flex;gap:8px;margin-top:10px}.join[hidden]{display:none}.join input{flex:1;min-height:48px;border-radius:999px;border:3px solid #f3d5e4;padding:4px 16px;font-size:16px;text-transform:uppercase}
+.net{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c9bcd6;margin-right:6px;vertical-align:1px}.net.on{background:#2fc28a}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:900px){.game{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.drop{width:50px;height:50px;font-size:22px}.col .nm{font-size:12.5px}}
+</style>
+<div class="side">
+  <div class="task" aria-live="polite">
+    <span class="av" id="tAv" aria-hidden="true"></span>
+    <div class="bubble">
+      <p class="hint" id="hint">Vyber políčko v obrázku.</p>
+      <div class="q" id="q">?</div>
+      <div class="fb" id="fb"></div>
+      <button class="btn main" id="nextBtn">Další obrázek</button>
+    </div>
+  </div>
+  <div class="pal" id="pal"></div>
+  <div class="board"><h2 id="boardH">Žebříček</h2><ol id="board"></ol><p id="boardNote"></p><form class="join" id="joinForm" hidden><input type="text" id="joinCls" maxlength="24" placeholder="Kód třídy" autocomplete="off" aria-label="Kód třídy"><button class="btn" type="submit">Připojit</button></form></div>
+  <div class="tools">
+    <button class="btn" id="galBtn">Galerie pohlednic</button>
+    <button class="btn" id="snd" aria-pressed="true">Zvuk zapnutý</button>
+  </div>
+</div>
+</div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;background:rgba(92,58,120,.45);overflow:auto}
+.ov.on{display:grid}
+.box{position:relative;background:#fff;color:var(--ink);border-radius:36px;padding:clamp(20px,4vw,32px);width:min(560px,100%);text-align:center;box-shadow:0 10px 0 var(--edge),0 24px 60px rgba(61,43,86,.3);animation:pop .45s cubic-bezier(.3,1.5,.5,1)}
+.box h2{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0 0 6px;font-weight:700}
+.box p{margin:4px 0 12px}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.card{background:#fff;border-radius:14px;padding:10px 10px 6px;box-shadow:0 10px 24px rgba(61,43,86,.22);transform:rotate(-3deg);margin:8px auto 16px;width:min(380px,90%)}
+.card svg{display:block;width:100%;height:auto;border-radius:8px}
+.card i{display:block;font-style:normal;color:#3d2b56;font-weight:600;font-size:15px;padding-top:5px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:21}
+.conf i{position:absolute;top:-20px;width:12px;height:12px;border-radius:50%;animation:fall linear infinite}
+.conf i:nth-child(3n){border-radius:3px;height:16px}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.fly{position:fixed;z-index:30;transition:transform .9s cubic-bezier(.5,-.2,.4,1);transform-origin:0 0;pointer-events:none}
+.skel{width:170px;height:auto;display:block;margin:0 auto}
+.skel .arm{transform-box:fill-box;animation:wave .7s ease-in-out infinite alternate}
+.skel .armL{transform-origin:100% 100%}.skel .armR{transform-origin:0 100%;animation-delay:.35s}
+.skel .head{transform-box:fill-box;transform-origin:50% 100%;animation:nod 1.4s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+@keyframes nod{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+</style>
+<div class="ov" id="cele" role="dialog" aria-modal="true" aria-labelledby="celeH">
+  <div class="box">
+    <h2 id="celeH">Hurá, hotovo!</h2>
+    <p id="celeP">Vybarvila jsi celý obrázek. Tady je tvoje pohlednice.</p>
+    <div class="card" id="celeCard"></div>
+    <p><b>Chceš další obrázek?</b></p>
+    <div class="row"><button class="btn main" id="celeYes">Ano, další obrázek</button><button class="btn" id="celeNo">Teď ne, jen ji ulož</button></div>
+  </div>
+</div>
+<div class="conf" id="conf" hidden></div>
+
+<div class="ov" id="dead" role="dialog" aria-modal="true" aria-labelledby="deadH">
+  <div class="box">
+    <svg class="skel" viewBox="0 0 200 250" aria-hidden="true">
+      <g stroke-linecap="round" fill="none">
+        <g stroke="#3d2b56" stroke-width="13"><path d="M100,100 V175"/><path d="M76,118 Q100,108 124,118 M74,136 Q100,126 126,136 M78,154 Q100,145 122,154"/><path d="M100,175 L78,236 M100,175 L122,236"/></g>
+        <g stroke="#fff" stroke-width="8"><path d="M100,100 V175"/><path d="M76,118 Q100,108 124,118 M74,136 Q100,126 126,136 M78,154 Q100,145 122,154"/><path d="M100,175 L78,236 M100,175 L122,236"/></g>
+        <g class="arm armL"><path d="M84,110 L50,72" stroke="#3d2b56" stroke-width="13"/><path d="M84,110 L50,72" stroke="#fff" stroke-width="8"/><circle cx="47" cy="68" r="7" fill="#fff" stroke="#3d2b56" stroke-width="2.5"/></g>
+        <g class="arm armR"><path d="M116,110 L150,72" stroke="#3d2b56" stroke-width="13"/><path d="M116,110 L150,72" stroke="#fff" stroke-width="8"/><circle cx="153" cy="68" r="7" fill="#fff" stroke="#3d2b56" stroke-width="2.5"/></g>
+      </g>
+      <g transform="translate(60,10) scale(2)"><g class="head"><path d="M20,4 C9,4 4,11 4,19 C4,25 8,28 11,29 L11,37 L29,37 L29,29 C32,28 36,25 36,19 C36,11 31,4 20,4 Z" fill="#fff" stroke="#3d2b56" stroke-width="2"/><circle cx="14" cy="19" r="4.6" fill="#3d2b56"/><circle cx="26" cy="19" r="4.6" fill="#3d2b56"/><circle cx="15.3" cy="17.6" r="1.3" fill="#fff"/><circle cx="27.3" cy="17.6" r="1.3" fill="#fff"/><circle cx="9" cy="25" r="2.5" fill="#ffb3d1"/><circle cx="31" cy="25" r="2.5" fill="#ffb3d1"/><path d="M20,23 L17.8,27 L22.2,27 Z" fill="#3d2b56"/><path d="M15,37 V32 M20,37 V32 M25,37 V32" stroke="#3d2b56" stroke-width="1.6"/></g></g>
+    </svg>
+    <h2 id="deadH">Ups, přišel kostřík!</h2>
+    <p id="deadP">Došly ti všechny životy. Body se vynulují a obrázek začneš znovu s novými příklady.</p>
+    <button class="btn main" id="deadBtn">Hrát znovu</button>
+  </div>
+</div>
+
+<style>
+.wide{width:min(980px,100%);text-align:start;max-height:calc(100vh - 32px);overflow:auto}
+.x{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:0;background:#fff0f7;font-size:26px;line-height:1;cursor:pointer;color:var(--ink)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px}
+.tab{flex:none;display:flex;align-items:center;gap:8px;border:3px solid transparent;background:#fff4f9;border-radius:999px;padding:3px 16px 3px 3px;cursor:pointer;min-height:48px;font-weight:600}
+.tab[aria-selected=true]{border-color:var(--accent);background:#fff}
+.tab .av{width:38px;height:38px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px}
+.gal button{border:0;background:#fff;border-radius:12px;padding:7px 7px 5px;cursor:pointer;box-shadow:0 5px 14px rgba(61,43,86,.18);color:var(--ink);text-align:center}
+.gal button:nth-child(odd){transform:rotate(-2deg)}.gal button:nth-child(even){transform:rotate(1.8deg)}
+.gal svg{display:block;width:100%;height:auto;border-radius:6px}
+.gal b{display:block;font-size:15px;line-height:1.2;padding-top:5px;font-weight:600}.gal small{color:var(--soft);font-size:13px}
+.big .card{width:min(640px,100%);transform:none}
+.emptyG{color:var(--soft);padding:20px 0}
+</style>
+<div class="ov" id="galOv" role="dialog" aria-modal="true" aria-labelledby="galH">
+  <div class="box wide">
+    <button class="x" id="galX" aria-label="Zavřít">×</button>
+    <h2 id="galH" style="font-size:34px">Galerie pohlednic</h2>
+    <div class="tabs" id="galTabs" role="tablist"></div>
+    <div id="galBody"></div>
+  </div>
+</div>
+
+<style>
+.who{display:grid;gap:10px;margin:12px 0 18px}
+.who .pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.who .pick{display:flex;align-items:center;gap:12px;border:0;background:#fff4f9;border-radius:999px;padding:6px 18px 6px 6px;cursor:pointer;text-align:start;min-height:64px}
+.who .pick .av{width:52px;height:52px}
+.who .pick b{font-size:20px;display:block;line-height:1.1;font-weight:700}.who .pick small{color:var(--soft)}
+.form{display:grid;gap:10px;border-top:3px dotted #f3c6dc;padding-top:16px}
+.form label,.form .lbl{font-weight:600;font-size:16px}
+.form input[type=text]{width:100%;min-height:52px;border-radius:999px;border:3px solid #f3d5e4;background:#fff;padding:6px 20px;font-size:19px}
+.avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;justify-items:center}
+.avs button{border:0;background:none;padding:4px;border-radius:50%;cursor:pointer;display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--soft);font-weight:600}
+.avs .av{width:64px;height:64px;box-shadow:0 0 0 4px transparent;transition:transform .12s,box-shadow .12s}
+.avs button[aria-pressed=true] .av{box-shadow:0 0 0 5px var(--accent);transform:scale(1.06)}
+.avs button[aria-pressed=true]{color:var(--accent)}
+.photo{display:flex;align-items:center;gap:12px;font-size:15px}
+.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.photo .btn{display:inline-flex;align-items:center;cursor:pointer;border:2.5px solid #ff5fa2;color:#d93f82;box-shadow:0 4px 0 #f6c4dc}.photo .btn.on{background:var(--accent);color:#fff;box-shadow:0 4px 0 #d93f82}
+#ph:focus-visible+label{outline:4px solid #7fb6ff;outline-offset:3px}
+.note{color:var(--soft);font-size:14px;margin:0}
+</style>
+<div class="ov" id="whoOv" role="dialog" aria-modal="true" aria-labelledby="whoH">
+  <div class="box" style="text-align:start">
+    <button class="x" id="whoX" aria-label="Zavřít">×</button>
+    <h2 id="whoH" style="font-size:36px">Kdo hraje?</h2>
+    <div class="who" id="whoList"></div>
+    <form class="form" id="addForm">
+      <label for="nm">Nový hráč</label>
+      <input type="text" id="nm" maxlength="20" placeholder="Jméno nebo přezdívka" autocomplete="off" required>
+      <label for="cls">Kód třídy (nepovinný)</label>
+      <input type="text" id="cls" maxlength="24" placeholder="např. 1A-LIPOVA" autocomplete="off" style="text-transform:uppercase">
+      <span class="lbl">Vyber si avatara</span>
+      <div class="avs" id="avs"></div>
+      <div class="photo"><input type="file" id="ph" accept="image/*" class="sr"><label for="ph" class="btn" id="phL">Nebo nahraj fotku</label></div>
+      <button class="btn main" type="submit">Přidat a hrát</button>
+      <p class="note">Se stejným kódem třídy uvidí spolužáci přezdívku, avatara, rekord a pohlednice. Fotka zůstává jen v tomhle zařízení.</p>
+    </form>
+  </div>
+</div>
+
+<script>
+{
+const COLORS={1:['červená','#e8423f'],2:['oranžová','#f5922f'],3:['žlutá','#f9d43a'],4:['zelená','#5cbf4a'],5:['modrá','#4aa3ea'],6:['fialová','#9a5bd6'],7:['růžová','#f47fb6'],8:['bílá','#ffffff']};
+const MAXL=5;
+const f=n=>(+n).toFixed(1);
+const CX=300,CY=330;
+const arc=(R,r)=>`<path d="M${CX-R},${CY} A${R},${R} 0 0 1 ${CX+R},${CY} L${CX+r},${CY} A${r},${r} 0 0 0 ${CX-r},${CY} Z"/>`;
+const at=(rm,deg)=>[CX+rm*Math.cos(deg*Math.PI/180),CY-rm*Math.sin(deg*Math.PI/180)];
+const flower=(x,y)=>{let s='';for(let k=0;k<5;k++){const a=(-90+72*k)*Math.PI/180;s+=`<circle cx="${f(x+11*Math.cos(a))}" cy="${f(y+11*Math.sin(a))}" r="10"/>`}return s+`<circle cx="${x}" cy="${y}" r="9"/>`};
+const stem=(x,y)=>`<path class="deco" d="M${x},${y+16} V${y+44}" stroke="#3d2b56" stroke-width="6" stroke-linecap="round"/><path class="deco" d="M${x},${y+16} V${y+44}" stroke="#3f9a38" stroke-width="3" stroke-linecap="round"/>`;
+const heart=(x,y,s)=>`<path d="M${f(x)},${f(y+.9*s)} C${f(x-1.2*s)},${f(y+.1*s)} ${f(x-.9*s)},${f(y-.85*s)} ${f(x-.4*s)},${f(y-.8*s)} C${f(x-.15*s)},${f(y-.78*s)} ${f(x)},${f(y-.55*s)} ${f(x)},${f(y-.4*s)} C${f(x)},${f(y-.55*s)} ${f(x+.15*s)},${f(y-.78*s)} ${f(x+.4*s)},${f(y-.8*s)} C${f(x+.9*s)},${f(y-.85*s)} ${f(x+1.2*s)},${f(y+.1*s)} ${f(x)},${f(y+.9*s)} Z"/>`;
+const cloud=(x,y,k)=>`<path transform="translate(${x} ${y}) scale(${k})" vector-effect="non-scaling-stroke" d="M0,0 Q-13,-30 20,-39 Q30,-67 67,-58 Q91,-83 122,-57 Q157,-63 163,-31 Q179,-15 163,1 Z"/>`;
+const rays=(cx,cy)=>{let s='';for(let k=0;k<8;k++){const a=k*45*Math.PI/180;s+=`<line x1="${f(cx+42*Math.cos(a))}" y1="${f(cy+42*Math.sin(a))}" x2="${f(cx+56*Math.cos(a))}" y2="${f(cy+56*Math.sin(a))}"/>`}return `<g class="deco" stroke="#3d2b56" stroke-width="5" stroke-linecap="round">${s}</g>`};
+const star=(cx,cy,R,r)=>{let p=[];for(let k=0;k<10;k++){const a=(-90+36*k)*Math.PI/180,q=k%2?r:R;p.push(f(cx+q*Math.cos(a))+','+f(cy+q*Math.sin(a)))}return `<path d="M${p.join(' L')} Z"/>`};
+const D='stroke="#3d2b56" stroke-width="2.5" stroke-linejoin="round"';
+
+/* Obrázky. r = políčko (c = správné číslo barvy, l = místo příkladu), d = pevná ozdoba. Kreslí se odspodu nahoru. */
+const PICS=[
+{id:'unicorn',name:'Jednorožec a duha',L:[
+ {r:'skyL',c:5,s:'<rect x="0" y="0" width="300" height="340"/>',l:[52,40]},
+ {r:'skyR',c:5,s:'<rect x="300" y="0" width="300" height="340"/>',l:[420,36]},
+ {d:rays(540,62)},
+ {r:'sun',c:3,s:'<circle cx="540" cy="62" r="34"/>',l:[540,62]},
+ {r:'rb1',c:1,s:arc(260,230),l:at(245,100)},
+ {r:'rb2',c:2,s:arc(230,200),l:at(215,125)},
+ {r:'rb3',c:3,s:arc(200,170),l:at(185,72)},
+ {r:'rb4',c:4,s:arc(170,140),l:at(155,140)},
+ {r:'rb5',c:5,s:arc(140,110),l:at(125,103)},
+ {r:'rb6',c:6,s:arc(110,80),l:at(95,150)},
+ {r:'clL',c:8,s:'<path d="M25,345 Q12,315 45,306 Q55,278 92,287 Q116,262 147,288 Q182,282 188,314 Q204,330 188,346 Z"/>',l:[108,318]},
+ {r:'clR',c:8,s:'<path d="M425,345 Q412,315 445,306 Q455,278 492,287 Q516,262 547,288 Q582,282 588,314 Q604,330 588,346 Z"/>',l:[515,318]},
+ {r:'hillB',c:4,s:'<path d="M170,452 L170,372 Q400,298 602,334 L602,452 Z"/>',l:[520,372]},
+ {r:'hillF',c:4,s:'<path d="M-2,452 L-2,350 Q190,308 380,386 Q432,406 442,452 Z"/>',l:[110,374]},
+ {d:stem(58,408)+stem(196,420)+stem(566,404)},
+ {r:'fl1',c:7,s:flower(58,408),l:[58,408],sm:1},
+ {r:'fl2',c:1,s:flower(196,420),l:[196,420],sm:1},
+ {r:'fl3',c:7,s:flower(566,404),l:[566,404],sm:1},
+ {r:'tail1',c:7,s:'<circle cx="262" cy="318" r="19"/>',l:[262,318]},
+ {r:'tail2',c:6,s:'<circle cx="247" cy="350" r="20"/>',l:[247,350]},
+ {r:'tail3',c:5,s:'<circle cx="252" cy="385" r="18"/>',l:[252,385]},
+ {r:'head',c:8,s:'<path d="M390,322 L418,245 L452,234 L440,332 Z"/><ellipse cx="470" cy="232" rx="41" ry="25" transform="rotate(15 470 232)"/>',l:[457,246]},
+ {r:'body',c:8,s:'<rect x="290" y="352" width="21" height="72" rx="6"/><rect x="318" y="352" width="21" height="72" rx="6"/><rect x="378" y="352" width="21" height="72" rx="6"/><rect x="405" y="352" width="21" height="72" rx="6"/><ellipse cx="350" cy="335" rx="84" ry="47"/>',l:[345,334]},
+ {r:'mane1',c:6,s:'<circle cx="425" cy="230" r="19"/>',l:[425,230]},
+ {r:'mane2',c:7,s:'<circle cx="408" cy="266" r="20"/>',l:[408,266]},
+ {r:'mane3',c:5,s:'<circle cx="394" cy="302" r="19"/>',l:[394,302]},
+ {d:`<path d="M440,216 L445,186 L462,210 Z" fill="#fff" ${D}/>`},
+ {r:'horn',c:3,s:'<path d="M450,215 L498,148 L483,214 Z"/>',l:[478,196],sm:1},
+ {d:'<circle cx="489" cy="224" r="4.5" fill="#3d2b56"/><circle cx="490.5" cy="222.5" r="1.4" fill="#fff"/><circle cx="505" cy="245" r="2" fill="#3d2b56"/><path d="M496,252 Q500,256 505,253" fill="none" stroke="#3d2b56" stroke-width="2" stroke-linecap="round"/>'}
+]},
+{id:'kitten',name:'Koťátko s klubíčkem',L:[
+ {r:'wL',c:7,s:'<rect x="0" y="0" width="300" height="302"/>',l:[60,236]},
+ {r:'wR',c:7,s:'<rect x="300" y="0" width="300" height="302"/>',l:[350,60]},
+ {d:`<rect x="56" y="56" width="128" height="108" rx="6" fill="#c98a4a" ${D}/><rect x="66" y="66" width="108" height="88" fill="#fff" stroke="#3d2b56" stroke-width="2"/>`},
+ {r:'pic',c:1,s:heart(120,112,30),l:[120,108]},
+ {d:`<rect x="398" y="38" width="164" height="134" rx="6" fill="#fff" ${D}/>`},
+ {r:'pn1',c:5,s:'<rect x="410" y="50" width="66" height="110" rx="3"/>',l:[443,105]},
+ {r:'pn2',c:5,s:'<rect x="484" y="50" width="66" height="110" rx="3"/>',l:[517,105]},
+ {d:`<rect x="388" y="170" width="184" height="12" rx="4" fill="#fff" ${D}/>`},
+ {r:'floor',c:3,s:'<rect x="0" y="300" width="600" height="150"/>',l:[560,330]},
+ {r:'rug',c:6,s:'<ellipse cx="300" cy="398" rx="235" ry="44"/>',l:[300,428]},
+ {d:`<path d="M48,368 Q60,352 72,364 Q84,350 96,364 Q108,350 120,364 Q130,354 136,368 Z" fill="#c98a4a" ${D}/>`},
+ {r:'bowl',c:1,s:'<path d="M38,366 L142,366 L130,402 L50,402 Z"/>',l:[90,384]},
+ {r:'tail',c:2,s:'<path d="M312,352 Q396,360 384,292 Q381,266 405,266 Q426,280 418,314 Q408,394 312,390 Z"/>',l:[404,318],sm:1},
+ {r:'body',c:2,s:'<ellipse cx="250" cy="330" rx="76" ry="66"/>',l:[197,322]},
+ {r:'belly',c:8,s:'<ellipse cx="250" cy="350" rx="32" ry="38"/>',l:[250,352]},
+ {r:'paws',c:8,s:'<ellipse cx="222" cy="394" rx="22" ry="13"/><ellipse cx="278" cy="394" rx="22" ry="13"/>',l:[222,394],sm:1},
+ {r:'head',c:2,s:'<path d="M195,195 L203,128 L242,165 Z"/><path d="M305,195 L297,128 L258,165 Z"/><circle cx="250" cy="220" r="62"/>',l:[250,182]},
+ {d:'<path d="M207,168 L210,145 L227,162 Z M293,168 L290,145 L273,162 Z" fill="#f9b7d3" stroke="#3d2b56" stroke-width="2"/>'},
+ {d:'<ellipse cx="226" cy="214" rx="8" ry="10" fill="#3d2b56"/><ellipse cx="274" cy="214" rx="8" ry="10" fill="#3d2b56"/><circle cx="229" cy="210" r="2.6" fill="#fff"/><circle cx="277" cy="210" r="2.6" fill="#fff"/><path d="M244,234 L256,234 L250,241 Z" fill="#f47fb6" stroke="#3d2b56" stroke-width="1.5"/><path d="M250,241 Q245,250 237,246 M250,241 Q255,250 263,246 M198,236 L226,241 M198,249 L226,247 M302,236 L274,241 M302,249 L274,247" fill="none" stroke="#3d2b56" stroke-width="2" stroke-linecap="round"/>'},
+ {d:`<rect x="208" y="272" width="84" height="13" rx="6" fill="#e8423f" ${D}/><circle cx="250" cy="291" r="7" fill="#f9d43a" stroke="#3d2b56" stroke-width="2"/>`},
+ {r:'yarn',c:5,s:'<circle cx="470" cy="378" r="42"/>',l:[470,378]},
+ {d:'<path d="M440,350 Q470,380 448,410 M462,338 Q500,372 480,418 M432,378 Q470,360 508,372 M430,392 Q360,420 290,402" fill="none" stroke="#3d2b56" stroke-width="2"/>'}
+]},
+{id:'princess',name:'Princezna u zámku',L:[
+ {r:'skyL',c:5,s:'<rect x="0" y="0" width="300" height="345"/>',l:[40,40]},
+ {r:'skyR',c:5,s:'<rect x="300" y="0" width="300" height="345"/>',l:[352,250]},
+ {r:'h1',c:1,s:heart(80,95,30),l:[80,92]},
+ {r:'h2',c:7,s:heart(350,75,28),l:[350,72]},
+ {r:'cloud',c:8,s:cloud(38,302,.7),l:[96,280]},
+ {r:'castle',c:7,s:'<rect x="400" y="190" width="200" height="160"/><rect x="405" y="118" width="72" height="84"/><rect x="523" y="98" width="72" height="104"/>',l:[500,224]},
+ {r:'roof1',c:1,s:'<path d="M396,120 L441,52 L486,120 Z"/>',l:[441,100]},
+ {r:'roof2',c:6,s:'<path d="M514,100 L559,28 L604,100 Z"/>',l:[559,80]},
+ {d:'<path d="M430,175 v-22 a11,11 0 0 1 22,0 v22 Z M548,160 v-22 a11,11 0 0 1 22,0 v22 Z M422,268 v-18 a10,10 0 0 1 20,0 v18 Z M558,268 v-18 a10,10 0 0 1 20,0 v18 Z" fill="#4a3b58" stroke="#3d2b56" stroke-width="2"/>'},
+ {r:'door',c:2,s:'<path d="M478,338 L478,292 Q500,264 522,292 L522,338 Z"/>',l:[500,312]},
+ {r:'grass',c:4,s:'<path d="M-2,452 L-2,340 Q300,310 602,345 L602,452 Z"/>',l:[90,382]},
+ {r:'hair',c:2,s:'<path d="M188,215 Q180,150 196,118 Q230,96 264,118 Q280,150 272,215 Q255,205 252,180 L208,180 Q205,205 188,215 Z"/>',l:[196,196],sm:1},
+ {d:'<g fill="none" stroke-linecap="round"><path d="M210,200 L180,268 M250,200 L298,208" stroke="#3d2b56" stroke-width="15"/><path d="M210,200 L180,268 M250,200 L298,208" stroke="#ffd9bf" stroke-width="10"/><path d="M298,208 L311,184" stroke="#3d2b56" stroke-width="7"/><path d="M298,208 L311,184" stroke="#c98a4a" stroke-width="3"/></g><circle cx="180" cy="270" r="8" fill="#ffd9bf" stroke="#3d2b56" stroke-width="2"/><circle cx="298" cy="208" r="8" fill="#ffd9bf" stroke="#3d2b56" stroke-width="2"/><rect x="222" y="172" width="16" height="22" fill="#ffd9bf" stroke="#3d2b56" stroke-width="2.5"/>'},
+ {r:'gown',c:6,s:'<path d="M210,224 L250,224 L292,400 Q230,418 168,400 Z"/>',l:[230,320]},
+ {r:'ruffle',c:7,s:'<path d="M172,385 Q230,402 288,385 L294,408 Q230,428 166,408 Z"/>',l:[230,410],sm:1},
+ {r:'bodice',c:7,s:'<path d="M208,190 L252,190 L256,232 L204,232 Z"/>',l:[230,212]},
+ {d:'<circle cx="230" cy="148" r="32" fill="#ffd9bf" stroke="#3d2b56" stroke-width="2.5"/><circle cx="219" cy="146" r="3.6" fill="#3d2b56"/><circle cx="241" cy="146" r="3.6" fill="#3d2b56"/><circle cx="212" cy="160" r="5" fill="#f9b7d3"/><circle cx="248" cy="160" r="5" fill="#f9b7d3"/><path d="M222,162 Q230,169 238,162" fill="none" stroke="#3d2b56" stroke-width="2" stroke-linecap="round"/>'},
+ {r:'crown',c:3,s:'<path d="M204,122 L207,90 L219,106 L230,84 L241,106 L253,90 L256,122 Z"/>',l:[230,112],sm:1},
+ {r:'star',c:3,s:star(312,168,24,10),l:[312,170],sm:1}
+]},
+{id:'hearts',name:'Srdíčkové balónky',L:[
+ {r:'skyL',c:5,s:'<rect x="0" y="0" width="300" height="360"/>',l:[40,40]},
+ {r:'skyR',c:5,s:'<rect x="300" y="0" width="300" height="360"/>',l:[560,210]},
+ {r:'cloud',c:8,s:cloud(462,82,.65),l:[515,64]},
+ {d:'<path d="M150,160 Q190,250 300,305 M300,133 Q290,220 300,305 M450,170 Q410,250 300,305 M212,253 Q240,290 300,305 M388,253 Q360,290 300,305" fill="none" stroke="#3d2b56" stroke-width="2"/>'},
+ {r:'b1',c:1,s:heart(150,120,45),l:[150,116]},
+ {r:'b2',c:7,s:heart(300,88,50),l:[300,84]},
+ {r:'b3',c:6,s:heart(450,130,45),l:[450,126]},
+ {r:'b4',c:3,s:heart(212,222,34),l:[212,219]},
+ {r:'b5',c:2,s:heart(388,222,34),l:[388,219]},
+ {r:'grass',c:4,s:'<path d="M-2,452 L-2,352 Q300,322 602,352 L602,452 Z"/>',l:[140,385]},
+ {d:stem(60,408)+stem(545,412)},
+ {r:'fl1',c:7,s:flower(60,408),l:[60,408],sm:1},
+ {r:'fl2',c:1,s:flower(545,412),l:[545,412],sm:1},
+ {r:'box',c:6,s:'<rect x="242" y="334" width="116" height="80" rx="4"/>',l:[265,378]},
+ {r:'lid',c:7,s:'<rect x="232" y="316" width="136" height="24" rx="4"/>',l:[258,328],sm:1},
+ {r:'ribbon',c:1,s:'<rect x="289" y="316" width="22" height="98"/><ellipse cx="282" cy="305" rx="18" ry="11" transform="rotate(-20 282 305)"/><ellipse cx="318" cy="305" rx="18" ry="11" transform="rotate(20 318 305)"/><circle cx="300" cy="312" r="8"/>',l:[300,382],sm:1}
+]},
+{id:'bunny',name:'Zajíček s mrkví',L:[
+ {r:'skyL',c:5,s:'<rect x="0" y="0" width="300" height="360"/>',l:[200,40]},
+ {r:'skyR',c:5,s:'<rect x="300" y="0" width="300" height="360"/>',l:[470,200]},
+ {d:rays(80,70)},
+ {r:'sun',c:3,s:'<circle cx="80" cy="70" r="34"/>',l:[80,70]},
+ {r:'cloud',c:8,s:cloud(452,92,.7),l:[512,74]},
+ {r:'grass',c:4,s:'<path d="M-2,452 L-2,356 Q300,320 602,354 L602,452 Z"/>',l:[140,388]},
+ {d:stem(60,410)+stem(196,425)+stem(560,420)},
+ {r:'fl1',c:7,s:flower(60,410),l:[60,410],sm:1},
+ {r:'fl2',c:1,s:flower(196,425),l:[196,425],sm:1},
+ {r:'fl3',c:6,s:flower(560,420),l:[560,420],sm:1},
+ {r:'tail',c:8,s:'<circle cx="260" cy="345" r="18"/>',l:[252,345],sm:1},
+ {r:'body',c:8,s:'<ellipse cx="325" cy="330" rx="68" ry="60"/><ellipse cx="290" cy="388" rx="26" ry="12"/><ellipse cx="360" cy="388" rx="26" ry="12"/>',l:[325,338]},
+ {r:'ears',c:8,s:'<ellipse cx="303" cy="135" rx="17" ry="52" transform="rotate(-12 303 135)"/><ellipse cx="347" cy="135" rx="17" ry="52" transform="rotate(12 347 135)"/>',l:[300,118]},
+ {d:'<ellipse cx="304" cy="140" rx="7" ry="36" transform="rotate(-12 304 140)" fill="#f9b7d3"/><ellipse cx="346" cy="140" rx="7" ry="36" transform="rotate(12 346 140)" fill="#f9b7d3"/>'},
+ {r:'head',c:8,s:'<circle cx="325" cy="218" r="52"/>',l:[325,186]},
+ {d:'<ellipse cx="307" cy="214" rx="6" ry="8" fill="#3d2b56"/><ellipse cx="343" cy="214" rx="6" ry="8" fill="#3d2b56"/><circle cx="309" cy="211" r="2" fill="#fff"/><circle cx="345" cy="211" r="2" fill="#fff"/><circle cx="296" cy="232" r="6" fill="#f9b7d3"/><circle cx="354" cy="232" r="6" fill="#f9b7d3"/><path d="M319,230 L331,230 L325,237 Z" fill="#f47fb6" stroke="#3d2b56" stroke-width="1.5"/><path d="M325,237 Q320,245 313,242 M325,237 Q330,245 337,242 M282,232 L306,236 M282,244 L306,241 M368,232 L344,236 M368,244 L344,241" fill="none" stroke="#3d2b56" stroke-width="2" stroke-linecap="round"/>'},
+ {r:'bow',c:1,s:'<path d="M298,266 L325,277 L298,289 Z M352,266 L325,277 L352,289 Z"/><circle cx="325" cy="277" r="6"/>',l:[311,278],sm:1},
+ {d:`<g fill="#5cbf4a" ${D}><ellipse cx="396" cy="342" rx="20" ry="8" transform="rotate(-35 396 342)"/><ellipse cx="390" cy="360" rx="20" ry="8"/><ellipse cx="396" cy="378" rx="20" ry="8" transform="rotate(35 396 378)"/></g>`},
+ {r:'carrot',c:2,s:'<path d="M405,360 Q406,392 440,388 L540,372 L440,350 Q408,346 405,360 Z"/>',l:[458,370],sm:1}
+]}
+];
+const regs=p=>p.L.filter(x=>x.r);
+
+/* ---------- ukládání ---------- */
+const KEY='omalovanky-v2';
+let S={players:[],active:null},legacy=null;
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.players))S=o}catch(e){}
+if(!S.players.length){try{const o=JSON.parse(localStorage.getItem('jednorozec-v1')||'null');if(o&&o.ex)legacy=o}catch(e){}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof queueSync==='function')queueSync()};
+const normCls=v=>String(v||'').toUpperCase().replace(/\s+/g,'-').replace(/[^A-Z0-9-]/g,'').slice(0,24);
+const P=()=>S.players.find(p=>p.id===S.active);
+
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function gen(t){for(;;){if(Math.random()<.55){const a=rnd(0,t),b=t-a;if((a===0||b===0)&&Math.random()<.75)continue;return a+' + '+b}const b=rnd(1,Math.min(10-t,5));return (t+b)+' − '+b}}
+function newPic(p,idx){p.cur=idx;p.ex={};regs(PICS[idx]).forEach(x=>p.ex[x.r]=gen(x.c));p.done={};p.fin=false;p.saved=false;p.lives=MAXL}
+function ensure(p){if(!(p.cur>=0&&p.cur<PICS.length))p.cur=0;const ok=p.ex&&regs(PICS[p.cur]).every(x=>typeof p.ex[x.r]==='string');if(!ok)newPic(p,p.cur);p.gal=p.gal||[];p.score=p.score||0;p.best=p.best||0;if(typeof p.lives!=='number')p.lives=MAXL;if(!AVS[p.av])p.av=AVK[hue(p.name)%AVK.length]}
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okPhoto=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+/* Avatary: zvířecí obličejíčky */
+const O='stroke="#3d2b56" stroke-width="2" stroke-linejoin="round"';
+const EY=(dx=0,dy=0)=>`<circle cx="${25+dx}" cy="${35+dy}" r="3.2" fill="#3d2b56"/><circle cx="${39+dx}" cy="${35+dy}" r="3.2" fill="#3d2b56"/><circle cx="${26+dx}" cy="${33.8+dy}" r="1.1" fill="#fff"/><circle cx="${40+dx}" cy="${33.8+dy}" r="1.1" fill="#fff"/>`;
+const CH=(dx=0,dy=0)=>`<circle cx="${19+dx}" cy="${42+dy}" r="3.6" fill="#ff9cc4" opacity=".8"/><circle cx="${45+dx}" cy="${42+dy}" r="3.6" fill="#ff9cc4" opacity=".8"/>`;
+const SM=(dx=0,dy=0)=>`<path d="M${28+dx},${43+dy} Q${32+dx},${47+dy} ${36+dx},${43+dy}" fill="none" stroke="#3d2b56" stroke-width="2" stroke-linecap="round"/>`;
+const AVS={
+ kote:['Koťátko','#ffe38a',`<path d="M13,30 L15,9 L30,19 Z M51,30 L49,9 L34,19 Z" fill="#f7a35c" ${O}/><path d="M17,24 L18,14 L26,19 Z M47,24 L46,14 L38,19 Z" fill="#ffb3d1"/><circle cx="32" cy="37" r="19" fill="#f7a35c" ${O}/>${EY()}${CH()}<path d="M30,40 L34,40 L32,42.5 Z" fill="#ff6fa8"/><path d="M32,42.5 Q29,46 26,44 M32,42.5 Q35,46 38,44 M9,38 L19,39.5 M9,43 L19,42 M55,38 L45,39.5 M55,43 L45,42" fill="none" stroke="#3d2b56" stroke-width="1.6" stroke-linecap="round"/>`],
+ zajic:['Zajíček','#c9f2e3',`<ellipse cx="24" cy="15" rx="6.5" ry="15" fill="#fff" ${O}/><ellipse cx="40" cy="15" rx="6.5" ry="15" fill="#fff" ${O}/><ellipse cx="24" cy="15" rx="3" ry="10" fill="#ffb3d1"/><ellipse cx="40" cy="15" rx="3" ry="10" fill="#ffb3d1"/><circle cx="32" cy="39" r="18" fill="#fff" ${O}/>${EY(0,1)}${CH(0,1)}<path d="M30,41 L34,41 L32,43.5 Z" fill="#ff6fa8"/>${SM(0,2)}`],
+ jednorozec:['Jednorožec','#e3d9ff',`<circle cx="17" cy="27" r="8" fill="#ff8fc0" ${O}/><circle cx="20" cy="18" r="7" fill="#b48cff" ${O}/><circle cx="28" cy="12" r="6" fill="#7cc4ff" ${O}/><path d="M45,25 L50,12 L53,28 Z" fill="#fff" ${O}/><circle cx="34" cy="38" r="18" fill="#fff" ${O}/><path d="M33,22 L40,2 L42,23 Z" fill="#ffe066" ${O}/>${EY(3,1)}${CH(3,1)}${SM(3,2)}`],
+ medved:['Medvídek','#ffd6a8',`<circle cx="15" cy="20" r="8" fill="#b9805a" ${O}/><circle cx="49" cy="20" r="8" fill="#b9805a" ${O}/><circle cx="15" cy="20" r="4" fill="#e8c39e"/><circle cx="49" cy="20" r="4" fill="#e8c39e"/><circle cx="32" cy="36" r="20" fill="#b9805a" ${O}/><ellipse cx="32" cy="44" rx="9" ry="7" fill="#f0d2b0"/>${EY(0,-2)}<ellipse cx="32" cy="41" rx="3.5" ry="2.5" fill="#3d2b56"/>${SM(0,3)}`],
+ panda:['Panda','#cfe9ff',`<circle cx="15" cy="19" r="8" fill="#3d2b56"/><circle cx="49" cy="19" r="8" fill="#3d2b56"/><circle cx="32" cy="36" r="20" fill="#fff" ${O}/><ellipse cx="24" cy="35" rx="6" ry="8" transform="rotate(25 24 35)" fill="#3d2b56"/><ellipse cx="40" cy="35" rx="6" ry="8" transform="rotate(-25 40 35)" fill="#3d2b56"/><circle cx="25" cy="34" r="2.6" fill="#fff"/><circle cx="39" cy="34" r="2.6" fill="#fff"/><ellipse cx="32" cy="42" rx="3.2" ry="2.3" fill="#3d2b56"/>${CH(0,3)}${SM(0,3)}`],
+ zaba:['Žabka','#ffd1e6',`<circle cx="21" cy="21" r="9" fill="#7fd88f" ${O}/><circle cx="43" cy="21" r="9" fill="#7fd88f" ${O}/><ellipse cx="32" cy="40" rx="23" ry="17" fill="#7fd88f" ${O}/><circle cx="21" cy="21" r="5" fill="#fff"/><circle cx="43" cy="21" r="5" fill="#fff"/><circle cx="22" cy="22" r="2.6" fill="#3d2b56"/><circle cx="44" cy="22" r="2.6" fill="#3d2b56"/>${CH(0,0)}<path d="M21,42 Q32,52 43,42" fill="none" stroke="#3d2b56" stroke-width="2.2" stroke-linecap="round"/>`],
+ sova:['Sovička','#d6f6ea',`<path d="M13,24 L15,8 L26,18 Z M51,24 L49,8 L38,18 Z" fill="#a98bf0" ${O}/><circle cx="32" cy="37" r="21" fill="#a98bf0" ${O}/><circle cx="24" cy="33" r="8" fill="#fff" ${O}/><circle cx="40" cy="33" r="8" fill="#fff" ${O}/><circle cx="24" cy="34" r="3.6" fill="#3d2b56"/><circle cx="40" cy="34" r="3.6" fill="#3d2b56"/><circle cx="25" cy="32.5" r="1.2" fill="#fff"/><circle cx="41" cy="32.5" r="1.2" fill="#fff"/><path d="M29,41 L35,41 L32,46 Z" fill="#ffb36b" ${O}/><path d="M24,50 Q28,53 32,50 Q36,53 40,50" fill="none" stroke="#3d2b56" stroke-width="1.6" stroke-linecap="round"/>`],
+ pes:['Pejsek','#ffeab0',`<circle cx="32" cy="35" r="19" fill="#f1c995" ${O}/><ellipse cx="14" cy="33" rx="7" ry="14" transform="rotate(18 14 33)" fill="#a8714f" ${O}/><ellipse cx="50" cy="33" rx="7" ry="14" transform="rotate(-18 50 33)" fill="#a8714f" ${O}/>${EY(0,-2)}<ellipse cx="32" cy="43" rx="8.5" ry="6.5" fill="#fff3e0"/><ellipse cx="32" cy="40" rx="3.6" ry="2.6" fill="#3d2b56"/><path d="M29.5,46 Q32,52 34.5,46 Z" fill="#ff8fb5" ${O}/>`]
+};
+const AVK=Object.keys(AVS);
+const avSvg=k=>{const a=AVS[k]||AVS.kote;return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${a[1]}"/>${a[2]}</svg>`};
+const avatar=p=>okPhoto(p.photo)?`<img src="${p.photo}" alt="">`:avSvg(p.av);
+const avStyle=()=>'';
+const setAv=(el,p)=>{el.innerHTML=avatar(p)};
+
+const $=id=>document.getElementById(id);
+const lay=$('layers'),labs=$('labels');
+let sel=null,sound=true;
+
+/* ---------- kreslení ---------- */
+const layers=(pic,live)=>pic.L.map(x=>x.d?x.d:live?`<g class="reg" tabindex="0" role="button" data-id="${x.r}">${x.s}</g>`:`<g class="pc" style="fill:${COLORS[x.c][1]}">${x.s}</g>`).join('');
+const card=pic=>`<svg viewBox="0 0 600 450" aria-hidden="true">${layers(pic,false)}</svg>`;
+const HEART='<svg viewBox="0 0 40 40"><path d="M20,35 C4,25 4,12 10,9 C14,7 18,9 20,13 C22,9 26,7 30,9 C36,12 36,25 20,35 Z" fill="#e8423f" stroke="#3d2b56" stroke-width="2.5" stroke-linejoin="round"/><circle cx="13" cy="15" r="2.5" fill="#fff" opacity=".8"/></svg>';
+const SKULL='<svg viewBox="0 0 40 40"><path d="M20,4 C9,4 4,11 4,19 C4,25 8,28 11,29 L11,36 L29,36 L29,29 C32,28 36,25 36,19 C36,11 31,4 20,4 Z" fill="#fff" stroke="#3d2b56" stroke-width="2.5"/><circle cx="14" cy="19" r="4.5" fill="#3d2b56"/><circle cx="26" cy="19" r="4.5" fill="#3d2b56"/><path d="M20,23 L17.5,27 L22.5,27 Z" fill="#3d2b56"/><path d="M15,36 V31 M20,36 V31 M25,36 V31" stroke="#3d2b56" stroke-width="2"/></svg>';
+
+function drawPic(){
+  const p=P(),pic=PICS[p.cur];
+  lay.innerHTML=layers(pic,true);
+  labs.innerHTML=regs(pic).map(x=>`<text class="lab${x.sm?' sm':''}" data-for="${x.r}" x="${f(x.l[0])}" y="${f(x.l[1])}"></text>`).join('');
+  regs(pic).forEach(x=>{labs.querySelector(`[data-for="${x.r}"]`).textContent=p.ex[x.r]});
+  $('picName').textContent=pic.name;
+  paint();
+}
+function paint(){
+  const p=P(),pic=PICS[p.cur];let n=0;
+  regs(pic).forEach(x=>{
+    const g=lay.querySelector(`[data-id="${x.r}"]`),t=labs.querySelector(`[data-for="${x.r}"]`),d=!!p.done[x.r];if(d)n++;
+    g.style.fill=d?COLORS[x.c][1]:'url(#dots)';g.classList.toggle('done',d);g.classList.toggle('sel',sel===x.r);
+    g.setAttribute('aria-label',d?'Vybarveno':'Políčko '+p.ex[x.r]);t.classList.toggle('hide',d);
+  });
+  $('barI').style.width=(n/regs(pic).length*100)+'%';
+  $('nextBtn').style.display=p.fin&&p.saved?'inline-block':'none';
+}
+function renderTop(pulse){
+  const p=P();
+  setAv($('pAv'),p);setAv($('tAv'),p);$('pName').textContent=p.name;
+  $('lives').innerHTML=Array.from({length:MAXL},(_,i)=>`<span class="${pulse===i?'lost':''}">${i<p.lives?HEART:SKULL}</span>`).join('');
+  $('lives').setAttribute('aria-label',`Životy: ${p.lives} z ${MAXL}`);
+  $('score').textContent=p.score;$('best').textContent='nejvíc '+p.best;
+  renderPile();
+}
+function renderPile(){
+  const g=P().gal,last=g.slice(-3);
+  $('pileN').textContent=g.length;
+  $('stack').innerHTML=last.length?last.map((it,i)=>{const pic=PICS.find(x=>x.id===it.p)||PICS[0];const r=(i-last.length+1)*7+3;return `<span style="transform:rotate(${r}deg) translate(${i*2}px,${-i}px)">${card(pic)}</span>`}).join(''):'<span class="empty"></span>';
+}
+function renderBoard(){
+  const me=P();
+  $('joinForm').hidden=!(fb&&me&&!me.cls);
+  if(CLASS&&me&&me.cls){
+    const myId=fb.uid+'_'+me.id;
+    $('boardH').innerHTML='<span class="net on"></span>Žebříček třídy '+esc(me.cls);
+    $('board').innerHTML=CLASS.map((d,i)=>`<li class="${d.id===myId?'me':''}"><span class="rk">${i+1}.</span><span class="av">${avSvg(d.av)}</span><span class="nm">${esc(d.name)}</span><span class="pts">${d.best}<small>${d.gal.length} pohl.</small></span></li>`).join('')||'<li><span></span><span></span><span class="nm">Zatím nikdo</span></li>';
+    $('boardNote').textContent='Vidí ho všichni s kódem třídy '+me.cls+'.';
+    return;
+  }
+  $('boardH').innerHTML=(fb?'<span class="net on"></span>':'')+'Žebříček';
+  const list=[...S.players].sort((a,b)=>(b.best||0)-(a.best||0)||(b.gal||[]).length-(a.gal||[]).length);
+  $('board').innerHTML=list.map((p,i)=>`<li class="${p.id===S.active?'me':''}"><span class="rk">${i+1}.</span><span class="av" style="${avStyle(p)}">${avatar(p)}</span><span class="nm">${esc(p.name)}</span><span class="pts">${p.best||0}<small>${(p.gal||[]).length} pohl.</small></span></li>`).join('');
+  $('boardNote').textContent=fb&&me&&!me.cls?'Zadej kód třídy a uvidíš žebříček spolužáků.':S.players.length<2?'Další hráče přidáš kliknutím na své jméno nahoře.':'Počítá se nejvíc bodů, které kdo kdy měl.';
+}
+function renderAll(){renderTop();drawPic();renderBoard();setTask()}
+function setTask(){
+  const p=P();
+  if(p.fin&&p.saved){$('hint').textContent='Obrázek je hotový';$('q').textContent='Hurá!';$('fb').textContent='Pohlednice je na hromádce nahoře.';$('fb').className='fb ok'}
+  else{$('hint').textContent='Vyber políčko v obrázku.';$('q').textContent='?';$('fb').textContent='';$('fb').className='fb'}
+}
+
+/* ---------- zvuk ---------- */
+let ac=null;
+function tone(fr,type,len){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fr.forEach((q,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+i*len*.8;o.type=type;o.frequency.value=q;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.18,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+len);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+len+.05)})}catch(e){}}
+
+/* ---------- hra ---------- */
+function pick(id){
+  const p=P();if(p.done[id]||p.fin||p.lives<=0)return;
+  sel=id;$('hint').textContent='Kolik je:';$('q').textContent=p.ex[id]+' = ?';
+  $('fb').textContent='Teď klikni na kapku se správným číslem.';$('fb').className='fb';paint();
+}
+function choose(n){
+  const p=P();
+  if(p.lives<=0||p.fin)return;
+  if(!sel){$('fb').textContent='Nejdřív klikni na políčko v obrázku.';$('fb').className='fb bad';return}
+  const pic=PICS[p.cur],x=regs(pic).find(r=>r.r===sel),e=p.ex[sel];
+  if(n===x.c){
+    p.done[sel]=1;p.score+=10;sel=null;
+    const left=regs(pic).length-Object.keys(p.done).length;
+    $('q').textContent=e+' = '+n;$('hint').textContent='Výborně';
+    if(!left){p.fin=true;p.score+=50;$('fb').textContent='Správně! +10 a +50 za celý obrázek';}
+    else $('fb').textContent='Správně! +10 bodů. Vyber další políčko.';
+    $('fb').className='fb ok';
+    p.best=Math.max(p.best,p.score);save();
+    renderTop();renderBoard();paint();
+    $('score').classList.remove('pop');void $('score').offsetWidth;$('score').classList.add('pop');
+    if(left)tone([660,880],'sine',.18);else{tone([523,659,784,1047],'sine',.2);setTimeout(showCele,800)}
+  }else{
+    p.lives--;save();
+    renderTop(p.lives);
+    tone([220,180],'triangle',.16);
+    const g=lay.querySelector(`[data-id="${sel}"]`);g.classList.remove('shake');void g.getBBox();g.classList.add('shake');setTimeout(()=>g.classList.remove('shake'),450);
+    if(p.lives<=0){$('fb').textContent=`${e} není ${n}. Došly životy!`;$('fb').className='fb bad';sel=null;paint();setTimeout(showDead,700)}
+    else{$('fb').textContent=`${e} není ${n}. Zkus to znovu. ${p.lives===1?'Zbývá poslední život!':'Zbývají '+p.lives+' životy.'}`;$('fb').className='fb bad'}
+  }
+}
+
+/* ---------- oslava a pohlednice ---------- */
+function confetti(on){
+  const c=$('conf');c.hidden=!on;if(!on){c.innerHTML='';return}
+  const cols=Object.values(COLORS).map(v=>v[1]).filter(h=>h!=='#ffffff');
+  c.innerHTML=Array.from({length:60},()=>`<i style="left:${Math.random()*100}%;background:${cols[rnd(0,cols.length-1)]};animation-duration:${(2.4+Math.random()*2).toFixed(2)}s;animation-delay:${(-Math.random()*3).toFixed(2)}s"></i>`).join('');
+}
+function showCele(){
+  const p=P(),pic=PICS[p.cur];
+  $('celeCard').innerHTML=card(pic)+`<i>${esc(pic.name)}</i>`;
+  $('celeP').textContent=`Vybarvila jsi celý obrázek a máš ${p.score} bodů. Tady je tvoje pohlednice.`;
+  $('cele').classList.add('on');confetti(true);$('celeYes').focus();
+}
+function store(next){
+  const p=P();
+  if(!p.saved){p.gal.push({p:PICS[p.cur].id,t:new Date().toLocaleDateString('cs-CZ')});p.saved=true;save()}
+  const from=$('celeCard').getBoundingClientRect(),clone=$('celeCard').cloneNode(true);
+  $('cele').classList.remove('on');confetti(false);
+  const done=()=>{if(next){newPic(p,(p.cur+1)%PICS.length);save()}sel=null;renderAll();const b=$('pile');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){done();return}
+  if($('pile').getBoundingClientRect().top<0)window.scrollTo(0,0);
+  const to=$('pile').getBoundingClientRect();
+  clone.removeAttribute('id');clone.classList.add('fly');
+  Object.assign(clone.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',margin:0});
+  document.body.appendChild(clone);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const s=Math.max(.08,62/from.width);
+    clone.style.transform=`translate(${to.left+8-from.left}px,${to.top+4-from.top}px) scale(${s}) rotate(10deg)`;
+  }));
+  let ended=false;const fin=()=>{if(ended)return;ended=true;clone.remove();renderPile();done()};
+  clone.addEventListener('transitionend',fin,{once:true});setTimeout(fin,1200);
+}
+
+/* ---------- smrtík ---------- */
+function showDead(){const p=P();$('deadP').textContent=`Došly ti všechny životy. Body se vynulují a obrázek začneš znovu s novými příklady. Tvůj rekord ${p.best} bodů zůstává.`;$('dead').classList.add('on');tone([392,330,262,196],'triangle',.22);$('deadBtn').focus()}
+$('deadBtn').addEventListener('click',()=>{const p=P();p.score=0;newPic(p,p.cur);save();$('dead').classList.remove('on');sel=null;renderAll()});
+
+/* ---------- galerie ---------- */
+let galFor=null;
+function openGal(){galFor=S.active;renderGal();$('galOv').classList.add('on');$('galX').focus()}
+function galPeople(){
+  const me=P();
+  if(CLASS&&me&&me.cls){const myId=fb.uid+'_'+me.id;return CLASS.map(d=>({id:d.id,name:d.name,av:d.av,gal:d.gal,_svg:d.id===myId}))}
+  return S.players;
+}
+function renderGal(big){
+  const people=galPeople();
+  if(!people.find(x=>x.id===galFor)&&people.length)galFor=(people.find(x=>x._svg)||people.find(x=>x.id===S.active)||people[0]).id;
+  $('galTabs').innerHTML=people.map(p=>`<button class="tab" role="tab" aria-selected="${p.id===galFor}" data-p="${esc(p.id)}"><span class="av" style="${avStyle(p)}">${avatar(p)}</span>${esc(p.name)} (${(p.gal||[]).length})</button>`).join('');
+  const p=people.find(x=>x.id===galFor)||P(),g=(p.gal||[]).slice().reverse();
+  if(big!=null){const it=g[big],pic=PICS.find(x=>x.id===it.p)||PICS[0];
+    $('galBody').innerHTML=`<div class="big"><div class="card">${card(pic)}<i>${esc(pic.name)} · ${esc(it.t)}</i></div><button class="btn" id="galBack">Zpět na všechny</button></div>`;
+    $('galBack').addEventListener('click',()=>renderGal());return}
+  $('galBody').innerHTML=g.length?`<div class="gal">${g.map((it,i)=>{const pic=PICS.find(x=>x.id===it.p)||PICS[0];return `<button data-i="${i}">${card(pic)}<b>${esc(pic.name)}</b><small>${esc(it.t)}</small></button>`}).join('')}</div>`:'<p class="emptyG">Zatím žádná pohlednice. Vybarvi celý obrázek a pohlednice se objeví tady.</p>';
+}
+$('galTabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){galFor=b.dataset.p;renderGal()}});
+$('galBody').addEventListener('click',e=>{const b=e.target.closest('.gal button');if(b)renderGal(+b.dataset.i)});
+$('galX').addEventListener('click',()=>$('galOv').classList.remove('on'));
+$('galBtn').addEventListener('click',openGal);$('pile').addEventListener('click',openGal);
+
+/* ---------- hráči ---------- */
+let photo=null,armDel=null,pickAv=AVK[0];
+function markAv(k){pickAv=k;if(k){$('phL').textContent='Nebo nahraj fotku';$('phL').classList.remove('on')}$('avs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))}
+$('avs').innerHTML=AVK.map(k=>`<button type="button" data-k="${k}" aria-pressed="false" aria-label="${AVS[k][0]}"><span class="av">${avSvg(k)}</span>${AVS[k][0]}</button>`).join('');
+$('avs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){markAv(b.dataset.k);photo=null;$('ph').value=''}});
+function openWho(){
+  $('whoX').style.display=P()?'':'none';
+  $('whoList').innerHTML=S.players.map(p=>`<div class="pl"><button class="pick" data-p="${esc(p.id)}"><span class="av" style="${avStyle(p)}">${avatar(p)}</span><span><b>${esc(p.name)}</b><small>rekord ${p.best||0}, ${(p.gal||[]).length} pohlednic${p.cls?', třída '+esc(p.cls):''}</small></span></button><button class="btn" data-del="${esc(p.id)}">${armDel===p.id?'Opravdu smazat?':'Smazat'}</button></div>`).join('');
+  markAv(AVK[rnd(0,AVK.length-1)]);$('cls').value=S.lastCls||'';$('whoOv').classList.add('on');
+}
+$('whoList').addEventListener('click',e=>{
+  const b=e.target.closest('.pick');
+  if(b){S.active=b.dataset.p;ensure(P());save();$('whoOv').classList.remove('on');sel=null;renderAll();listen();return}
+  const d=e.target.closest('[data-del]');
+  if(d){const id=d.dataset.del;if(armDel!==id){armDel=id;openWho();return}
+    S.players=S.players.filter(p=>p.id!==id);armDel=null;if(S.active===id)S.active=null;save();if(P())renderAll();openWho()}
+});
+$('whoX').addEventListener('click',()=>{if(P())$('whoOv').classList.remove('on')});
+$('whoBtn').addEventListener('click',openWho);
+$('ph').addEventListener('change',e=>{
+  const file=e.target.files[0];if(!file)return;
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=120;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,120,120);photo=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(url);markAv(null);$('phL').textContent='Fotka vybraná';$('phL').classList.add('on')};
+  img.onerror=()=>{photo=null};
+  img.src=url;
+});
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault();const name=$('nm').value.trim();if(!name)return;
+  const p={id:'p'+Date.now().toString(36)+rnd(100,999),name,photo:okPhoto(photo)?photo:null,av:pickAv||AVK[0],cls:normCls($('cls').value),cur:0,ex:null,done:{},gal:[],score:0,best:0,lives:MAXL};
+  if(legacy&&!S.players.length){p.ex=legacy.ex;p.done=legacy.done||{};legacy=null}
+  ensure(p);
+  if(regs(PICS[0]).every(x=>p.done[x.r])){p.fin=true}
+  if(p.cls)S.lastCls=p.cls;S.players.push(p);S.active=p.id;save();listen();
+  $('nm').value='';$('ph').value='';photo=null;
+  $('whoOv').classList.remove('on');sel=null;renderAll();
+  if(p.fin&&!p.saved)setTimeout(showCele,400);
+});
+
+/* ---------- ovládání ---------- */
+$('pal').innerHTML=Object.entries(COLORS).map(([n,[nm,hex]])=>`<button class="col" data-n="${n}" aria-label="${n} ${nm}"><span class="drop${n==='8'?' w':''}" style="background:${hex}">${n}</span><span class="nm">${nm}</span></button>`).join('');
+$('pal').addEventListener('click',e=>{const b=e.target.closest('.col');if(b&&P())choose(+b.dataset.n)});
+lay.addEventListener('click',e=>{const g=e.target.closest('.reg');if(g)pick(g.dataset.id)});
+lay.addEventListener('keydown',e=>{const g=e.target.closest('.reg');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.id)}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){$('galOv').classList.remove('on');if(P())$('whoOv').classList.remove('on');return}
+  if(/^[1-8]$/.test(e.key)&&sel&&!e.target.closest('input'))choose(+e.key)});
+$('snd').addEventListener('click',()=>{sound=!sound;$('snd').textContent='Zvuk '+(sound?'zapnutý':'vypnutý');$('snd').setAttribute('aria-pressed',sound)});
+$('celeYes').addEventListener('click',()=>store(true));
+$('celeNo').addEventListener('click',()=>store(false));
+$('nextBtn').addEventListener('click',()=>{const p=P();newPic(p,(p.cur+1)%PICS.length);save();sel=null;renderAll()});
+
+/* ---------- třída přes Firebase (funguje jen mimo Claude, např. na GitHub Pages) ---------- */
+const FB={apiKey:"AIzaSyCJpgVop97pSBIB--L70Zi9UmJbeK57rTE",authDomain:"ucime-se-hrou.firebaseapp.com",projectId:"ucime-se-hrou",storageBucket:"ucime-se-hrou.firebasestorage.app",messagingSenderId:"112816273134",appId:"1:112816273134:web:8b3e77079eb5168f98e5ff"};
+let fb=null,CLASS=null,unsub=null,syncT=null,writing=false,again=false;
+const cleanRow=d=>({id:d.id,name:String((d.data().name)||'?').slice(0,20),av:AVS[d.data().av]?d.data().av:'kote',best:Math.max(0,Math.min(100000,+d.data().best||0)),gal:(Array.isArray(d.data().gal)?d.data().gal:[]).slice(-200).filter(x=>x&&typeof x.p==='string').map(x=>({p:x.p,t:String(x.t||'')}))});
+function listen(){
+  if(unsub){unsub();unsub=null}
+  CLASS=null;const p=P();
+  if(!fb||!p||!p.cls){renderBoard();return}
+  const {fs,db}=fb;
+  unsub=fs.onSnapshot(fs.query(fs.collection(db,'classes',p.cls,'players'),fs.orderBy('best','desc'),fs.limit(60)),
+    snap=>{CLASS=snap.docs.map(cleanRow);renderBoard()},
+    ()=>{CLASS=null;renderBoard()});
+  queueSync();
+}
+function queueSync(){clearTimeout(syncT);syncT=setTimeout(sync,1200)}
+async function sync(){
+  const p=P();if(!fb||!p||!p.cls)return;
+  if(writing){again=true;return}
+  const data={name:p.name.slice(0,20),av:AVS[p.av]?p.av:'kote',best:Math.max(0,p.best|0),gal:(p.gal||[]).slice(-200).map(g=>({p:String(g.p),t:String(g.t)}))};
+  const key=p.cls+JSON.stringify(data);if(key===p.synced)return;
+  writing=true;
+  try{await fb.fs.setDoc(fb.fs.doc(fb.db,'classes',p.cls,'players',fb.uid+'_'+p.id),{...data,updated:fb.fs.serverTimestamp()});p.synced=key;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}catch(e){}
+  writing=false;if(again){again=false;sync()}
+}
+async function initFb(){
+  try{
+    const base='https://www.gstatic.com/firebasejs/10.12.2/';
+    const t=new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),9000));
+    const [app,auth,fs]=await Promise.race([Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]),t]);
+    const a=app.initializeApp(FB),cred=await auth.signInAnonymously(auth.getAuth(a));
+    fb={fs,db:fs.getFirestore(a),uid:cred.user.uid};
+    listen();
+  }catch(e){fb=null;renderBoard()}
+}
+$('joinForm').addEventListener('submit',e=>{e.preventDefault();const p=P(),c=normCls($('joinCls').value);if(!p||!c)return;p.cls=c;S.lastCls=c;save();$('joinCls').value='';listen()});
+
+/* ---------- start ---------- */
+S.players.forEach(ensure);
+if(!P())S.active=S.players[0]?S.players[0].id:null;
+initFb();
+if(P()){renderAll();const p=P();if(p.lives<=0)showDead();else if(p.fin&&!p.saved)showCele()}
+else{lay.innerHTML=layers(PICS[0],false).replace(/class="pc" style="fill:[^"]+"/g,'class="pc" style="fill:url(#dots)"');openWho()}
+}
+</script>
+</body>
+</html>
