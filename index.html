@@ -747,7 +747,7 @@ async function openPhotos(){
 }
 async function clsExists(c){
   if(fbReady)await fbReady;if(!fb)return true;
-  try{const q=await fb.fs.getDocs(fb.fs.query(fb.fs.collection(fb.db,'classes',c,'players'),fb.fs.limit(1)));return !q.empty}catch(e){return true}
+  try{const q=await (fb.fs.getDocsFromServer||fb.fs.getDocs)(fb.fs.query(fb.fs.collection(fb.db,'classes',c,'players'),fb.fs.limit(1)));return !q.empty}catch(e){return true}
 }
 let linkCls='';
 async function okCls(c){return !c||c===linkCls||await clsExists(c)||confirm('Třída '+c+' ještě neexistuje.\n\nOpravdu chceš založit novou třídu? Jestli se chceš přidat ke spolužákům, dej Zrušit a zkontroluj kód třídy.')}
