@@ -261,9 +261,8 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:6px 0 2px;font-weigh
       <span class="lbl">Vyber si avatara</span>
       <div class="avs" id="avs"></div>
       <button type="button" class="btn" id="avMore" aria-expanded="false" aria-controls="avs">Další avataři</button>
-      <div class="photo"><input type="file" id="ph" accept="image/*" class="sr"><label for="ph" class="btn" id="phL">Nebo nahraj fotku</label></div>
       <button class="btn main" type="submit">Přidat a hrát</button>
-      <p class="note">Se stejným kódem třídy uvidí spolužáci přezdívku, avatara, rekord a pohlednice. Fotka zůstává jen v tomhle zařízení.</p>
+      <p class="note">Se stejným kódem třídy uvidí spolužáci přezdívku, avatara, rekord a pohlednice.</p>
     </form>
   </div>
 </div>
@@ -448,7 +447,7 @@ const AVS={
 const AVMAIN=['kote','zajic','jednorozec','medved','panda','zaba','sova','pes'];
 const AVK=[...AVMAIN,...Object.keys(AVS).filter(k=>!AVMAIN.includes(k))];
 const avSvg=k=>{const a=AVS[k]||AVS.kote;return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${a[1]}"/>${a[2]}</svg>`};
-const avatar=p=>okPhoto(p.photo)?`<img src="${p.photo}" alt="">`:avSvg(p.av);
+const avatar=p=>avSvg(p.av);
 const avStyle=()=>'';
 const setAv=(el,p)=>{el.innerHTML=avatar(p)};
 
@@ -614,10 +613,10 @@ $('galBtn').addEventListener('click',openGal);$('pile').addEventListener('click'
 
 /* ---------- hráči ---------- */
 let photo=null,armDel=null,pickAv=AVK[0];
-function markAv(k){pickAv=k;if(k){$('phL').textContent='Nebo nahraj fotku';$('phL').classList.remove('on')}$('avs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))}
+function markAv(k){pickAv=k;$('avs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))}
 $('avMore').addEventListener('click',()=>{const on=$('avs').classList.toggle('all');$('avMore').setAttribute('aria-expanded',on);$('avMore').textContent=on?'Méně avatarů':'Další avataři'});
 $('avs').innerHTML=AVK.map((k,i)=>`<button type="button" data-k="${k}"${i>=AVMAIN.length?' class="more"':''} aria-pressed="false" aria-label="${AVS[k][0]}"><span class="av">${avSvg(k)}</span>${AVS[k][0]}</button>`).join('');
-$('avs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){markAv(b.dataset.k);photo=null;$('ph').value=''}});
+$('avs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)markAv(b.dataset.k)});
 function openWho(){
   $('whoX').style.display=P()?'':'none';
   $('whoList').innerHTML=S.players.map(p=>`<div class="pl"><button class="pick" data-p="${esc(p.id)}"><span class="av" style="${avStyle(p)}">${avatar(p)}</span><span><b>${esc(p.name)}</b><small>rekord ${p.best||0}, ${(p.gal||[]).length} pohlednic${p.cls?', třída '+esc(p.cls):''}</small></span></button><button class="btn" data-del="${esc(p.id)}">${armDel===p.id?'Opravdu smazat?':'Smazat'}</button></div>`).join('');
@@ -633,24 +632,17 @@ $('whoList').addEventListener('click',e=>{
 });
 $('whoX').addEventListener('click',()=>{if(P())$('whoOv').classList.remove('on')});
 $('whoBtn').addEventListener('click',openWho);
-$('ph').addEventListener('change',e=>{
-  const file=e.target.files[0];if(!file)return;
-  const img=new Image(),url=URL.createObjectURL(file);
-  img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=120;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,120,120);photo=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(url);markAv(null);$('phL').textContent='Fotka vybraná';$('phL').classList.add('on')};
-  img.onerror=()=>{photo=null};
-  img.src=url;
-});
 let adding=false;
 $('addForm').addEventListener('submit',async e=>{
   e.preventDefault();const name=$('nm').value.trim();if(!name||adding)return;
   adding=true;
   try{const c=normCls($('cls').value);if(!(await okCls(c)))return}catch(err){}finally{adding=false}
-  const p={id:'p'+Date.now().toString(36)+rnd(100,999),name,photo:okPhoto(photo)?photo:null,av:pickAv||AVK[0],cls:normCls($('cls').value),cur:0,ex:null,done:{},gal:[],score:0,best:0,lives:MAXL};
+  const p={id:'p'+Date.now().toString(36)+rnd(100,999),name,photo:null,av:pickAv||AVK[0],cls:normCls($('cls').value),cur:0,ex:null,done:{},gal:[],score:0,best:0,lives:MAXL};
   if(legacy&&!S.players.length){p.ex=legacy.ex;p.done=legacy.done||{};legacy=null}
   ensure(p);
   if(regs(PICS[0]).every(x=>p.done[x.r])){p.fin=true}
   if(p.cls)S.lastCls=p.cls;S.players.push(p);S.active=p.id;save();listen();
-  $('nm').value='';$('ph').value='';photo=null;
+  $('nm').value='';
   $('whoOv').classList.remove('on');sel=null;renderAll();
   if(p.fin&&!p.saved)setTimeout(showCele,400);
 });
