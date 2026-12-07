@@ -176,6 +176,10 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:6px 0 2px;font-weigh
 @keyframes nod{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 </style>
 <style>
+.board .pts small.day{display:flex!important;gap:3px;justify-content:flex-end;margin-top:3px}
+.day i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:2px solid #e3cfe0;font-style:normal;box-sizing:border-box}
+.day i.ok{background:#35a853;border-color:#35a853}
+.day i.ok::after{content:'✓';color:#fff;font-size:11px;font-weight:700;line-height:1}
 .how{list-style:none;margin:14px 0 16px;padding:0;display:grid;gap:10px;text-align:start}
 .how li{display:flex;align-items:center;gap:14px;font-size:clamp(18px,3.4vw,22px);font-weight:600;line-height:1.25}
 .how .n{flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:700}
@@ -195,7 +199,7 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:6px 0 2px;font-weigh
       <li><span class="n" aria-hidden="true">3</span><span>Vyber kapku se stejným číslem.<small>Třeba 3 + 2, to je kapka 5.</small></span></li>
     </ol>
     <div class="rules">
-      <div><span class="ic" aria-hidden="true">+10</span><p><b>Správně = 10 bodů.</b> Za celý obrázek dostaneš 50 bodů navíc a pohlednici.</p></div>
+      <div><span class="ic" aria-hidden="true">+10</span><p><b>Správně = 10 bodů.</b> Za celý obrázek dostaneš 50 bodů navíc a pohlednici. Každý den jich můžeš nasbírat 5.</p></div>
       <div><span class="ic" id="introHearts" aria-hidden="true"></span><p><b>Máš 5 životů.</b> Za chybu jeden ztratíš. Když dojdou, body začnou zase od nuly.</p></div>
     </div>
     <button class="btn main" id="introBtn">Jdeme na to!</button>
@@ -478,6 +482,7 @@ const avatar=p=>avSvg(p.av);
 const avStyle=()=>'';
 const setAv=(el,p)=>{el.innerHTML=avatar(p)};
 
+const dayMarks=gal=>{const t=new Date().toLocaleDateString('cs-CZ'),done=new Set((gal||[]).filter(g=>g&&g.t===t).map(g=>g.p));return `<small class="day" role="img" aria-label="Dnes ${done.size} z ${PICS.length} pohlednic">${PICS.map(x=>`<i class="${done.has(x.id)?'ok':''}"></i>`).join('')}</small>`};
 const $=id=>document.getElementById(id);
 const lay=$('layers'),labs=$('labels');
 let sel=null,sound=true;
@@ -525,13 +530,13 @@ function renderBoard(){
   if(CLASS&&me&&me.cls){
     const myId=fb.uid+'_'+me.id;
     $('boardH').innerHTML='<span class="net on"></span>Žebříček třídy '+esc(me.cls);
-    $('board').innerHTML=CLASS.map((d,i)=>`<li class="${d.id===myId?'me':''}"><span class="rk">${i+1}.</span><span class="av">${avatar(d)}</span><span class="nm">${esc(d.name)}</span><span class="pts">${d.best}<small>${d.gal.length} pohl.</small></span></li>`).join('')||'<li><span></span><span></span><span class="nm">Zatím nikdo</span></li>';
-    $('boardNote').textContent='Vidí ho všichni s kódem třídy '+me.cls+'.';
+    $('board').innerHTML=CLASS.map((d,i)=>`<li class="${d.id===myId?'me':''}"><span class="rk">${i+1}.</span><span class="av">${avatar(d)}</span><span class="nm">${esc(d.name)}</span><span class="pts">${d.best}${dayMarks(d.gal)}</span></li>`).join('')||'<li><span></span><span></span><span class="nm">Zatím nikdo</span></li>';
+    $('boardNote').textContent='Vidí ho všichni s kódem třídy '+me.cls+'. Kolečka ukazují dnešní pohlednice.';
     return;
   }
   $('boardH').innerHTML=(fb?'<span class="net on"></span>':'')+'Žebříček';
   const list=[...S.players].sort((a,b)=>(b.best||0)-(a.best||0)||(b.gal||[]).length-(a.gal||[]).length);
-  $('board').innerHTML=list.map((p,i)=>`<li class="${p.id===S.active?'me':''}"><span class="rk">${i+1}.</span><span class="av" style="${avStyle(p)}">${avatar(p)}</span><span class="nm">${esc(p.name)}</span><span class="pts">${p.best||0}<small>${(p.gal||[]).length} pohl.</small></span></li>`).join('');
+  $('board').innerHTML=list.map((p,i)=>`<li class="${p.id===S.active?'me':''}"><span class="rk">${i+1}.</span><span class="av" style="${avStyle(p)}">${avatar(p)}</span><span class="nm">${esc(p.name)}</span><span class="pts">${p.best||0}${dayMarks(p.gal)}</span></li>`).join('');
   $('boardNote').textContent=fb&&me&&!me.cls?'Zadej kód třídy a uvidíš žebříček spolužáků.':S.players.length<2?'Další hráče přidáš kliknutím na své jméno nahoře.':'Počítá se nejvíc bodů, které kdo kdy měl.';
 }
 function renderAll(){renderTop();drawPic();renderBoard();setTask()}
