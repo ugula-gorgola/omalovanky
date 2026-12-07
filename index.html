@@ -752,13 +752,28 @@ async function clsExists(c){
 let linkCls='';
 async function okCls(c){return !c||c===linkCls||await clsExists(c)||confirm('Třída '+c+' ještě neexistuje.\n\nOpravdu chceš založit novou třídu? Jestli se chceš přidat ke spolužákům, dej Zrušit a zkontroluj kód třídy.')}
 const cleanRow=d=>({id:d.id,name:String((d.data().name)||'?').slice(0,20),av:AVS[d.data().av]?d.data().av:'kote',ph:typeof d.data().ph==='string'&&d.data().ph.length<60000&&/^[A-Za-z0-9+/=]+$/.test(d.data().ph)?d.data().ph:null,best:Math.max(0,Math.min(100000,+d.data().best||0)),gal:(Array.isArray(d.data().gal)?d.data().gal:[]).slice(-200).filter(x=>x&&typeof x.p==='string').map(x=>({p:x.p,t:String(x.t||'')}))});
+const rowKey=d=>noDia(d.name).trim().toLowerCase().replace(/\s+/g,' ')+'|'+d.av;
+/* stejná přezdívka + avatar ve třídě = jeden hráč (hraje z více zařízení) */
+function mergeRows(rows,myId){
+  const m=new Map();
+  rows.forEach(d=>{const k=rowKey(d),g=m.get(k);
+    if(!g){m.set(k,{...d,gal:d.gal.slice()});return}
+    if(d.id===myId)g.id=myId;g.best=Math.max(g.best,d.best);g.gal=g.gal.concat(d.gal);if(!g.ph&&d.ph)g.ph=d.ph});
+  return [...m.values()].sort((a,b)=>b.best-a.best);
+}
+function onClass(snap){
+  const p=P(),myId=p?fb.uid+'_'+p.id:'';CLASS=mergeRows(snap.docs.map(cleanRow),myId);
+  const mine=CLASS.find(d=>d.id===myId);
+  if(p&&mine&&mine.best>p.best){p.best=mine.best;save();renderTop()}
+  putPhotos();renderBoard();openPhotos();
+}
 function listen(){
   if(unsub){unsub();unsub=null}
   CLASS=null;pwBad=false;const p=P();
   if(!fb||!p||!p.cls){renderBoard();return}
   const {fs,db}=fb;
   unsub=fs.onSnapshot(fs.query(fs.collection(db,'classes',p.cls,'players'),fs.orderBy('best','desc'),fs.limit(60)),
-    snap=>{CLASS=snap.docs.map(cleanRow);putPhotos();renderBoard();openPhotos()},
+    onClass,
     ()=>{CLASS=null;renderBoard()});
   queueSync();
 }
