@@ -125,7 +125,7 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:6px 0 2px;font-weigh
 .board .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board .pts{text-align:right;font-weight:700;white-space:nowrap;line-height:1.05}.board .pts small{display:block;font-weight:500;color:var(--soft);font-size:13px}
 .board p{margin:8px 0 0;color:var(--soft);font-size:14px}
-.join{display:flex;gap:8px;margin-top:10px}.join[hidden]{display:none}.join input{flex:1;min-height:48px;border-radius:999px;border:3px solid #f3d5e4;padding:4px 16px;font-size:16px;text-transform:uppercase}
+.join{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.join input{min-width:130px}.join input[hidden]{display:none}.join[hidden]{display:none}.join input{flex:1;min-height:48px;border-radius:999px;border:3px solid #f3d5e4;padding:4px 16px;font-size:16px;text-transform:uppercase}
 .net{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c9bcd6;margin-right:6px;vertical-align:1px}.net.on{background:#2fc28a}
 .tools{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:900px){.game{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr)}}
@@ -142,7 +142,7 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:6px 0 2px;font-weigh
     </div>
   </div>
   <div class="pal" id="pal"></div>
-  <div class="board"><h2 id="boardH">Žebříček</h2><ol id="board"></ol><p id="boardNote"></p><form class="join" id="joinForm" hidden><input type="text" id="joinCls" maxlength="24" placeholder="Kód třídy" autocomplete="off" aria-label="Kód třídy"><button class="btn" type="submit">Připojit</button></form></div>
+  <div class="board"><h2 id="boardH">Žebříček</h2><ol id="board"></ol><p id="boardNote"></p><form class="join" id="joinForm" hidden><input type="text" id="joinCls" maxlength="24" placeholder="Kód třídy" autocomplete="off" aria-label="Kód třídy"><input type="text" id="joinPw" maxlength="40" placeholder="Heslo třídy" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Heslo třídy" style="text-transform:none"><button class="btn" type="submit">Připojit</button></form></div>
   <div class="tools">
     <button class="btn" id="galBtn">Galerie pohlednic</button>
     <button class="btn" id="snd" aria-pressed="true">Zvuk zapnutý</button>
@@ -255,11 +255,13 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:6px 0 2px;font-weigh
       <input type="text" id="nm" maxlength="20" placeholder="Jméno nebo přezdívka" autocomplete="off" required>
       <label for="cls">Kód třídy (nepovinný)</label>
       <input type="text" id="cls" maxlength="24" placeholder="např. 1A-LIPOVA" autocomplete="off" style="text-transform:uppercase">
+      <label for="pw">Heslo třídy (nepovinné, kvůli fotkám)</label>
+      <input type="text" id="pw" maxlength="40" placeholder="Heslo od paní učitelky nebo rodičů" autocomplete="off" autocapitalize="none" spellcheck="false">
       <span class="lbl">Vyber si avatara</span>
       <div class="avs" id="avs"></div>
       <div class="photo"><input type="file" id="ph" accept="image/*" class="sr"><label for="ph" class="btn" id="phL">Nebo nahraj fotku</label></div>
       <button class="btn main" type="submit">Přidat a hrát</button>
-      <p class="note">Se stejným kódem třídy uvidí spolužáci přezdívku, avatara, rekord a pohlednice. Fotka zůstává jen v tomhle zařízení.</p>
+      <p class="note">Se stejným kódem třídy uvidí spolužáci přezdívku, avatara, rekord a pohlednice. Fotku uvidí jen ti, kdo zadají i heslo třídy. Bez hesla zůstává fotka jen v tomhle zařízení. Heslo se nikam neposílá.</p>
     </form>
   </div>
 </div>
@@ -406,7 +408,8 @@ let S={players:[],active:null},legacy=null;
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.players))S=o}catch(e){}
 if(!S.players.length){try{const o=JSON.parse(localStorage.getItem('jednorozec-v1')||'null');if(o&&o.ex)legacy=o}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof queueSync==='function')queueSync()};
-const normCls=v=>String(v||'').toUpperCase().replace(/\s+/g,'-').replace(/[^A-Z0-9-]/g,'').slice(0,24);
+const noDia=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const normCls=v=>noDia(v).toUpperCase().replace(/\s+/g,'-').replace(/[^A-Z0-9-]/g,'').slice(0,24);
 const P=()=>S.players.find(p=>p.id===S.active);
 
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -481,12 +484,12 @@ function renderPile(){
 }
 function renderBoard(){
   const me=P();
-  $('joinForm').hidden=!(fb&&me&&!me.cls);
+  $('joinForm').hidden=!(fb&&me&&(!me.cls||!hasKey(me.cls)||pwBad));$('joinCls').hidden=!!(me&&me.cls);
   if(CLASS&&me&&me.cls){
     const myId=fb.uid+'_'+me.id;
     $('boardH').innerHTML='<span class="net on"></span>Žebříček třídy '+esc(me.cls);
-    $('board').innerHTML=CLASS.map((d,i)=>`<li class="${d.id===myId?'me':''}"><span class="rk">${i+1}.</span><span class="av">${avSvg(d.av)}</span><span class="nm">${esc(d.name)}</span><span class="pts">${d.best}<small>${d.gal.length} pohl.</small></span></li>`).join('')||'<li><span></span><span></span><span class="nm">Zatím nikdo</span></li>';
-    $('boardNote').textContent='Vidí ho všichni s kódem třídy '+me.cls+'.';
+    $('board').innerHTML=CLASS.map((d,i)=>`<li class="${d.id===myId?'me':''}"><span class="rk">${i+1}.</span><span class="av">${avatar(d)}</span><span class="nm">${esc(d.name)}</span><span class="pts">${d.best}<small>${d.gal.length} pohl.</small></span></li>`).join('')||'<li><span></span><span></span><span class="nm">Zatím nikdo</span></li>';
+    $('boardNote').textContent='Vidí ho všichni s kódem třídy '+me.cls+'. '+(pwBad?'Heslo třídy nesedí, fotky spolužáků nejdou zobrazit. Zkus ho zadat znovu.':phBlocked?'Fotky se teď nepodařilo sdílet.':hasKey(me.cls)?'Fotky vidí jen ti, kdo znají heslo třídy.':'Zadej heslo třídy a uvidíš fotky spolužáků.');
     return;
   }
   $('boardH').innerHTML=(fb?'<span class="net on"></span>':'')+'Žebříček';
@@ -578,7 +581,7 @@ let galFor=null;
 function openGal(){galFor=S.active;renderGal();$('galOv').classList.add('on');$('galX').focus()}
 function galPeople(){
   const me=P();
-  if(CLASS&&me&&me.cls){const myId=fb.uid+'_'+me.id;return CLASS.map(d=>({id:d.id,name:d.name,av:d.av,gal:d.gal,_svg:d.id===myId}))}
+  if(CLASS&&me&&me.cls){const myId=fb.uid+'_'+me.id;return CLASS.map(d=>({id:d.id,name:d.name,av:d.av,photo:d.photo,gal:d.gal,_svg:d.id===myId}))}
   return S.players;
 }
 function renderGal(big){
@@ -604,13 +607,14 @@ $('avs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){m
 function openWho(){
   $('whoX').style.display=P()?'':'none';
   $('whoList').innerHTML=S.players.map(p=>`<div class="pl"><button class="pick" data-p="${esc(p.id)}"><span class="av" style="${avStyle(p)}">${avatar(p)}</span><span><b>${esc(p.name)}</b><small>rekord ${p.best||0}, ${(p.gal||[]).length} pohlednic${p.cls?', třída '+esc(p.cls):''}</small></span></button><button class="btn" data-del="${esc(p.id)}">${armDel===p.id?'Opravdu smazat?':'Smazat'}</button></div>`).join('');
-  markAv(AVK[rnd(0,AVK.length-1)]);$('cls').value=S.lastCls||'';$('whoOv').classList.add('on');
+  markAv(AVK[rnd(0,AVK.length-1)]);$('cls').value=S.lastCls||'';$('pw').value='';$('whoOv').classList.add('on');
 }
 $('whoList').addEventListener('click',e=>{
   const b=e.target.closest('.pick');
   if(b){S.active=b.dataset.p;ensure(P());save();$('whoOv').classList.remove('on');sel=null;renderAll();listen();return}
   const d=e.target.closest('[data-del]');
   if(d){const id=d.dataset.del;if(armDel!==id){armDel=id;openWho();return}
+    const gone=S.players.find(p=>p.id===id);if(fb&&gone&&gone.cls)fb.fs.deleteDoc(fb.fs.doc(fb.db,'classes',gone.cls,'players',fb.uid+'_'+gone.id)).catch(()=>{});
     S.players=S.players.filter(p=>p.id!==id);armDel=null;if(S.active===id)S.active=null;save();if(P())renderAll();openWho()}
 });
 $('whoX').addEventListener('click',()=>{if(P())$('whoOv').classList.remove('on')});
@@ -622,14 +626,17 @@ $('ph').addEventListener('change',e=>{
   img.onerror=()=>{photo=null};
   img.src=url;
 });
-$('addForm').addEventListener('submit',e=>{
-  e.preventDefault();const name=$('nm').value.trim();if(!name)return;
+let adding=false;
+$('addForm').addEventListener('submit',async e=>{
+  e.preventDefault();const name=$('nm').value.trim();if(!name||adding)return;
+  adding=true;
+  try{const c=normCls($('cls').value);if(!(await okCls(c)))return;if(c&&$('pw').value.trim())await setKey(c,$('pw').value)}catch(err){}finally{adding=false}
   const p={id:'p'+Date.now().toString(36)+rnd(100,999),name,photo:okPhoto(photo)?photo:null,av:pickAv||AVK[0],cls:normCls($('cls').value),cur:0,ex:null,done:{},gal:[],score:0,best:0,lives:MAXL};
   if(legacy&&!S.players.length){p.ex=legacy.ex;p.done=legacy.done||{};legacy=null}
   ensure(p);
   if(regs(PICS[0]).every(x=>p.done[x.r])){p.fin=true}
   if(p.cls)S.lastCls=p.cls;S.players.push(p);S.active=p.id;save();listen();
-  $('nm').value='';$('ph').value='';photo=null;
+  $('nm').value='';$('ph').value='';$('pw').value='';photo=null;
   $('whoOv').classList.remove('on');sel=null;renderAll();
   if(p.fin&&!p.saved)setTimeout(showCele,400);
 });
@@ -649,15 +656,54 @@ $('nextBtn').addEventListener('click',()=>{const p=P();newPic(p,(p.cur+1)%PICS.l
 
 /* ---------- třída přes Firebase (funguje jen mimo Claude, např. na GitHub Pages) ---------- */
 const FB={apiKey:"AIzaSyCJpgVop97pSBIB--L70Zi9UmJbeK57rTE",authDomain:"ucime-se-hrou.firebaseapp.com",projectId:"ucime-se-hrou",storageBucket:"ucime-se-hrou.firebasestorage.app",messagingSenderId:"112816273134",appId:"1:112816273134:web:8b3e77079eb5168f98e5ff"};
-let fb=null,CLASS=null,unsub=null,syncT=null,writing=false,again=false;
-const cleanRow=d=>({id:d.id,name:String((d.data().name)||'?').slice(0,20),av:AVS[d.data().av]?d.data().av:'kote',best:Math.max(0,Math.min(100000,+d.data().best||0)),gal:(Array.isArray(d.data().gal)?d.data().gal:[]).slice(-200).filter(x=>x&&typeof x.p==='string').map(x=>({p:x.p,t:String(x.t||'')}))});
+let fb=null,fbReady=null,CLASS=null,unsub=null,syncT=null,writing=false,again=false,pwBad=false,phBlocked=false;
+/* Fotky: šifrují se v zařízení klíčem z hesla třídy. Heslo ani klíč se nikam neposílají, do databáze jde jen zašifrovaná fotka. */
+const CK=new Map(),PH=new Map();
+const b64=u=>{let t='';for(const x of u)t+=String.fromCharCode(x);return btoa(t)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const hsh=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)};
+const normPw=v=>noDia(v).toLowerCase().replace(/\s+/g,'');
+const hasKey=c=>!!(c&&S.keys&&S.keys[c]);
+async function setKey(cls,pw){
+  pw=normPw(pw);if(!cls||!pw||!(window.crypto&&crypto.subtle))return;
+  const te=new TextEncoder(),base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('omalovanky|'+cls),iterations:200000},base,256);
+  S.keys=S.keys||{};S.keys[cls]=b64(new Uint8Array(bits));CK.delete(cls);PH.clear();pwBad=false;
+}
+async function getKey(cls){
+  if(CK.has(cls))return CK.get(cls);if(!hasKey(cls))return null;
+  const k=await crypto.subtle.importKey('raw',unb64(S.keys[cls]),'AES-GCM',false,['encrypt','decrypt']);CK.set(cls,k);return k;
+}
+async function encPhoto(cls,photo){
+  const key=await getKey(cls);if(!key)return null;
+  const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(photo)));
+  const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return b64(out);
+}
+async function decPhoto(cls,ph){
+  try{const key=await getKey(cls),u=unb64(ph),t=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12)));return okPhoto(t)?t:null}catch(e){return null}
+}
+const putPhotos=()=>{if(CLASS)CLASS.forEach(d=>{d.photo=d.ph&&PH.get(d.ph)||null})};
+async function openPhotos(){
+  const p=P();if(!fb||!CLASS||!p||!p.cls||!hasKey(p.cls))return;
+  const cls=p.cls,myId=fb.uid+'_'+p.id,rows=CLASS;
+  for(const d of rows){if(d.ph&&!PH.has(d.ph))PH.set(d.ph,await decPhoto(cls,d.ph))}
+  if(P()!==p||p.cls!==cls)return;
+  const oth=rows.filter(d=>d.ph&&d.id!==myId);pwBad=oth.length>0&&oth.every(d=>!PH.get(d.ph));
+  putPhotos();renderBoard();if($('galOv').classList.contains('on'))renderGal();
+}
+async function clsExists(c){
+  if(fbReady)await fbReady;if(!fb)return true;
+  try{const q=await fb.fs.getDocs(fb.fs.query(fb.fs.collection(fb.db,'classes',c,'players'),fb.fs.limit(1)));return !q.empty}catch(e){return true}
+}
+async function okCls(c){return !c||await clsExists(c)||confirm('Třída '+c+' ještě neexistuje.\n\nOpravdu chceš založit novou třídu? Jestli se chceš přidat ke spolužákům, dej Zrušit a zkontroluj kód třídy.')}
+const cleanRow=d=>({id:d.id,name:String((d.data().name)||'?').slice(0,20),av:AVS[d.data().av]?d.data().av:'kote',ph:typeof d.data().ph==='string'&&d.data().ph.length<60000&&/^[A-Za-z0-9+/=]+$/.test(d.data().ph)?d.data().ph:null,best:Math.max(0,Math.min(100000,+d.data().best||0)),gal:(Array.isArray(d.data().gal)?d.data().gal:[]).slice(-200).filter(x=>x&&typeof x.p==='string').map(x=>({p:x.p,t:String(x.t||'')}))});
 function listen(){
   if(unsub){unsub();unsub=null}
-  CLASS=null;const p=P();
+  CLASS=null;pwBad=false;const p=P();
   if(!fb||!p||!p.cls){renderBoard();return}
   const {fs,db}=fb;
   unsub=fs.onSnapshot(fs.query(fs.collection(db,'classes',p.cls,'players'),fs.orderBy('best','desc'),fs.limit(60)),
-    snap=>{CLASS=snap.docs.map(cleanRow);renderBoard()},
+    snap=>{CLASS=snap.docs.map(cleanRow);putPhotos();renderBoard();openPhotos()},
     ()=>{CLASS=null;renderBoard()});
   queueSync();
 }
@@ -666,9 +712,16 @@ async function sync(){
   const p=P();if(!fb||!p||!p.cls)return;
   if(writing){again=true;return}
   const data={name:p.name.slice(0,20),av:AVS[p.av]?p.av:'kote',best:Math.max(0,p.best|0),gal:(p.gal||[]).slice(-200).map(g=>({p:String(g.p),t:String(g.t)}))};
-  const key=p.cls+JSON.stringify(data);if(key===p.synced)return;
   writing=true;
-  try{await fb.fs.setDoc(fb.fs.doc(fb.db,'classes',p.cls,'players',fb.uid+'_'+p.id),{...data,updated:fb.fs.serverTimestamp()});p.synced=key;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}catch(e){}
+  try{
+    if(okPhoto(p.photo)&&hasKey(p.cls)){const tag=hsh(S.keys[p.cls]+p.photo);if(p.phTag!==tag||!p.ph){p.ph=await encPhoto(p.cls,p.photo);p.phTag=tag}if(p.ph)data.ph=p.ph}
+    const key=p.cls+hsh(JSON.stringify(data));
+    if(key!==p.synced){
+      const ref=fb.fs.doc(fb.db,'classes',p.cls,'players',fb.uid+'_'+p.id),put=d=>fb.fs.setDoc(ref,{...d,updated:fb.fs.serverTimestamp()});
+      try{await put(data);phBlocked=false}catch(e){if(!data.ph)throw e;delete data.ph;await put(data);phBlocked=true;renderBoard()}
+      p.synced=key;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    }
+  }catch(e){}
   writing=false;if(again){again=false;sync()}
 }
 async function initFb(){
@@ -681,12 +734,18 @@ async function initFb(){
     listen();
   }catch(e){fb=null;renderBoard()}
 }
-$('joinForm').addEventListener('submit',e=>{e.preventDefault();const p=P(),c=normCls($('joinCls').value);if(!p||!c)return;p.cls=c;S.lastCls=c;save();$('joinCls').value='';listen()});
+let joining=false;
+$('joinForm').addEventListener('submit',async e=>{
+  e.preventDefault();const p=P();if(!p||joining)return;const c=p.cls||normCls($('joinCls').value),w=$('joinPw').value;if(!c)return;
+  joining=true;
+  try{if(!p.cls&&!(await okCls(c)))return;if(w.trim())await setKey(c,w);if(P()!==p)return;p.cls=c;S.lastCls=c;save();$('joinCls').value='';$('joinPw').value='';listen()}catch(err){}finally{joining=false}
+});
 
 /* ---------- start ---------- */
+try{const u=normCls(new URLSearchParams(location.search).get('trida'));if(u){S.lastCls=u;$('joinCls').value=u}}catch(e){}
 S.players.forEach(ensure);
 if(!P())S.active=S.players[0]?S.players[0].id:null;
-initFb();
+fbReady=initFb();
 if(P()){renderAll();const p=P();if(p.lives<=0)showDead();else if(p.fin&&!p.saved)showCele()}
 else{lay.innerHTML=layers(PICS[0],false).replace(/class="pc" style="fill:[^"]+"/g,'class="pc" style="fill:url(#dots)"');openWho()}
 }
