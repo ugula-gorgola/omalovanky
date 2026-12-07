@@ -270,6 +270,7 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:0 0 6px;font-weight:
 .form{display:grid;gap:0;border-top:3px dotted #f3c6dc;padding-top:20px}
 .form label,.form .lbl{font-weight:600;font-size:16px;margin:22px 0 8px}
 .form>label:first-child{margin-top:0}
+.form .hint{color:var(--soft);font-size:14px;line-height:1.3;margin-top:8px}
 .form .lbl{margin-bottom:12px}
 .form input[type=text]{width:100%;min-height:52px;border-radius:999px;border:3px solid #f3d5e4;background:#fff;padding:6px 20px;font-size:19px}
 .avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px;justify-items:center}
@@ -296,7 +297,8 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:0 0 6px;font-weight:
       <label for="nm">Nový hráč</label>
       <input type="text" id="nm" maxlength="20" placeholder="Jméno nebo přezdívka" autocomplete="off" required>
       <label for="cls">Kód třídy (nepovinný)</label>
-      <input type="text" id="cls" maxlength="24" placeholder="např. 1A-LIPOVA" autocomplete="off" style="text-transform:uppercase">
+      <input type="text" id="cls" maxlength="24" placeholder="např. 1A-LIPOVA" autocomplete="off" style="text-transform:uppercase" aria-describedby="clsHint">
+      <small class="hint" id="clsHint">Pomocí kódu se připojíš jako hráč do své třídy.</small>
       <span class="lbl">Vyber si avatara</span>
       <div class="avs" id="avs"></div>
       <button type="button" class="btn" id="avMore" aria-expanded="false" aria-controls="avs">Další avataři</button>
