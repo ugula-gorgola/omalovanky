@@ -142,7 +142,7 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:6px 0 2px;font-weigh
     </div>
   </div>
   <div class="pal" id="pal"></div>
-  <div class="board"><h2 id="boardH">Žebříček</h2><ol id="board"></ol><p id="boardNote"></p><form class="join" id="joinForm" hidden><input type="text" id="joinCls" maxlength="24" placeholder="Kód třídy" autocomplete="off" aria-label="Kód třídy"><input type="text" id="joinPw" maxlength="40" placeholder="Heslo třídy" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Heslo třídy" style="text-transform:none"><button class="btn" type="submit">Připojit</button></form></div>
+  <div class="board"><h2 id="boardH">Žebříček</h2><ol id="board"></ol><p id="boardNote"></p><form class="join" id="joinForm" hidden><input type="text" id="joinCls" maxlength="24" placeholder="Kód třídy" autocomplete="off" aria-label="Kód třídy"><button class="btn" type="submit">Připojit</button></form></div>
   <div class="tools">
     <button class="btn" id="galBtn">Galerie pohlednic</button>
     <button class="btn" id="snd" aria-pressed="true">Zvuk zapnutý</button>
@@ -237,6 +237,7 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:6px 0 2px;font-weigh
 .form input[type=text]{width:100%;min-height:52px;border-radius:999px;border:3px solid #f3d5e4;background:#fff;padding:6px 20px;font-size:19px}
 .avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;justify-items:center}
 .avs button{border:0;background:none;padding:4px;border-radius:50%;cursor:pointer;display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--soft);font-weight:600}
+.avs:not(.all) button.more{display:none}
 .avs .av{width:64px;height:64px;box-shadow:0 0 0 4px transparent;transition:transform .12s,box-shadow .12s}
 .avs button[aria-pressed=true] .av{box-shadow:0 0 0 5px var(--accent);transform:scale(1.06)}
 .avs button[aria-pressed=true]{color:var(--accent)}
@@ -255,13 +256,12 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:6px 0 2px;font-weigh
       <input type="text" id="nm" maxlength="20" placeholder="Jméno nebo přezdívka" autocomplete="off" required>
       <label for="cls">Kód třídy (nepovinný)</label>
       <input type="text" id="cls" maxlength="24" placeholder="např. 1A-LIPOVA" autocomplete="off" style="text-transform:uppercase">
-      <label for="pw">Heslo třídy (nepovinné, kvůli fotkám)</label>
-      <input type="text" id="pw" maxlength="40" placeholder="Heslo od paní učitelky nebo rodičů" autocomplete="off" autocapitalize="none" spellcheck="false">
       <span class="lbl">Vyber si avatara</span>
       <div class="avs" id="avs"></div>
+      <button type="button" class="btn" id="avMore" aria-expanded="false" aria-controls="avs">Další avataři</button>
       <div class="photo"><input type="file" id="ph" accept="image/*" class="sr"><label for="ph" class="btn" id="phL">Nebo nahraj fotku</label></div>
       <button class="btn main" type="submit">Přidat a hrát</button>
-      <p class="note">Se stejným kódem třídy uvidí spolužáci přezdívku, avatara, rekord a pohlednice. Fotku uvidí jen ti, kdo zadají i heslo třídy. Bez hesla zůstává fotka jen v tomhle zařízení. Heslo se nikam neposílá.</p>
+      <p class="note">Se stejným kódem třídy uvidí spolužáci přezdívku, avatara, rekord a pohlednice. Fotka zůstává jen v tomhle zařízení.</p>
     </form>
   </div>
 </div>
@@ -433,9 +433,18 @@ const AVS={
  panda:['Panda','#cfe9ff',`<circle cx="15" cy="19" r="8" fill="#3d2b56"/><circle cx="49" cy="19" r="8" fill="#3d2b56"/><circle cx="32" cy="36" r="20" fill="#fff" ${O}/><ellipse cx="24" cy="35" rx="6" ry="8" transform="rotate(25 24 35)" fill="#3d2b56"/><ellipse cx="40" cy="35" rx="6" ry="8" transform="rotate(-25 40 35)" fill="#3d2b56"/><circle cx="25" cy="34" r="2.6" fill="#fff"/><circle cx="39" cy="34" r="2.6" fill="#fff"/><ellipse cx="32" cy="42" rx="3.2" ry="2.3" fill="#3d2b56"/>${CH(0,3)}${SM(0,3)}`],
  zaba:['Žabka','#ffd1e6',`<circle cx="21" cy="21" r="9" fill="#7fd88f" ${O}/><circle cx="43" cy="21" r="9" fill="#7fd88f" ${O}/><ellipse cx="32" cy="40" rx="23" ry="17" fill="#7fd88f" ${O}/><circle cx="21" cy="21" r="5" fill="#fff"/><circle cx="43" cy="21" r="5" fill="#fff"/><circle cx="22" cy="22" r="2.6" fill="#3d2b56"/><circle cx="44" cy="22" r="2.6" fill="#3d2b56"/>${CH(0,0)}<path d="M21,42 Q32,52 43,42" fill="none" stroke="#3d2b56" stroke-width="2.2" stroke-linecap="round"/>`],
  sova:['Sovička','#d6f6ea',`<path d="M13,24 L15,8 L26,18 Z M51,24 L49,8 L38,18 Z" fill="#a98bf0" ${O}/><circle cx="32" cy="37" r="21" fill="#a98bf0" ${O}/><circle cx="24" cy="33" r="8" fill="#fff" ${O}/><circle cx="40" cy="33" r="8" fill="#fff" ${O}/><circle cx="24" cy="34" r="3.6" fill="#3d2b56"/><circle cx="40" cy="34" r="3.6" fill="#3d2b56"/><circle cx="25" cy="32.5" r="1.2" fill="#fff"/><circle cx="41" cy="32.5" r="1.2" fill="#fff"/><path d="M29,41 L35,41 L32,46 Z" fill="#ffb36b" ${O}/><path d="M24,50 Q28,53 32,50 Q36,53 40,50" fill="none" stroke="#3d2b56" stroke-width="1.6" stroke-linecap="round"/>`],
+ liska:['Liška','#ffe1c4',`<path d="M12,30 L13,7 L29,19 Z M52,30 L51,7 L35,19 Z" fill="#f08a3c" ${O}/><path d="M16,22 L17,13 L24,18 Z M48,22 L47,13 L40,18 Z" fill="#3d2b56"/><circle cx="32" cy="37" r="19" fill="#f08a3c" ${O}/><path d="M14.5,41 Q23,36 32,45 Q41,36 49.5,41 Q46,54.5 32,55.5 Q18,54.5 14.5,41 Z" fill="#fff"/>${EY()}<ellipse cx="32" cy="45.5" rx="3" ry="2.2" fill="#3d2b56"/>${SM(0,6)}`],
+ lev:['Lvíček','#d9f0ff',`<circle cx="32" cy="36" r="25" fill="#e08a2e" ${O}/><path d="M32,11 V17 M14,19 L19,23 M50,19 L45,23 M7,36 H13 M57,36 H51 M14,53 L19,49 M50,53 L45,49" stroke="#3d2b56" stroke-width="1.6" stroke-linecap="round"/><circle cx="32" cy="37" r="17" fill="#ffd166" ${O}/>${EY()}${CH()}<path d="M29.5,40 L34.5,40 L32,43 Z" fill="#a8562a"/>${SM(0,2)}`],
+ tucnak:['Tučňák','#dff3ff',`<circle cx="32" cy="36" r="20" fill="#3d4a6b" ${O}/><path d="M32,25 Q23,20 18.5,30 Q15,44 32,52 Q49,44 45.5,30 Q41,20 32,25 Z" fill="#fff"/>${EY(0,-1)}${CH(0,1)}<path d="M28,40 L36,40 L32,45.5 Z" fill="#ffb347" ${O}/>`],
+ myska:['Myška','#ffe6f0',`<circle cx="14" cy="20" r="10" fill="#b9b3c9" ${O}/><circle cx="50" cy="20" r="10" fill="#b9b3c9" ${O}/><circle cx="14" cy="20" r="5.5" fill="#ffb3d1"/><circle cx="50" cy="20" r="5.5" fill="#ffb3d1"/><circle cx="32" cy="38" r="18" fill="#b9b3c9" ${O}/>${EY(0,1)}${CH(0,1)}<circle cx="32" cy="42" r="2.4" fill="#ff6fa8"/>${SM(0,3)}<path d="M10,40 L19,41.5 M10,45 L19,44 M54,40 L45,41.5 M54,45 L45,44" fill="none" stroke="#3d2b56" stroke-width="1.6" stroke-linecap="round"/>`],
+ prasatko:['Prasátko','#e2f7d8',`<path d="M12,26 L14,10 L27,19 Z M52,26 L50,10 L37,19 Z" fill="#ff9dbb" ${O}/><circle cx="32" cy="37" r="19" fill="#ffb8cf" ${O}/>${EY(0,-2)}${CH(0,-1)}<ellipse cx="32" cy="44" rx="8.5" ry="6" fill="#ff8fb0" ${O}/><circle cx="29" cy="44" r="1.6" fill="#3d2b56"/><circle cx="35" cy="44" r="1.6" fill="#3d2b56"/>`],
+ koala:['Koala','#e6f5d0',`<circle cx="13" cy="24" r="10" fill="#9aa3b5" ${O}/><circle cx="51" cy="24" r="10" fill="#9aa3b5" ${O}/><circle cx="13" cy="24" r="5" fill="#f3d9e3"/><circle cx="51" cy="24" r="5" fill="#f3d9e3"/><circle cx="32" cy="37" r="19" fill="#9aa3b5" ${O}/>${EY(0,-1)}${CH(0,3)}<ellipse cx="32" cy="42" rx="4.5" ry="6" fill="#3d2b56"/><path d="M28,51 Q32,54 36,51" fill="none" stroke="#3d2b56" stroke-width="2" stroke-linecap="round"/>`],
+ tygr:['Tygřík','#d8f3ee',`<circle cx="16" cy="19" r="7.5" fill="#f79a3a" ${O}/><circle cx="48" cy="19" r="7.5" fill="#f79a3a" ${O}/><circle cx="32" cy="37" r="19" fill="#f79a3a" ${O}/><path d="M32,18.5 V25 M25.5,20 L26.5,25 M38.5,20 L37.5,25 M13.5,34 L19,35 M13.5,40 L19,40 M50.5,34 L45,35 M50.5,40 L45,40" stroke="#3d2b56" stroke-width="2.2" stroke-linecap="round" fill="none"/><ellipse cx="32" cy="46" rx="8.5" ry="6.5" fill="#fff"/>${EY()}<path d="M30,42.5 L34,42.5 L32,45 Z" fill="#ff6fa8"/>${SM(0,4)}`],
+ kuratko:['Kuřátko','#ffdfe8',`<path d="M28,20 Q25,10 31,14 Q32,6 35,14 Q41,10 36,20 Z" fill="#ffe066" ${O}/><circle cx="32" cy="37" r="19" fill="#ffe066" ${O}/>${EY(0,-1)}${CH(0,1)}<path d="M27,41 L37,41 L32,47 Z" fill="#ff9a3c" ${O}/>`],
  pes:['Pejsek','#ffeab0',`<circle cx="32" cy="35" r="19" fill="#f1c995" ${O}/><ellipse cx="14" cy="33" rx="7" ry="14" transform="rotate(18 14 33)" fill="#a8714f" ${O}/><ellipse cx="50" cy="33" rx="7" ry="14" transform="rotate(-18 50 33)" fill="#a8714f" ${O}/>${EY(0,-2)}<ellipse cx="32" cy="43" rx="8.5" ry="6.5" fill="#fff3e0"/><ellipse cx="32" cy="40" rx="3.6" ry="2.6" fill="#3d2b56"/><path d="M29.5,46 Q32,52 34.5,46 Z" fill="#ff8fb5" ${O}/>`]
 };
-const AVK=Object.keys(AVS);
+const AVMAIN=['kote','zajic','jednorozec','medved','panda','zaba','sova','pes'];
+const AVK=[...AVMAIN,...Object.keys(AVS).filter(k=>!AVMAIN.includes(k))];
 const avSvg=k=>{const a=AVS[k]||AVS.kote;return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${a[1]}"/>${a[2]}</svg>`};
 const avatar=p=>okPhoto(p.photo)?`<img src="${p.photo}" alt="">`:avSvg(p.av);
 const avStyle=()=>'';
@@ -484,12 +493,12 @@ function renderPile(){
 }
 function renderBoard(){
   const me=P();
-  $('joinForm').hidden=!(fb&&me&&(!me.cls||!hasKey(me.cls)||pwBad));$('joinCls').hidden=!!(me&&me.cls);
+  $('joinForm').hidden=!(fb&&me&&!me.cls);
   if(CLASS&&me&&me.cls){
     const myId=fb.uid+'_'+me.id;
     $('boardH').innerHTML='<span class="net on"></span>Žebříček třídy '+esc(me.cls);
     $('board').innerHTML=CLASS.map((d,i)=>`<li class="${d.id===myId?'me':''}"><span class="rk">${i+1}.</span><span class="av">${avatar(d)}</span><span class="nm">${esc(d.name)}</span><span class="pts">${d.best}<small>${d.gal.length} pohl.</small></span></li>`).join('')||'<li><span></span><span></span><span class="nm">Zatím nikdo</span></li>';
-    $('boardNote').textContent='Vidí ho všichni s kódem třídy '+me.cls+'. '+(pwBad?'Heslo třídy nesedí, fotky spolužáků nejdou zobrazit. Zkus ho zadat znovu.':phBlocked?'Fotky se teď nepodařilo sdílet.':hasKey(me.cls)?'Fotky vidí jen ti, kdo znají heslo třídy.':'Zadej heslo třídy a uvidíš fotky spolužáků.');
+    $('boardNote').textContent='Vidí ho všichni s kódem třídy '+me.cls+'.';
     return;
   }
   $('boardH').innerHTML=(fb?'<span class="net on"></span>':'')+'Žebříček';
@@ -602,12 +611,13 @@ $('galBtn').addEventListener('click',openGal);$('pile').addEventListener('click'
 /* ---------- hráči ---------- */
 let photo=null,armDel=null,pickAv=AVK[0];
 function markAv(k){pickAv=k;if(k){$('phL').textContent='Nebo nahraj fotku';$('phL').classList.remove('on')}$('avs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))}
-$('avs').innerHTML=AVK.map(k=>`<button type="button" data-k="${k}" aria-pressed="false" aria-label="${AVS[k][0]}"><span class="av">${avSvg(k)}</span>${AVS[k][0]}</button>`).join('');
+$('avMore').addEventListener('click',()=>{const on=$('avs').classList.toggle('all');$('avMore').setAttribute('aria-expanded',on);$('avMore').textContent=on?'Méně avatarů':'Další avataři'});
+$('avs').innerHTML=AVK.map((k,i)=>`<button type="button" data-k="${k}"${i>=AVMAIN.length?' class="more"':''} aria-pressed="false" aria-label="${AVS[k][0]}"><span class="av">${avSvg(k)}</span>${AVS[k][0]}</button>`).join('');
 $('avs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){markAv(b.dataset.k);photo=null;$('ph').value=''}});
 function openWho(){
   $('whoX').style.display=P()?'':'none';
   $('whoList').innerHTML=S.players.map(p=>`<div class="pl"><button class="pick" data-p="${esc(p.id)}"><span class="av" style="${avStyle(p)}">${avatar(p)}</span><span><b>${esc(p.name)}</b><small>rekord ${p.best||0}, ${(p.gal||[]).length} pohlednic${p.cls?', třída '+esc(p.cls):''}</small></span></button><button class="btn" data-del="${esc(p.id)}">${armDel===p.id?'Opravdu smazat?':'Smazat'}</button></div>`).join('');
-  markAv(AVK[rnd(0,AVK.length-1)]);$('cls').value=S.lastCls||'';$('pw').value='';$('whoOv').classList.add('on');
+  markAv(AVMAIN[rnd(0,AVMAIN.length-1)]);$('cls').value=S.lastCls||'';$('avs').classList.remove('all');$('avMore').setAttribute('aria-expanded','false');$('avMore').textContent='Další avataři';$('whoOv').classList.add('on');
 }
 $('whoList').addEventListener('click',e=>{
   const b=e.target.closest('.pick');
@@ -630,13 +640,13 @@ let adding=false;
 $('addForm').addEventListener('submit',async e=>{
   e.preventDefault();const name=$('nm').value.trim();if(!name||adding)return;
   adding=true;
-  try{const c=normCls($('cls').value);if(!(await okCls(c)))return;if(c&&$('pw').value.trim())await setKey(c,$('pw').value)}catch(err){}finally{adding=false}
+  try{const c=normCls($('cls').value);if(!(await okCls(c)))return}catch(err){}finally{adding=false}
   const p={id:'p'+Date.now().toString(36)+rnd(100,999),name,photo:okPhoto(photo)?photo:null,av:pickAv||AVK[0],cls:normCls($('cls').value),cur:0,ex:null,done:{},gal:[],score:0,best:0,lives:MAXL};
   if(legacy&&!S.players.length){p.ex=legacy.ex;p.done=legacy.done||{};legacy=null}
   ensure(p);
   if(regs(PICS[0]).every(x=>p.done[x.r])){p.fin=true}
   if(p.cls)S.lastCls=p.cls;S.players.push(p);S.active=p.id;save();listen();
-  $('nm').value='';$('ph').value='';$('pw').value='';photo=null;
+  $('nm').value='';$('ph').value='';photo=null;
   $('whoOv').classList.remove('on');sel=null;renderAll();
   if(p.fin&&!p.saved)setTimeout(showCele,400);
 });
@@ -736,9 +746,9 @@ async function initFb(){
 }
 let joining=false;
 $('joinForm').addEventListener('submit',async e=>{
-  e.preventDefault();const p=P();if(!p||joining)return;const c=p.cls||normCls($('joinCls').value),w=$('joinPw').value;if(!c)return;
+  e.preventDefault();const p=P();if(!p||joining)return;const c=normCls($('joinCls').value);if(!c||p.cls)return;
   joining=true;
-  try{if(!p.cls&&!(await okCls(c)))return;if(w.trim())await setKey(c,w);if(P()!==p)return;p.cls=c;S.lastCls=c;save();$('joinCls').value='';$('joinPw').value='';listen()}catch(err){}finally{joining=false}
+  try{if(!(await okCls(c)))return;if(P()!==p)return;p.cls=c;S.lastCls=c;save();$('joinCls').value='';listen()}catch(err){}finally{joining=false}
 });
 
 /* ---------- start ---------- */
