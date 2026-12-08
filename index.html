@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #7fb6ff;outline-offse
 .pile{margin-left:auto;gap:10px;border:0;padding:6px 18px 6px 10px;cursor:pointer}
 .pile.bump{animation:bump .5s}
 .stack{position:relative;width:60px;height:44px;flex:none}
-.stack>*{position:absolute;inset:0;background:#fff;border-radius:6px;padding:2px;overflow:hidden;box-shadow:0 2px 5px rgba(61,43,86,.25)}
+.stack>*{position:absolute;top:0;right:0;bottom:0;left:0;background:#fff;border-radius:6px;padding:2px;overflow:hidden;box-shadow:0 2px 5px rgba(61,43,86,.25)}
 .stack svg{width:100%;height:100%;display:block;border-radius:4px}
 .stack .empty{box-shadow:none;border:2.5px dashed #e2b6cf;background:transparent}
 .pile b{font-size:22px;font-weight:700}
@@ -153,7 +153,7 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:0 0 6px;font-weight:
 </div>
 
 <style>
-.ov{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;background:rgba(92,58,120,.45);overflow:auto}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:none;place-items:center;padding:16px;background:rgba(92,58,120,.45);overflow:auto}
 .ov.on{display:grid}
 .box{position:relative;background:#fff;color:var(--ink);border-radius:36px;padding:clamp(20px,4vw,32px);width:min(560px,100%);text-align:center;box-shadow:0 10px 0 var(--edge),0 24px 60px rgba(61,43,86,.3);animation:pop .45s cubic-bezier(.3,1.5,.5,1)}
 .box h2{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0 0 12px;font-weight:700}
@@ -164,7 +164,7 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:0 0 6px;font-weight:
 .card svg{display:block;width:100%;height:auto;border-radius:8px}
 .card i{display:block;font-style:normal;color:#3d2b56;font-weight:600;font-size:15px;padding-top:5px}
 .row{display:flex;flex-wrap:wrap;gap:16px 14px;justify-content:center}
-.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:21}
+.conf{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;overflow:hidden;z-index:21}
 .conf i{position:absolute;top:-20px;width:12px;height:12px;border-radius:50%;animation:fall linear infinite}
 .conf i:nth-child(3n){border-radius:3px;height:16px}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
