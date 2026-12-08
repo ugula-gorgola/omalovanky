@@ -330,6 +330,8 @@ const star=(cx,cy,R,r)=>{let p=[];for(let k=0;k<10;k++){const a=(-90+36*k)*Math.
 const D='stroke="#3d2b56" stroke-width="2.5" stroke-linejoin="round"';
 
 /* Obrázky. r = políčko (c = správné číslo barvy, l = místo příkladu), d = pevná ozdoba. Kreslí se odspodu nahoru. */
+/* bod (x,y) otočený o 19,5° kolem (300,257): pro popisky na šikmých sáňkách */
+const rot=(x,y)=>{const a=19.5*Math.PI/180,dx=x-300,dy=y-257;return [300+dx*Math.cos(a)-dy*Math.sin(a),257+dx*Math.sin(a)+dy*Math.cos(a)]};
 const ALL=[
 {id:'unicorn',name:'Jednorožec a duha',L:[
  {r:'skyL',c:5,s:'<rect x="0" y="0" width="300" height="340"/>',l:[52,40]},
@@ -554,12 +556,123 @@ const ALL=[
  {r:'gift',c:7,s:'<rect x="462" y="352" width="96" height="66" rx="4"/>',l:[510,388]},
  {r:'lid',c:5,s:'<rect x="454" y="330" width="112" height="26" rx="5"/>',l:[510,343],sm:1},
  {d:`<path d="M510,330 Q484,302 491,324 Q495,332 510,330 Q536,302 529,324 Q525,332 510,330 Z" fill="#f9d43a" ${D}/>`}
+]},
+{id:'fox',name:'Liška ve sněhu',L:[
+ {r:'skyL',c:5,s:'<rect x="0" y="0" width="300" height="340"/>',l:[46,112]},
+ {r:'skyR',c:5,s:'<rect x="300" y="0" width="300" height="340"/>',l:[420,190]},
+ {d:'<g fill="#fff" stroke="#3d2b56" stroke-width="1.5"><circle cx="40" cy="60" r="5"/><circle cx="250" cy="140" r="5"/><circle cx="350" cy="110" r="5"/><circle cx="580" cy="200" r="5"/><circle cx="470" cy="250" r="5"/><circle cx="170" cy="250" r="5"/><circle cx="300" cy="40" r="5"/></g>'},
+ {r:'moon',c:3,s:'<circle cx="510" cy="80" r="36"/>',l:[510,80]},
+ {r:'st1',c:3,s:star(160,76,26,11),l:[160,78],sm:1},
+ {r:'st2',c:3,s:star(400,54,22,9),l:[400,56],sm:1},
+ {r:'ground',c:8,s:'<path d="M-2,452 L-2,336 Q300,306 602,336 L602,452 Z"/>',l:[200,425]},
+ {d:`<rect x="79" y="314" width="22" height="40" fill="#a8714f" ${D}/><rect x="529" y="314" width="22" height="40" fill="#a8714f" ${D}/>`},
+ {r:'tA2',c:4,s:'<path d="M90,214 L160,330 L20,330 Z"/>',l:[90,304]},
+ {r:'tA1',c:4,s:'<path d="M90,140 L142,244 L38,244 Z"/>',l:[90,196]},
+ {r:'tB2',c:4,s:'<path d="M540,214 L610,330 L470,330 Z"/>',l:[540,304]},
+ {r:'tB1',c:4,s:'<path d="M540,140 L592,244 L488,244 Z"/>',l:[540,196]},
+ {r:'tail',c:2,s:'<ellipse cx="398" cy="336" rx="74" ry="28" transform="rotate(-35 398 336)"/>',l:[392,342]},
+ {r:'tip',c:8,s:'<circle cx="452" cy="296" r="25"/>',l:[452,296],sm:1},
+ {d:'<rect x="252" y="372" width="24" height="52" rx="7" fill="#3d2b56"/><rect x="324" y="372" width="24" height="52" rx="7" fill="#3d2b56"/>'},
+ {r:'body',c:2,s:'<ellipse cx="300" cy="352" rx="76" ry="50"/>',l:[252,352]},
+ {r:'chest',c:8,s:'<ellipse cx="300" cy="346" rx="30" ry="38"/>',l:[300,352],sm:1},
+ {r:'head',c:2,s:'<path d="M236,228 L364,228 L300,304 Z"/><path d="M244,234 L258,170 L292,230 Z"/><path d="M356,234 L342,170 L308,230 Z"/>',l:[300,238]},
+ {r:'muzzle',c:8,s:'<path d="M262,266 L338,266 L300,304 Z"/>',l:[300,278],sm:1},
+ {d:'<ellipse cx="270" cy="254" rx="5" ry="7" fill="#3d2b56"/><ellipse cx="330" cy="254" rx="5" ry="7" fill="#3d2b56"/><circle cx="271.500" cy="251.500" r="1.8" fill="#fff"/><circle cx="331.500" cy="251.500" r="1.8" fill="#fff"/><ellipse cx="300" cy="300" rx="8" ry="6" fill="#3d2b56"/>'}
+]},
+{id:'sled',name:'Sáňkování',L:[
+ {r:'skyL',c:5,s:'<rect x="0" y="0" width="300" height="452"/>',l:[226,52]},
+ {r:'skyR',c:5,s:'<rect x="300" y="0" width="300" height="452"/>',l:[540,190]},
+ {d:rays(96,78)},
+ {r:'sun',c:3,s:'<circle cx="96" cy="78" r="34"/>',l:[96,78]},
+ {r:'cloud',c:8,s:cloud(370,112,.75),l:[434,90]},
+ {r:'hill',c:8,s:'<path d="M-2,452 L-2,180 Q200,200 602,380 L602,452 Z"/>',l:[110,380]},
+ {d:`<rect x="531" y="322" width="18" height="30" fill="#a8714f" ${D}/>`},
+ {r:'tree',c:4,s:'<path d="M540,236 L584,332 L496,332 Z"/>',l:[540,310],sm:1},
+ {r:'tree2',c:4,s:'<path d="M60,104 L100,192 L20,192 Z"/>',l:[60,172],sm:1},
+ {d:`<g transform="rotate(19.5 300 257)"><path d="M214,257 L372,257 Q394,257 394,236" fill="none" stroke="#3d2b56" stroke-width="7" stroke-linecap="round"/><rect x="244" y="240" width="10" height="17" fill="#a8714f" ${D}/><rect x="336" y="240" width="10" height="17" fill="#a8714f" ${D}/></g>`},
+ {r:'sled',c:2,s:'<rect x="224" y="226" width="146" height="20" rx="6" transform="rotate(19.5 300 257)"/>',l:rot(297,236),sm:1},
+ {r:'coat',c:1,s:'<g transform="rotate(19.5 300 257)"><rect x="300" y="190" width="74" height="30" rx="13"/><rect x="258" y="146" width="60" height="86" rx="24"/></g>',l:rot(288,194)},
+ {r:'boots',c:6,s:'<ellipse cx="378" cy="204" rx="17" ry="13" transform="rotate(19.5 300 257)"/>',l:rot(378,204),sm:1},
+ {r:'head',c:8,s:'<circle cx="288" cy="108" r="34" transform="rotate(19.5 300 257)"/>',l:rot(288,126),sm:1},
+ {d:`<g transform="rotate(19.5 300 257)"><circle cx="276" cy="104" r="4" fill="#3d2b56"/><circle cx="300" cy="104" r="4" fill="#3d2b56"/></g>`},
+ {r:'hat',c:6,s:'<path d="M252,92 Q288,40 324,92 Z" transform="rotate(19.5 300 257)"/>',l:rot(288,78),sm:1},
+ {r:'pom',c:3,s:'<circle cx="288" cy="44" r="14" transform="rotate(19.5 300 257)"/>',l:rot(288,44),sm:1},
+ {r:'scarf',c:4,s:'<g transform="rotate(19.5 300 257)"><rect x="260" y="136" width="58" height="16" rx="8"/><rect x="258" y="144" width="30" height="46" rx="6"/></g>',l:rot(273,174),sm:1}
+]},
+{id:'cottage',name:'Zimní chaloupka',L:[
+ {r:'skyL',c:5,s:'<rect x="0" y="0" width="300" height="340"/>',l:[46,210]},
+ {r:'skyR',c:5,s:'<rect x="300" y="0" width="300" height="340"/>',l:[550,240]},
+ {r:'moon',c:3,s:'<circle cx="90" cy="80" r="32"/>',l:[90,80]},
+ {r:'st1',c:3,s:star(220,62,22,9),l:[220,64],sm:1},
+ {r:'st2',c:3,s:star(520,74,24,10),l:[520,76],sm:1},
+ {r:'smoke',c:8,s:'<circle cx="402" cy="106" r="14"/><circle cx="420" cy="80" r="18"/><circle cx="446" cy="52" r="22"/>',l:[446,52],sm:1},
+ {r:'ground',c:8,s:'<path d="M-2,452 L-2,340 Q300,318 602,340 L602,452 Z"/>',l:[110,420]},
+ {r:'path',c:2,s:'<path d="M262,452 L338,452 L320,372 L280,372 Z"/>',l:[300,426],sm:1},
+ {r:'chim',c:7,s:'<rect x="380" y="124" width="32" height="76"/>',l:[396,150],sm:1},
+ {d:`<rect x="374" y="116" width="44" height="12" rx="6" fill="#fff" ${D}/>`},
+ {r:'roof',c:6,s:'<path d="M156,228 L300,118 L444,228 Z"/>',l:[300,200]},
+ {r:'cap',c:8,s:'<path d="M300,108 L364,156 Q344,166 324,154 Q300,168 276,154 Q256,166 236,156 Z"/>',l:[300,140],sm:1},
+ {r:'wall',c:1,s:'<rect x="180" y="226" width="240" height="146"/>',l:[300,252]},
+ {r:'door',c:2,s:'<rect x="274" y="288" width="52" height="84" rx="4"/>',l:[300,336],sm:1},
+ {d:'<circle cx="316" cy="334" r="3.5" fill="#3d2b56"/>'},
+ {r:'win1',c:3,s:'<rect x="198" y="262" width="56" height="48"/>',l:[226,286],sm:1},
+ {r:'win2',c:3,s:'<rect x="346" y="262" width="56" height="48"/>',l:[374,286],sm:1},
+ {d:'<path d="M226,262 V310 M198,286 H254 M374,262 V310 M346,286 H402" stroke="#3d2b56" stroke-width="3"/>'},
+ {r:'fenceL',c:2,s:'<rect x="24" y="300" width="22" height="66" rx="4"/><rect x="66" y="300" width="22" height="66" rx="4"/><rect x="108" y="300" width="22" height="66" rx="4"/><rect x="18" y="316" width="122" height="24" rx="4"/>',l:[77,328],sm:1},
+ {r:'fenceR',c:2,s:'<rect x="472" y="300" width="22" height="66" rx="4"/><rect x="514" y="300" width="22" height="66" rx="4"/><rect x="556" y="300" width="22" height="66" rx="4"/><rect x="466" y="316" width="122" height="24" rx="4"/>',l:[525,328],sm:1}
+]},
+{id:'bird',name:'Sýkorka na krmítku',L:[
+ {r:'skyL',c:5,s:'<rect x="0" y="0" width="300" height="452"/>',l:[220,56]},
+ {r:'skyR',c:5,s:'<rect x="300" y="0" width="300" height="452"/>',l:[520,260]},
+ {d:rays(520,62)},
+ {r:'sun',c:3,s:'<circle cx="520" cy="62" r="32"/>',l:[520,62]},
+ {r:'cloud',c:8,s:cloud(36,82,.6),l:[90,64]},
+ {r:'ground',c:8,s:'<path d="M-2,452 L-2,392 Q300,368 602,392 L602,452 Z"/>',l:[90,426]},
+ {d:'<path d="M-10,146 Q250,152 610,112" fill="none" stroke="#3d2b56" stroke-width="20" stroke-linecap="round"/><path d="M-10,146 Q250,152 610,112" fill="none" stroke="#a8714f" stroke-width="14" stroke-linecap="round"/><path d="M240,146 L216,176 M360,140 L384,176" stroke="#3d2b56" stroke-width="3"/>'},
+ {r:'leaf1',c:4,s:'<ellipse cx="64" cy="170" rx="30" ry="12" transform="rotate(25 64 170)"/><ellipse cx="128" cy="168" rx="30" ry="12" transform="rotate(-25 128 168)"/>',l:[60,168],sm:1},
+ {r:'ber1',c:1,s:'<circle cx="96" cy="170" r="11"/><circle cx="84" cy="190" r="11"/><circle cx="108" cy="190" r="11"/><circle cx="96" cy="208" r="11"/>',l:[96,190],sm:1},
+ {r:'leaf2',c:4,s:'<ellipse cx="474" cy="140" rx="30" ry="12" transform="rotate(25 474 140)"/><ellipse cx="538" cy="134" rx="30" ry="12" transform="rotate(-25 538 134)"/>',l:[544,132],sm:1},
+ {r:'ber2',c:1,s:'<circle cx="506" cy="138" r="11"/><circle cx="494" cy="158" r="11"/><circle cx="518" cy="158" r="11"/><circle cx="506" cy="176" r="11"/>',l:[506,158],sm:1},
+ {r:'house',c:2,s:'<rect x="210" y="228" width="180" height="100"/>',l:[250,300]},
+ {d:'<ellipse cx="300" cy="268" rx="28" ry="22" fill="#3d2b56"/>'},
+ {r:'roof',c:1,s:'<path d="M300,172 L420,234 L180,234 Z"/>',l:[262,214],sm:1},
+ {r:'cap',c:8,s:'<path d="M300,164 L346,190 Q326,200 312,190 Q300,198 288,190 Q274,200 254,190 Z"/>',l:[300,182],sm:1},
+ {r:'tray',c:6,s:'<rect x="190" y="326" width="220" height="20" rx="5"/>',l:[240,336],sm:1},
+ {d:'<g fill="#3d2b56"><ellipse cx="206" cy="322" rx="4" ry="2.5"/><ellipse cx="222" cy="321" rx="4" ry="2.5"/><ellipse cx="266" cy="322" rx="4" ry="2.5"/><ellipse cx="290" cy="321" rx="4" ry="2.5"/></g>'},
+ {r:'tail',c:5,s:'<path d="M386,300 L444,318 L436,332 L380,316 Z"/>',l:[426,320],sm:1},
+ {r:'body',c:3,s:'<ellipse cx="358" cy="296" rx="38" ry="30"/>',l:[352,306]},
+ {r:'wing',c:4,s:'<ellipse cx="380" cy="288" rx="24" ry="14" transform="rotate(-20 380 288)"/>',l:[382,288],sm:1},
+ {r:'cap2',c:6,s:'<circle cx="340" cy="252" r="27"/>',l:[350,240],sm:1},
+ {d:`<circle cx="334" cy="264" r="11" fill="#fff" ${D}/>`},
+ {d:`<circle cx="326" cy="250" r="3.5" fill="#3d2b56"/><path d="M316,254 L304,258 L316,262 Z" fill="#f5922f" ${D}/><path d="M350,326 V340 M366,326 V340" stroke="#3d2b56" stroke-width="3"/>`}
+]},
+{id:'gifts',name:'Dárky a hvězda',L:[
+ {r:'bgL',c:6,s:'<rect x="0" y="0" width="300" height="332"/>',l:[50,40]},
+ {r:'bgR',c:6,s:'<rect x="300" y="0" width="300" height="332"/>',l:[550,40]},
+ {r:'floor',c:2,s:'<rect x="0" y="330" width="600" height="122"/>',l:[300,430]},
+ {r:'star',c:3,s:star(300,104,76,32),l:[300,112]},
+ {r:'st1',c:8,s:star(110,120,28,12),l:[110,122],sm:1},
+ {r:'st2',c:8,s:star(490,120,28,12),l:[490,122],sm:1},
+ {r:'b1',c:1,s:'<rect x="222" y="252" width="156" height="120"/>',l:[254,318]},
+ {r:'r1',c:3,s:'<rect x="285" y="252" width="30" height="120"/>',l:[300,318],sm:1},
+ {r:'l1',c:5,s:'<rect x="212" y="230" width="176" height="30" rx="5"/>',l:[254,245],sm:1},
+ {d:`<path d="M300,230 Q270,198 278,222 Q282,232 300,230 Q330,198 322,222 Q318,232 300,230 Z" fill="#f9d43a" ${D}/>`},
+ {r:'b2',c:4,s:'<rect x="56" y="304" width="124" height="92"/>',l:[118,376]},
+ {r:'r2',c:3,s:'<rect x="56" y="334" width="124" height="20"/>',l:[118,344],sm:1},
+ {r:'l2',c:7,s:'<rect x="48" y="284" width="140" height="26" rx="5"/>',l:[118,297],sm:1},
+ {r:'b3',c:5,s:'<rect x="420" y="292" width="112" height="102"/>',l:[476,350]},
+ {r:'l3',c:1,s:'<rect x="412" y="272" width="128" height="26" rx="5"/>',l:[476,285],sm:1},
+ {d:`<path d="M476,272 Q450,246 457,266 Q461,274 476,272 Q502,246 495,266 Q491,274 476,272 Z" fill="#9a5bd6" ${D}/>`},
+ {r:'holly',c:4,s:'<ellipse cx="548" cy="420" rx="34" ry="13" transform="rotate(-20 548 420)"/><ellipse cx="582" cy="400" rx="30" ry="12" transform="rotate(-70 582 400)"/>',l:[540,424],sm:1},
+ {r:'hb',c:1,s:'<circle cx="572" cy="424" r="9"/><circle cx="586" cy="432" r="9"/><circle cx="574" cy="440" r="9"/>',l:[580,432],sm:1}
 ]}
+
 ];
 /* Každý den jiná sada pěti obrázků. */
-const SETS=[['unicorn','kitten','princess','hearts','bunny'],['snowman','xtree','penguin','ginger','reindeer']];
+const SETS=[['unicorn','kitten','princess','hearts','bunny'],['snowman','xtree','penguin','ginger','reindeer'],['fox','sled','cottage','bird','gifts']];
 const dayNo=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
-const PICS=SETS[(dayNo()+0)%SETS.length].map(id=>ALL.find(x=>x.id===id));
+/* posun 2: 8. 12. 2026 zimní sada, 9. 12. nová (liška…) */
+const PICS=SETS[(dayNo()+2)%SETS.length].map(id=>ALL.find(x=>x.id===id));
 const regs=p=>p.L.filter(x=>x.r);
 
 /* ---------- ukládání ---------- */
