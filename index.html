@@ -201,7 +201,7 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:0 0 6px;font-weight:
     </ol>
     <div class="rules">
       <div><span class="ic" aria-hidden="true">+10</span><p><b>Správně = 10 bodů.</b> Za celý obrázek dostaneš 50 bodů navíc a pohlednici. Každý den jich můžeš nasbírat 5.</p></div>
-      <div><span class="ic" id="introHearts" aria-hidden="true"></span><p><b>Máš 5 životů.</b> Za chybu jeden ztratíš. Když dojdou, body začnou zase od nuly.</p></div>
+      <div><span class="ic" id="introHearts" aria-hidden="true"></span><p><b>Máš 5 životů.</b> Za chybu jeden ztratíš. Když dojdou, body začnou zase od nuly. Každý den začínáš s nulou bodů a pěti životy, rekord ti zůstává.</p></div>
     </div>
     <button class="btn main" id="introBtn">Jdeme na to!</button>
   </div>
@@ -571,7 +571,10 @@ const P=()=>S.players.find(p=>p.id===S.active);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function gen(t){for(;;){if(Math.random()<.55){const a=rnd(0,t),b=t-a;if((a===0||b===0)&&Math.random()<.75)continue;return a+' + '+b}const b=rnd(1,Math.min(10-t,5));return (t+b)+' − '+b}}
 function newPic(p,idx){p.cur=idx;p.pid=PICS[idx].id;p.ex={};regs(PICS[idx]).forEach(x=>p.ex[x.r]=gen(x.c));p.done={};p.fin=false;p.saved=false;p.lives=MAXL}
-function ensure(p){if(!(p.cur>=0&&p.cur<PICS.length))p.cur=0;{const ix=PICS.findIndex(x=>x.id===(p.pid||SETS[0][p.cur]));if(ix<0){const l=p.lives;newPic(p,0);if(typeof l==='number')p.lives=l}else p.cur=ix;p.pid=PICS[p.cur].id}const ok=p.ex&&regs(PICS[p.cur]).every(x=>typeof p.ex[x.r]==='string');if(!ok)newPic(p,p.cur);p.gal=p.gal||[];p.score=p.score||0;p.best=p.best||0;if(typeof p.lives!=='number')p.lives=MAXL;if(typeof p.stV!=='string'){p.stV=p.score+'|'+p.lives;p.stT=p.stT||0}if(!AVS[p.av])p.av=AVK[hue(p.name)%AVK.length]}
+function ensure(p){if(!(p.cur>=0&&p.cur<PICS.length))p.cur=0;{const ix=PICS.findIndex(x=>x.id===(p.pid||SETS[0][p.cur]));if(ix<0){const l=p.lives;newPic(p,0);if(typeof l==='number')p.lives=l}else p.cur=ix;p.pid=PICS[p.cur].id}const ok=p.ex&&regs(PICS[p.cur]).every(x=>typeof p.ex[x.r]==='string');if(!ok)newPic(p,p.cur);p.gal=p.gal||[];p.score=p.score||0;p.best=p.best||0;if(typeof p.lives!=='number')p.lives=MAXL;if(typeof p.stV!=='string'){p.stV=p.score+'|'+p.lives;p.stT=p.stT||0}if(!AVS[p.av])p.av=AVK[hue(p.name)%AVK.length];newDay(p)}
+/* každý den začínají body od nuly a životy jsou plné; rekord zůstává */
+const midnight=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+function newDay(p){const m=midnight();if((p.stT||0)>=m)return false;if(p.lives<=0)newPic(p,p.cur);p.score=0;p.lives=MAXL;p.stV=p.score+'|'+p.lives;p.stT=m;return true}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okPhoto=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
@@ -882,7 +885,7 @@ function onClass(snap){
   const mine=CLASS.find(d=>d.id===myId);
   if(p&&mine&&mine.best>p.best){p.best=mine.best;save();renderTop()}
   /* body a životy z jiného zařízení téhož hráče: platí novější stav */
-  if(p&&mine&&mine.st&&mine.st.ts>(p.stT||0)){
+  if(p&&mine&&mine.st&&mine.st.ts>(p.stT||0)&&mine.st.ts>=midnight()){
     const st=mine.st,wasDead=p.lives<=0;
     if(wasDead&&st.lives>0){newPic(p,p.cur);$('dead').classList.remove('on');sel=null}
     p.score=st.score;p.lives=st.lives;p.best=Math.max(p.best,p.score);p.stV=p.score+'|'+p.lives;p.stT=st.ts;save();
@@ -938,10 +941,19 @@ $('joinForm').addEventListener('submit',async e=>{
 /* ---------- start ---------- */
 try{const u=normCls(new URLSearchParams(location.search).get('trida'));if(u){S.lastCls=u;linkCls=u;$('joinCls').value=u}}catch(e){}
 S.players.forEach(ensure);
+/* přenos pohlednic z jiného zařízení: ?prenos={"n":"Ela","best":1700,"gal":[{"p":"unicorn","t":"7. 12. 2026"}]} */
+let imported=false;
+try{const u=new URLSearchParams(location.search).get('prenos');if(u){S.imp=S.imp||[];const k=hsh(u);
+  if(!S.imp.includes(k)){const o=JSON.parse(u),nm=noDia(o.n).trim().toLowerCase();
+    let p=S.players.find(x=>noDia(x.name).trim().toLowerCase()===nm);
+    if(!p&&o.n){p={id:'p'+Date.now().toString(36)+rnd(100,999),name:String(o.n).slice(0,20),photo:null,av:AVK[0],cls:S.lastCls||'',cur:0,ex:null,done:{},gal:[],score:0,best:0,lives:MAXL};ensure(p);S.players.push(p)}
+    if(p){const g=(o.gal||[]).filter(x=>x&&ALL.some(a=>a.id===x.p)).map(x=>({p:x.p,t:String(x.t)}));p.gal=g.concat(p.gal||[]);p.best=Math.max(p.best||0,+o.best||0);S.active=p.id;S.imp.push(k);imported=true}}
+  const q=new URLSearchParams(location.search);q.delete('prenos');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
 if(!P())S.active=S.players[0]?S.players[0].id:null;
 if(linkCls&&P()&&!P().cls){P().cls=linkCls;save()}
 fbReady=initFb();
-if(P()){renderAll();const p=P();if(p.lives<=0)showDead();else if(p.fin&&!p.saved)showCele()}
+const loadDay=dayNo();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dayNo()!==loadDay)location.reload()});
+if(P()){save();renderAll();if(imported)openGal();const p=P();if(p.lives<=0)showDead();else if(p.fin&&!p.saved)showCele()}
 else{lay.innerHTML=layers(PICS[0],false).replace(/class="pc" style="fill:[^"]+"/g,'class="pc" style="fill:url(#dots)"');showIntro()}
 }
 </script>
