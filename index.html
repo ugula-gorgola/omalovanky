@@ -273,6 +273,7 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:0 0 6px;font-weight:
 .form .hint{color:var(--soft);font-size:14px;line-height:1.3;margin-top:8px}
 .form .lbl{margin-bottom:12px}
 .form input[type=text]{width:100%;min-height:52px;border-radius:999px;border:3px solid #f3d5e4;background:#fff;padding:6px 20px;font-size:19px}
+#meAv{margin:14px 0 6px}#meAv .lbl{display:block;font-weight:600;font-size:16px;margin:0 0 12px}#meAv .btn{margin-top:12px}
 .avs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px;justify-items:center}
 .avs button{border:0;background:none;padding:4px;border-radius:50%;cursor:pointer;display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--soft);font-weight:600}
 .avs:not(.all) button.more{display:none}
@@ -292,6 +293,7 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:0 0 6px;font-weight:
   <div class="box" style="text-align:start">
     <button class="x" id="whoX" aria-label="Zavřít">×</button>
     <h2 id="whoH" style="font-size:36px">Kdo hraje?</h2>
+    <div id="meAv"><span class="lbl" id="meAvL">Tvůj avatar</span><div class="avs" id="myAvs" role="group" aria-labelledby="meAvL"></div><button type="button" class="btn" id="myAvMore" aria-expanded="false" aria-controls="myAvs">Další avataři</button></div>
     <div class="who" id="whoList"></div>
     <form class="form" id="addForm">
       <label for="nm">Nový hráč</label>
@@ -780,10 +782,20 @@ function markAv(k){pickAv=k;$('avs').querySelectorAll('button').forEach(b=>b.set
 $('avMore').addEventListener('click',()=>{const on=$('avs').classList.toggle('all');$('avMore').setAttribute('aria-expanded',on);$('avMore').textContent=on?'Méně avatarů':'Další avataři'});
 $('avs').innerHTML=AVK.map((k,i)=>`<button type="button" data-k="${k}"${i>=AVMAIN.length?' class="more"':''} aria-pressed="false" aria-label="${AVS[k][0]}"><span class="av">${avSvg(k)}</span>${AVS[k][0]}</button>`).join('');
 $('avs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)markAv(b.dataset.k)});
+const avBtns=()=>AVK.map((k,i)=>`<button type="button" data-k="${k}"${i>=AVMAIN.length?' class="more"':''} aria-pressed="false" aria-label="${AVS[k][0]}"><span class="av">${avSvg(k)}</span>${AVS[k][0]}</button>`).join('');
+$('myAvs').innerHTML=avBtns();
+function markMyAv(){const p=P();$('meAv').style.display=p?'':'none';if(!p)return;$('myAvs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===p.av))}
+function myAvMore(on){$('myAvs').classList.toggle('all',on);$('myAvMore').setAttribute('aria-expanded',on);$('myAvMore').textContent=on?'Méně avatarů':'Další avataři'}
+$('myAvMore').addEventListener('click',()=>myAvMore(!$('myAvs').classList.contains('all')));
+/* změna avatara: platí hned a přes třídu se propíše na ostatní zařízení téhož hráče */
+$('myAvs').addEventListener('click',e=>{const b=e.target.closest('button'),p=P();if(!b||!p||b.dataset.k===p.av)return;
+  p.was=(p.was||[]).filter(x=>x!==b.dataset.k&&x!==p.av).concat(p.av).slice(-8);p.av=b.dataset.k;p.avT=Date.now();save();renderAll();markMyAv();
+  const keep=$('myAvs').classList.contains('all');openWho();myAvMore(keep)});
 function openWho(){
   $('whoX').style.display=P()?'':'none';
   $('whoList').innerHTML=S.players.map(p=>`<div class="pl"><button class="pick" data-p="${esc(p.id)}"><span class="av" style="${avStyle(p)}">${avatar(p)}</span><span><b>${esc(p.name)}</b><small>rekord ${p.best||0}, ${(p.gal||[]).length} pohlednic${p.cls?', třída '+esc(p.cls):''}</small></span></button><button class="btn" data-del="${esc(p.id)}">${armDel===p.id?'Opravdu smazat?':'Smazat'}</button></div>`).join('');
   markAv(AVMAIN[rnd(0,AVMAIN.length-1)]);$('cls').value=S.lastCls||'';$('avs').classList.remove('all');$('avMore').setAttribute('aria-expanded','false');$('avMore').textContent='Další avataři';$('whoOv').classList.add('on');
+  markMyAv();const p=P();myAvMore(!!p&&!AVMAIN.includes(p.av));
 }
 $('whoList').addEventListener('click',e=>{
   const b=e.target.closest('.pick');
@@ -873,20 +885,26 @@ async function clsExists(c){
 let linkCls='';
 async function okCls(c){return !c||c===linkCls||await clsExists(c)||confirm('Třída '+c+' ještě neexistuje.\n\nOpravdu chceš založit novou třídu? Jestli se chceš přidat ke spolužákům, dej Zrušit a zkontroluj kód třídy.')}
 const parseSt=t=>{const m=/^(\d{1,6})\|(\d)\|(\d{1,15})$/.exec(String(t||''));if(!m)return null;const st={score:Math.min(100000,+m[1]),lives:Math.min(MAXL,+m[2]),ts:+m[3]};return st};
-const cleanRow=d=>{const r=cleanRow0(d),e=r.gal.filter(x=>x.p==='_st').pop();r.gal=r.gal.filter(x=>x.p.charAt(0)!=='_');r.st=parseSt(e&&e.t);return r};
+const cleanRow=d=>{const r=cleanRow0(d),e=r.gal.filter(x=>x.p==='_st').pop(),va=r.gal.filter(x=>x.p==='_av').pop(),vm=/^(\d{1,15})\|([a-z,]*)$/.exec(va?va.t:'');r.avT=vm?+vm[1]:0;r.was=vm?vm[2].split(',').filter(k=>AVS[k]):[];r.gal=r.gal.filter(x=>x.p.charAt(0)!=='_');r.st=parseSt(e&&e.t);return r};
 const cleanRow0=d=>({id:d.id,name:String((d.data().name)||'?').slice(0,20),av:AVS[d.data().av]?d.data().av:'kote',ph:typeof d.data().ph==='string'&&d.data().ph.length<60000&&/^[A-Za-z0-9+/=]+$/.test(d.data().ph)?d.data().ph:null,best:Math.max(0,Math.min(100000,+d.data().best||0)),gal:(Array.isArray(d.data().gal)?d.data().gal:[]).slice(-200).filter(x=>x&&typeof x.p==='string').map(x=>({p:x.p,t:String(x.t||'')}))});
-const rowKey=d=>noDia(d.name).trim().toLowerCase().replace(/\s+/g,' ')+'|'+d.av;
+const nmKey=d=>noDia(d.name).trim().toLowerCase().replace(/\s+/g,' ');
+/* stejná přezdívka a avatar (i dřívější, po překliknutí) = tentýž hráč */
+const same=(a,b)=>nmKey(a)===nmKey(b)&&[a.av].concat(a.was||[]).some(k=>k===b.av||(b.was||[]).includes(k));
+function groups(rows){const gs=[];rows.forEach(d=>{const hit=gs.filter(g=>g.some(x=>same(x,d))),g=[d];hit.forEach(h=>{g.push.apply(g,h);gs.splice(gs.indexOf(h),1)});gs.push(g)});return gs}
 /* stejná přezdívka + avatar ve třídě = jeden hráč (hraje z více zařízení) */
 function mergeRows(rows,myId){
-  const m=new Map();
-  rows.forEach(d=>{const k=rowKey(d),g=m.get(k);
-    if(!g){m.set(k,Object.assign({},d,{gal:d.gal.slice()}));return}
-    if(d.id===myId)g.id=myId;g.best=Math.max(g.best,d.best);g.gal=g.gal.concat(d.gal);if(d.st&&(!g.st||d.st.ts>g.st.ts))g.st=d.st;if(!g.ph&&d.ph)g.ph=d.ph});
-  return [...m.values()].sort((a,b)=>b.best-a.best);
+  return groups(rows).map(g=>{const top=g.reduce((a,d)=>d.avT>a.avT?d:a,g[0]),m=Object.assign({},g[0],{name:top.name,av:top.av,avT:top.avT,gal:[]});
+    g.forEach(d=>{if(d.id===myId)m.id=myId;m.best=Math.max(m.best,d.best);m.gal=m.gal.concat(d.gal);if(d.st&&(!m.st||d.st.ts>m.st.ts))m.st=d.st;if(!m.ph&&d.ph)m.ph=d.ph});return m})
+    .sort((a,b)=>b.best-a.best);
 }
 function onClass(snap){
   const p=P(),myId=p?fb.uid+'_'+p.id:'',rows=snap.docs.map(cleanRow);CLASS=mergeRows(rows,myId);
-  OTHER=p?{pid:p.id,gal:rows.filter(d=>d.id!==myId&&rowKey(d)===rowKey(p)).reduce((a,d)=>a.concat(d.gal),[])}:null;
+  const grp=p?groups(rows).find(g=>g.some(d=>d.id===myId||same(d,p)))||[]:[];
+  OTHER=p?{pid:p.id,gal:grp.filter(d=>d.id!==myId).reduce((a,d)=>a.concat(d.gal),[])}:null;
+  /* avatar překliknutý na jiném zařízení: převezmi nejnovější */
+  const nav=grp.reduce((a,d)=>d.avT>(a?a.avT:(p.avT||0))?d:a,null);
+  if(p&&nav&&nav.av!==p.av){p.was=(p.was||[]).filter(x=>x!==nav.av&&x!==p.av).concat(p.av).slice(-8);p.av=nav.av;p.avT=nav.avT;save();renderTop();if($('whoOv').classList.contains('on'))openWho()}
+  else if(p&&nav&&nav.avT>(p.avT||0)){p.avT=nav.avT;save()}
   const mine=CLASS.find(d=>d.id===myId);
   if(p&&mine&&mine.best>p.best){p.best=mine.best;save();renderTop()}
   /* body a životy z jiného zařízení téhož hráče: platí novější stav */
@@ -913,7 +931,7 @@ function queueSync(){clearTimeout(syncT);syncT=setTimeout(sync,1200)}
 async function sync(){
   const p=P();if(!fb||!p||!p.cls)return;
   if(writing){again=true;return}
-  const data={name:p.name.slice(0,20),av:AVS[p.av]?p.av:'kote',best:Math.max(0,p.best|0),gal:(p.gal||[]).slice(-199).map(g=>({p:String(g.p),t:String(g.t)})).concat([{p:'_st',t:(p.score|0)+'|'+(p.lives|0)+'|'+(p.stT||0)}])};
+  const data={name:p.name.slice(0,20),av:AVS[p.av]?p.av:'kote',best:Math.max(0,p.best|0),gal:(p.gal||[]).slice(-198).map(g=>({p:String(g.p),t:String(g.t)})).concat([{p:'_st',t:(p.score|0)+'|'+(p.lives|0)+'|'+(p.stT||0)},{p:'_av',t:(p.avT||0)+'|'+(p.was||[]).join(',')}])};
   writing=true;
   try{
     if(okPhoto(p.photo)&&hasKey(p.cls)){const tag=hsh(S.keys[p.cls]+p.photo);if(p.phTag!==tag||!p.ph){p.ph=await encPhoto(p.cls,p.photo);p.phTag=tag}if(p.ph)data.ph=p.ph}
