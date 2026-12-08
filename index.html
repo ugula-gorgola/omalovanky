@@ -449,7 +449,8 @@ const KEY='omalovanky-v2';
 let S={players:[],active:null},legacy=null;
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.players))S=o}catch(e){}
 if(!S.players.length){try{const o=JSON.parse(localStorage.getItem('jednorozec-v1')||'null');if(o&&o.ex)legacy=o}catch(e){}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof queueSync==='function')queueSync()};
+const stamp=()=>{const p=P();if(!p)return;const v=p.score+'|'+p.lives;if(p.stV!==v){p.stV=v;p.stT=Math.max(Date.now(),(p.stT||0)+1)}};
+const save=()=>{stamp();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof queueSync==='function')queueSync()};
 const noDia=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const normCls=v=>noDia(v).toUpperCase().replace(/\s+/g,'-').replace(/[^A-Z0-9-]/g,'').slice(0,24);
 const P=()=>S.players.find(p=>p.id===S.active);
@@ -457,7 +458,7 @@ const P=()=>S.players.find(p=>p.id===S.active);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function gen(t){for(;;){if(Math.random()<.55){const a=rnd(0,t),b=t-a;if((a===0||b===0)&&Math.random()<.75)continue;return a+' + '+b}const b=rnd(1,Math.min(10-t,5));return (t+b)+' − '+b}}
 function newPic(p,idx){p.cur=idx;p.ex={};regs(PICS[idx]).forEach(x=>p.ex[x.r]=gen(x.c));p.done={};p.fin=false;p.saved=false;p.lives=MAXL}
-function ensure(p){if(!(p.cur>=0&&p.cur<PICS.length))p.cur=0;const ok=p.ex&&regs(PICS[p.cur]).every(x=>typeof p.ex[x.r]==='string');if(!ok)newPic(p,p.cur);p.gal=p.gal||[];p.score=p.score||0;p.best=p.best||0;if(typeof p.lives!=='number')p.lives=MAXL;if(!AVS[p.av])p.av=AVK[hue(p.name)%AVK.length]}
+function ensure(p){if(!(p.cur>=0&&p.cur<PICS.length))p.cur=0;const ok=p.ex&&regs(PICS[p.cur]).every(x=>typeof p.ex[x.r]==='string');if(!ok)newPic(p,p.cur);p.gal=p.gal||[];p.score=p.score||0;p.best=p.best||0;if(typeof p.lives!=='number')p.lives=MAXL;if(typeof p.stV!=='string'){p.stV=p.score+'|'+p.lives;p.stT=p.stT||0}if(!AVS[p.av])p.av=AVK[hue(p.name)%AVK.length]}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okPhoto=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
@@ -751,20 +752,30 @@ async function clsExists(c){
 }
 let linkCls='';
 async function okCls(c){return !c||c===linkCls||await clsExists(c)||confirm('Třída '+c+' ještě neexistuje.\n\nOpravdu chceš založit novou třídu? Jestli se chceš přidat ke spolužákům, dej Zrušit a zkontroluj kód třídy.')}
-const cleanRow=d=>({id:d.id,name:String((d.data().name)||'?').slice(0,20),av:AVS[d.data().av]?d.data().av:'kote',ph:typeof d.data().ph==='string'&&d.data().ph.length<60000&&/^[A-Za-z0-9+/=]+$/.test(d.data().ph)?d.data().ph:null,best:Math.max(0,Math.min(100000,+d.data().best||0)),gal:(Array.isArray(d.data().gal)?d.data().gal:[]).slice(-200).filter(x=>x&&typeof x.p==='string').map(x=>({p:x.p,t:String(x.t||'')}))});
+const parseSt=t=>{const m=/^(\d{1,6})\|(\d)\|(\d{1,15})$/.exec(String(t||''));if(!m)return null;const st={score:Math.min(100000,+m[1]),lives:Math.min(MAXL,+m[2]),ts:+m[3]};return st};
+const cleanRow=d=>{const r=cleanRow0(d),e=r.gal.filter(x=>x.p==='_st').pop();r.gal=r.gal.filter(x=>x.p.charAt(0)!=='_');r.st=parseSt(e&&e.t);return r};
+const cleanRow0=d=>({id:d.id,name:String((d.data().name)||'?').slice(0,20),av:AVS[d.data().av]?d.data().av:'kote',ph:typeof d.data().ph==='string'&&d.data().ph.length<60000&&/^[A-Za-z0-9+/=]+$/.test(d.data().ph)?d.data().ph:null,best:Math.max(0,Math.min(100000,+d.data().best||0)),gal:(Array.isArray(d.data().gal)?d.data().gal:[]).slice(-200).filter(x=>x&&typeof x.p==='string').map(x=>({p:x.p,t:String(x.t||'')}))});
 const rowKey=d=>noDia(d.name).trim().toLowerCase().replace(/\s+/g,' ')+'|'+d.av;
 /* stejná přezdívka + avatar ve třídě = jeden hráč (hraje z více zařízení) */
 function mergeRows(rows,myId){
   const m=new Map();
   rows.forEach(d=>{const k=rowKey(d),g=m.get(k);
     if(!g){m.set(k,{...d,gal:d.gal.slice()});return}
-    if(d.id===myId)g.id=myId;g.best=Math.max(g.best,d.best);g.gal=g.gal.concat(d.gal);if(!g.ph&&d.ph)g.ph=d.ph});
+    if(d.id===myId)g.id=myId;g.best=Math.max(g.best,d.best);g.gal=g.gal.concat(d.gal);if(d.st&&(!g.st||d.st.ts>g.st.ts))g.st=d.st;if(!g.ph&&d.ph)g.ph=d.ph});
   return [...m.values()].sort((a,b)=>b.best-a.best);
 }
 function onClass(snap){
   const p=P(),myId=p?fb.uid+'_'+p.id:'';CLASS=mergeRows(snap.docs.map(cleanRow),myId);
   const mine=CLASS.find(d=>d.id===myId);
   if(p&&mine&&mine.best>p.best){p.best=mine.best;save();renderTop()}
+  /* body a životy z jiného zařízení téhož hráče: platí novější stav */
+  if(p&&mine&&mine.st&&mine.st.ts>(p.stT||0)){
+    const st=mine.st,wasDead=p.lives<=0;
+    if(wasDead&&st.lives>0){newPic(p,p.cur);$('dead').classList.remove('on');sel=null}
+    p.score=st.score;p.lives=st.lives;p.best=Math.max(p.best,p.score);p.stV=p.score+'|'+p.lives;p.stT=st.ts;save();
+    if(wasDead&&st.lives>0)renderAll();else renderTop();
+    if(p.lives<=0&&!$('dead').classList.contains('on'))showDead();
+  }
   putPhotos();renderBoard();openPhotos();
 }
 function listen(){
@@ -781,7 +792,7 @@ function queueSync(){clearTimeout(syncT);syncT=setTimeout(sync,1200)}
 async function sync(){
   const p=P();if(!fb||!p||!p.cls)return;
   if(writing){again=true;return}
-  const data={name:p.name.slice(0,20),av:AVS[p.av]?p.av:'kote',best:Math.max(0,p.best|0),gal:(p.gal||[]).slice(-200).map(g=>({p:String(g.p),t:String(g.t)}))};
+  const data={name:p.name.slice(0,20),av:AVS[p.av]?p.av:'kote',best:Math.max(0,p.best|0),gal:(p.gal||[]).slice(-199).map(g=>({p:String(g.p),t:String(g.t)})).concat([{p:'_st',t:(p.score|0)+'|'+(p.lives|0)+'|'+(p.stT||0)}])};
   writing=true;
   try{
     if(okPhoto(p.photo)&&hasKey(p.cls)){const tag=hsh(S.keys[p.cls]+p.photo);if(p.phTag!==tag||!p.ph){p.ph=await encPhoto(p.cls,p.photo);p.phTag=tag}if(p.ph)data.ph=p.ph}
