@@ -309,6 +309,9 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:0 0 6px;font-weight:
 </div>
 
 <script>
+window.onerror=function(m,u,l){try{if(document.getElementById('errBox'))return;var d=document.createElement('div');d.id='errBox';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fff3c4;color:#3d2b56;padding:12px 16px;font:15px sans-serif;border-top:3px solid #f5922f';d.textContent='Hra na tomto zařízení nenaběhla. Pošli tuhle zprávu: '+m+' (řádek '+l+', '+navigator.userAgent+')';document.body.appendChild(d)}catch(e){}};
+</script>
+<script>
 {
 const COLORS={1:['červená','#e8423f'],2:['oranžová','#f5922f'],3:['žlutá','#f9d43a'],4:['zelená','#5cbf4a'],5:['modrá','#4aa3ea'],6:['fialová','#9a5bd6'],7:['růžová','#f47fb6'],8:['bílá','#ffffff']};
 const MAXL=5;
@@ -877,13 +880,13 @@ const rowKey=d=>noDia(d.name).trim().toLowerCase().replace(/\s+/g,' ')+'|'+d.av;
 function mergeRows(rows,myId){
   const m=new Map();
   rows.forEach(d=>{const k=rowKey(d),g=m.get(k);
-    if(!g){m.set(k,{...d,gal:d.gal.slice()});return}
+    if(!g){m.set(k,Object.assign({},d,{gal:d.gal.slice()}));return}
     if(d.id===myId)g.id=myId;g.best=Math.max(g.best,d.best);g.gal=g.gal.concat(d.gal);if(d.st&&(!g.st||d.st.ts>g.st.ts))g.st=d.st;if(!g.ph&&d.ph)g.ph=d.ph});
   return [...m.values()].sort((a,b)=>b.best-a.best);
 }
 function onClass(snap){
   const p=P(),myId=p?fb.uid+'_'+p.id:'',rows=snap.docs.map(cleanRow);CLASS=mergeRows(rows,myId);
-  OTHER=p?{pid:p.id,gal:rows.filter(d=>d.id!==myId&&rowKey(d)===rowKey(p)).flatMap(d=>d.gal)}:null;
+  OTHER=p?{pid:p.id,gal:rows.filter(d=>d.id!==myId&&rowKey(d)===rowKey(p)).reduce((a,d)=>a.concat(d.gal),[])}:null;
   const mine=CLASS.find(d=>d.id===myId);
   if(p&&mine&&mine.best>p.best){p.best=mine.best;save();renderTop()}
   /* body a životy z jiného zařízení téhož hráče: platí novější stav */
@@ -916,7 +919,7 @@ async function sync(){
     if(okPhoto(p.photo)&&hasKey(p.cls)){const tag=hsh(S.keys[p.cls]+p.photo);if(p.phTag!==tag||!p.ph){p.ph=await encPhoto(p.cls,p.photo);p.phTag=tag}if(p.ph)data.ph=p.ph}
     const key=p.cls+hsh(JSON.stringify(data));
     if(key!==p.synced){
-      const ref=fb.fs.doc(fb.db,'classes',p.cls,'players',fb.uid+'_'+p.id),put=d=>fb.fs.setDoc(ref,{...d,updated:fb.fs.serverTimestamp()});
+      const ref=fb.fs.doc(fb.db,'classes',p.cls,'players',fb.uid+'_'+p.id),put=d=>fb.fs.setDoc(ref,Object.assign({},d,{updated:fb.fs.serverTimestamp()}));
       try{await put(data);phBlocked=false}catch(e){if(!data.ph)throw e;delete data.ph;await put(data);phBlocked=true;renderBoard()}
       p.synced=key;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
     }
@@ -927,7 +930,8 @@ async function initFb(){
   try{
     const base='https://www.gstatic.com/firebasejs/10.12.2/';
     const t=new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),9000));
-    const [app,auth,fs]=await Promise.race([Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]),t]);
+    const imp=(0,eval)('u=>import(u)');
+    const [app,auth,fs]=await Promise.race([Promise.all([imp(base+'firebase-app.js'),imp(base+'firebase-auth.js'),imp(base+'firebase-firestore.js')]),t]);
     const a=app.initializeApp(FB),cred=await auth.signInAnonymously(auth.getAuth(a));
     fb={fs,db:fs.getFirestore(a),uid:cred.user.uid};
     listen();
