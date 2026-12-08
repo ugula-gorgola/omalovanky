@@ -647,7 +647,8 @@ function renderTop(pulse){
   renderPile();
 }
 function renderPile(){
-  const g=P().gal,last=g.slice(-3);
+  /* pohlednice téhož hráče z jiných zařízení ve třídě + tohoto zařízení, stejně jako v galerii */
+  const p=P(),g=(OTHER&&OTHER.pid===p.id?OTHER.gal:[]).concat(p.gal),last=g.slice(-3);
   $('pileN').textContent=g.length;
   $('stack').innerHTML=last.length?last.map((it,i)=>{const pic=ALL.find(x=>x.id===it.p)||ALL[0];const r=(i-last.length+1)*7+3;return `<span style="transform:rotate(${r}deg) translate(${i*2}px,${-i}px)">${card(pic)}</span>`}).join(''):'<span class="empty"></span>';
 }
@@ -827,7 +828,7 @@ $('nextBtn').addEventListener('click',()=>{const p=P();newPic(p,(p.cur+1)%PICS.l
 
 /* ---------- třída přes Firebase (funguje jen mimo Claude, např. na GitHub Pages) ---------- */
 const FB={apiKey:"AIzaSyCJpgVop97pSBIB--L70Zi9UmJbeK57rTE",authDomain:"ucime-se-hrou.firebaseapp.com",projectId:"ucime-se-hrou",storageBucket:"ucime-se-hrou.firebasestorage.app",messagingSenderId:"112816273134",appId:"1:112816273134:web:8b3e77079eb5168f98e5ff"};
-let fb=null,fbReady=null,CLASS=null,unsub=null,syncT=null,writing=false,again=false,pwBad=false,phBlocked=false;
+let fb=null,fbReady=null,CLASS=null,OTHER=null,unsub=null,syncT=null,writing=false,again=false,pwBad=false,phBlocked=false;
 /* Fotky: šifrují se v zařízení klíčem z hesla třídy. Heslo ani klíč se nikam neposílají, do databáze jde jen zašifrovaná fotka. */
 const CK=new Map(),PH=new Map();
 const b64=u=>{let t='';for(const x of u)t+=String.fromCharCode(x);return btoa(t)};
@@ -881,7 +882,8 @@ function mergeRows(rows,myId){
   return [...m.values()].sort((a,b)=>b.best-a.best);
 }
 function onClass(snap){
-  const p=P(),myId=p?fb.uid+'_'+p.id:'';CLASS=mergeRows(snap.docs.map(cleanRow),myId);
+  const p=P(),myId=p?fb.uid+'_'+p.id:'',rows=snap.docs.map(cleanRow);CLASS=mergeRows(rows,myId);
+  OTHER=p?{pid:p.id,gal:rows.filter(d=>d.id!==myId&&rowKey(d)===rowKey(p)).flatMap(d=>d.gal)}:null;
   const mine=CLASS.find(d=>d.id===myId);
   if(p&&mine&&mine.best>p.best){p.best=mine.best;save();renderTop()}
   /* body a životy z jiného zařízení téhož hráče: platí novější stav */
@@ -892,11 +894,11 @@ function onClass(snap){
     if(wasDead&&st.lives>0)renderAll();else renderTop();
     if(p.lives<=0&&!$('dead').classList.contains('on'))showDead();
   }
-  putPhotos();renderBoard();openPhotos();
+  if(p)renderPile();putPhotos();renderBoard();openPhotos();
 }
 function listen(){
   if(unsub){unsub();unsub=null}
-  CLASS=null;pwBad=false;const p=P();
+  CLASS=null;OTHER=null;pwBad=false;const p=P();
   if(!fb||!p||!p.cls){renderBoard();return}
   const {fs,db}=fb;
   unsub=fs.onSnapshot(fs.query(fs.collection(db,'classes',p.cls,'players'),fs.orderBy('best','desc'),fs.limit(60)),
