@@ -325,7 +325,7 @@ const star=(cx,cy,R,r)=>{let p=[];for(let k=0;k<10;k++){const a=(-90+36*k)*Math.
 const D='stroke="#3d2b56" stroke-width="2.5" stroke-linejoin="round"';
 
 /* Obrázky. r = políčko (c = správné číslo barvy, l = místo příkladu), d = pevná ozdoba. Kreslí se odspodu nahoru. */
-const PICS=[
+const ALL=[
 {id:'unicorn',name:'Jednorožec a duha',L:[
  {r:'skyL',c:5,s:'<rect x="0" y="0" width="300" height="340"/>',l:[52,40]},
  {r:'skyR',c:5,s:'<rect x="300" y="0" width="300" height="340"/>',l:[420,36]},
@@ -440,8 +440,121 @@ const PICS=[
  {r:'bow',c:1,s:'<path d="M298,266 L325,277 L298,289 Z M352,266 L325,277 L352,289 Z"/><circle cx="325" cy="277" r="6"/>',l:[311,278],sm:1},
  {d:`<g fill="#5cbf4a" ${D}><ellipse cx="396" cy="342" rx="20" ry="8" transform="rotate(-35 396 342)"/><ellipse cx="390" cy="360" rx="20" ry="8"/><ellipse cx="396" cy="378" rx="20" ry="8" transform="rotate(35 396 378)"/></g>`},
  {r:'carrot',c:2,s:'<path d="M405,360 Q406,392 440,388 L540,372 L440,350 Q408,346 405,360 Z"/>',l:[458,370],sm:1}
+]},
+{id:'snowman',name:'Sněhulák',L:[
+ {r:'skyL',c:5,s:'<rect x="0" y="0" width="300" height="340"/>',l:[232,60]},
+ {r:'skyR',c:5,s:'<rect x="300" y="0" width="300" height="340"/>',l:[410,170]},
+ {d:rays(510,72)},
+ {r:'sun',c:3,s:'<circle cx="510" cy="72" r="34"/>',l:[510,72]},
+ {d:'<g fill="#fff" stroke="#3d2b56" stroke-width="1.5"><circle cx="40" cy="60" r="5"/><circle cx="210" cy="130" r="5"/><circle cx="395" cy="70" r="5"/><circle cx="560" cy="190" r="5"/><circle cx="440" cy="250" r="5"/><circle cx="200" cy="230" r="5"/><circle cx="30" cy="200" r="5"/></g>'},
+ {r:'ground',c:8,s:'<path d="M-2,452 L-2,332 Q300,304 602,332 L602,452 Z"/>',l:[70,410]},
+ {d:`<rect x="99" y="300" width="22" height="44" fill="#a8714f" ${D}/>`},
+ {r:'t3',c:4,s:'<path d="M110,225 L188,322 L32,322 Z"/>',l:[110,298]},
+ {r:'t2',c:4,s:'<path d="M110,165 L172,252 L48,252 Z"/>',l:[110,230]},
+ {r:'t1',c:4,s:'<path d="M110,105 L156,188 L64,188 Z"/>',l:[110,166],sm:1},
+ {d:'<path d="M256,246 L196,208 M210,217 L198,192 M210,217 L186,222 M344,246 L404,208 M390,217 L402,192 M390,217 L414,222" fill="none" stroke="#3d2b56" stroke-width="8" stroke-linecap="round"/><path d="M256,246 L196,208 M210,217 L198,192 M210,217 L186,222 M344,246 L404,208 M390,217 L402,192 M390,217 L414,222" fill="none" stroke="#a8714f" stroke-width="4" stroke-linecap="round"/>'},
+ {r:'ball3',c:8,s:'<circle cx="300" cy="350" r="70"/>',l:[300,362]},
+ {r:'ball2',c:8,s:'<circle cx="300" cy="256" r="52"/>',l:[278,268]},
+ {r:'head',c:8,s:'<circle cx="300" cy="172" r="46"/>',l:[300,146]},
+ {d:'<circle cx="284" cy="166" r="5" fill="#3d2b56"/><circle cx="316" cy="166" r="5" fill="#3d2b56"/><circle cx="285.500" cy="164.500" r="1.6" fill="#fff"/><circle cx="317.500" cy="164.500" r="1.6" fill="#fff"/><g fill="#3d2b56"><circle cx="280" cy="194" r="2.6"/><circle cx="290" cy="200" r="2.6"/><circle cx="301" cy="202" r="2.6"/><circle cx="312" cy="200" r="2.6"/><circle cx="321" cy="194" r="2.6"/></g>'},
+ {r:'nose',c:2,s:'<path d="M298,170 L362,182 L298,192 Z"/>',l:[324,181],sm:1},
+ {r:'scarf',c:1,s:'<path d="M258,204 Q300,228 342,204 L348,224 Q300,250 252,224 Z"/><path d="M318,228 L342,222 L352,282 L326,288 Z"/>',l:[337,258],sm:1},
+ {r:'hat',c:6,s:'<rect x="268" y="62" width="64" height="60" rx="6"/>',l:[300,92]},
+ {d:`<rect x="248" y="116" width="104" height="14" rx="7" fill="#7a3fb8" ${D}/>`},
+ {r:'box',c:7,s:'<rect x="440" y="346" width="100" height="70" rx="4"/>',l:[490,384]},
+ {r:'lid',c:1,s:'<rect x="432" y="324" width="116" height="26" rx="5"/>',l:[490,337],sm:1},
+ {d:`<path d="M490,324 Q462,296 470,318 Q474,326 490,324 Q518,296 510,318 Q506,326 490,324 Z" fill="#f9d43a" ${D}/>`}
+]},
+{id:'xtree',name:'Vánoční stromeček',L:[
+ {r:'wL',c:6,s:'<rect x="0" y="0" width="300" height="342"/>',l:[60,60]},
+ {r:'wR',c:6,s:'<rect x="300" y="0" width="300" height="342"/>',l:[540,60]},
+ {r:'floor',c:2,s:'<rect x="0" y="340" width="600" height="112"/>',l:[300,432]},
+ {d:`<rect x="284" y="346" width="32" height="40" fill="#a8714f" ${D}/>`},
+ {r:'pot',c:1,s:'<path d="M256,378 L344,378 L332,420 L268,420 Z"/>',l:[300,399],sm:1},
+ {r:'t3',c:4,s:'<path d="M300,200 L446,352 L154,352 Z"/>',l:[300,328]},
+ {r:'t2',c:4,s:'<path d="M300,128 L412,264 L188,264 Z"/>',l:[300,244]},
+ {r:'t1',c:4,s:'<path d="M300,66 L380,180 L220,180 Z"/>',l:[300,158]},
+ {r:'star',c:3,s:star(300,62,34,15),l:[300,64],sm:1},
+ {r:'b1',c:1,s:'<circle cx="222" cy="322" r="17"/>',l:[222,322],sm:1},
+ {r:'b2',c:5,s:'<circle cx="378" cy="322" r="17"/>',l:[378,322],sm:1},
+ {r:'b3',c:7,s:'<circle cx="244" cy="238" r="16"/>',l:[244,238],sm:1},
+ {r:'b4',c:3,s:'<circle cx="356" cy="238" r="16"/>',l:[356,238],sm:1},
+ {r:'g1',c:7,s:'<rect x="70" y="346" width="96" height="72" rx="4"/>',l:[118,384]},
+ {d:`<path d="M118,346 Q92,318 99,340 Q103,348 118,346 Q144,318 137,340 Q133,348 118,346 Z" fill="#f9d43a" ${D}/>`},
+ {r:'g3',c:3,s:'<rect x="456" y="306" width="68" height="56" rx="4"/>',l:[490,332]},
+ {d:`<path d="M490,306 Q466,280 473,300 Q477,308 490,306 Q514,280 507,300 Q503,308 490,306 Z" fill="#e8423f" ${D}/>`},
+ {r:'g2',c:5,s:'<rect x="430" y="358" width="120" height="62" rx="4"/>',l:[490,392]}
+]},
+{id:'penguin',name:'Tučňák na ledu',L:[
+ {r:'skyL',c:7,s:'<rect x="0" y="0" width="300" height="252"/>',l:[60,46]},
+ {r:'skyR',c:7,s:'<rect x="300" y="0" width="300" height="252"/>',l:[380,40]},
+ {d:rays(490,84)},
+ {r:'sun',c:2,s:'<circle cx="490" cy="84" r="34"/>',l:[490,84]},
+ {r:'cloud',c:8,s:cloud(120,112,.8),l:[186,88]},
+ {r:'berg1',c:8,s:'<path d="M30,252 L86,160 L128,206 L166,150 L216,252 Z"/>',l:[122,230]},
+ {r:'berg2',c:8,s:'<path d="M410,252 L462,178 L504,216 L536,168 L592,252 Z"/>',l:[500,234]},
+ {r:'water',c:5,s:'<rect x="0" y="250" width="600" height="202"/>',l:[52,292]},
+ {r:'floe',c:8,s:'<ellipse cx="300" cy="388" rx="246" ry="54"/>',l:[130,396]},
+ {r:'fishT',c:3,s:'<path d="M494,388 L524,370 L524,406 Z"/>',l:[518,388],sm:1},
+ {r:'fish',c:2,s:'<ellipse cx="462" cy="388" rx="36" ry="17"/>',l:[466,388],sm:1},
+ {d:'<circle cx="440" cy="384" r="3" fill="#3d2b56"/>'},
+ {r:'body',c:6,s:'<ellipse cx="214" cy="296" rx="20" ry="58" transform="rotate(18 214 296)"/><ellipse cx="386" cy="296" rx="20" ry="58" transform="rotate(-18 386 296)"/><ellipse cx="300" cy="300" rx="78" ry="96"/><circle cx="300" cy="180" r="60"/>',l:[300,146]},
+ {r:'belly',c:8,s:'<ellipse cx="300" cy="312" rx="48" ry="68"/>',l:[300,330]},
+ {r:'feet',c:2,s:'<ellipse cx="266" cy="398" rx="28" ry="13"/><ellipse cx="334" cy="398" rx="28" ry="13"/>',l:[266,398],sm:1},
+ {d:'<circle cx="278" cy="180" r="11" fill="#fff" stroke="#3d2b56" stroke-width="2"/><circle cx="322" cy="180" r="11" fill="#fff" stroke="#3d2b56" stroke-width="2"/><circle cx="280" cy="182" r="5" fill="#3d2b56"/><circle cx="320" cy="182" r="5" fill="#3d2b56"/><circle cx="281.500" cy="180" r="1.6" fill="#fff"/><circle cx="321.500" cy="180" r="1.6" fill="#fff"/>'},
+ {r:'beak',c:2,s:'<path d="M278,198 L322,198 L300,222 Z"/>',l:[300,205],sm:1},
+ {r:'scarf',c:1,s:'<path d="M238,226 Q300,254 362,226 L368,248 Q300,278 232,248 Z"/><path d="M338,254 L364,246 L374,304 L348,310 Z"/>',l:[357,280],sm:1}
+]},
+{id:'ginger',name:'Perníková chaloupka',L:[
+ {r:'skyL',c:5,s:'<rect x="0" y="0" width="300" height="342"/>',l:[50,56]},
+ {r:'skyR',c:5,s:'<rect x="300" y="0" width="300" height="342"/>',l:[420,40]},
+ {r:'moon',c:3,s:'<circle cx="530" cy="78" r="34"/>',l:[530,78]},
+ {d:'<g fill="#fff" stroke="#3d2b56" stroke-width="1.5"><circle cx="150" cy="50" r="5"/><circle cx="60" cy="150" r="5"/><circle cx="210" cy="140" r="5"/><circle cx="470" cy="170" r="5"/><circle cx="570" cy="200" r="5"/><circle cx="30" cy="250" r="5"/></g>'},
+ {r:'ground',c:8,s:'<path d="M-2,452 L-2,342 Q300,318 602,342 L602,452 Z"/>',l:[300,426]},
+ {r:'chimney',c:1,s:'<rect x="380" y="104" width="40" height="80"/>',l:[400,126],sm:1},
+ {d:`<rect x="374" y="96" width="52" height="14" rx="6" fill="#fff" ${D}/>`},
+ {r:'wall',c:2,s:'<rect x="170" y="222" width="260" height="170"/>',l:[222,362]},
+ {r:'roof',c:7,s:'<path d="M134,236 L300,88 L466,236 Z"/>',l:[232,208]},
+ {d:`<path d="M134,236 Q150,214 166,232 Q182,252 199,232 Q216,214 233,232 Q250,252 266,232 Q283,214 300,232 Q317,252 334,232 Q350,214 367,232 Q384,252 401,232 Q418,214 434,232 Q450,252 466,236 Q455,218 300,214 Q145,218 134,236 Z" fill="#fff" ${D}/>`},
+ {r:'heart',c:1,s:heart(300,152,24),l:[300,150],sm:1},
+ {r:'door',c:1,s:'<path d="M268,392 L268,312 Q300,276 332,312 L332,392 Z"/>',l:[296,330],sm:1},
+ {d:'<circle cx="320" cy="356" r="4" fill="#f9d43a" stroke="#3d2b56" stroke-width="1.5"/>'},
+ {r:'winL',c:3,s:'<rect x="192" y="266" width="58" height="58" rx="10"/>',l:[221,295],sm:1},
+ {r:'winR',c:3,s:'<rect x="350" y="266" width="58" height="58" rx="10"/>',l:[379,295],sm:1},
+ {d:'<path d="M84,318 V396 M524,326 V398" stroke="#3d2b56" stroke-width="9" stroke-linecap="round"/><path d="M84,318 V396 M524,326 V398" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'},
+ {r:'lolL',c:6,s:'<circle cx="84" cy="292" r="34"/>',l:[84,292]},
+ {r:'lolR',c:4,s:'<circle cx="524" cy="300" r="32"/>',l:[524,300]},
+ {d:'<path d="M84,292 q10,-12 0,-16 q-18,2 -14,18 q8,18 26,8" fill="none" stroke="#3d2b56" stroke-width="2" stroke-linecap="round" opacity=".5"/><path d="M524,300 q10,-12 0,-16 q-18,2 -14,18 q8,18 26,8" fill="none" stroke="#3d2b56" stroke-width="2" stroke-linecap="round" opacity=".5"/>'},
+ {r:'gumL',c:4,s:'<path d="M104,404 A28,28 0 0 1 160,404 Z"/>',l:[132,392],sm:1},
+ {r:'gumR',c:7,s:'<path d="M440,404 A28,28 0 0 1 496,404 Z"/>',l:[468,392],sm:1}
+]},
+{id:'reindeer',name:'Sobík',L:[
+ {r:'skyL',c:6,s:'<rect x="0" y="0" width="300" height="342"/>',l:[50,46]},
+ {r:'skyR',c:6,s:'<rect x="300" y="0" width="300" height="342"/>',l:[404,40]},
+ {r:'moon',c:3,s:'<circle cx="520" cy="82" r="36"/>',l:[520,82]},
+ {r:'st1',c:3,s:star(200,84,26,11),l:[200,86],sm:1},
+ {r:'st2',c:3,s:star(470,206,24,10),l:[470,208],sm:1},
+ {r:'ground',c:8,s:'<path d="M-2,452 L-2,342 Q300,318 602,342 L602,452 Z"/>',l:[200,424]},
+ {d:`<rect x="89" y="320" width="22" height="34" fill="#a8714f" ${D}/>`},
+ {r:'tB',c:4,s:'<path d="M100,218 L172,336 L28,336 Z"/>',l:[100,308]},
+ {r:'tA',c:4,s:'<path d="M100,146 L152,250 L48,250 Z"/>',l:[100,226]},
+ {d:'<path d="M304,180 Q286,146 264,112 M288,150 L254,146 M276,130 L286,100 M356,180 Q374,146 396,112 M372,150 L406,146 M384,130 L374,100" fill="none" stroke="#3d2b56" stroke-width="12" stroke-linecap="round"/><path d="M304,180 Q286,146 264,112 M288,150 L254,146 M276,130 L286,100 M356,180 Q374,146 396,112 M372,150 L406,146 M384,130 L374,100" fill="none" stroke="#a8714f" stroke-width="7" stroke-linecap="round"/>'},
+ {r:'body',c:2,s:'<rect x="278" y="362" width="26" height="62" rx="7"/><rect x="356" y="362" width="26" height="62" rx="7"/><ellipse cx="330" cy="334" rx="82" ry="58"/>',l:[304,352]},
+ {d:'<rect x="278" y="410" width="26" height="14" rx="5" fill="#3d2b56"/><rect x="356" y="410" width="26" height="14" rx="5" fill="#3d2b56"/>'},
+ {r:'head',c:2,s:'<ellipse cx="262" cy="204" rx="24" ry="13" transform="rotate(-25 262 204)"/><ellipse cx="398" cy="204" rx="24" ry="13" transform="rotate(25 398 204)"/><ellipse cx="330" cy="226" rx="62" ry="56"/>',l:[330,190]},
+ {d:'<ellipse cx="304" cy="214" rx="6" ry="8" fill="#3d2b56"/><ellipse cx="356" cy="214" rx="6" ry="8" fill="#3d2b56"/><circle cx="306" cy="211" r="2" fill="#fff"/><circle cx="358" cy="211" r="2" fill="#fff"/>'},
+ {r:'muzzle',c:8,s:'<ellipse cx="330" cy="254" rx="38" ry="25"/>',l:[330,266],sm:1},
+ {r:'nose',c:1,s:'<circle cx="330" cy="240" r="15"/>',l:[330,240],sm:1},
+ {r:'scarf',c:1,s:'<path d="M276,274 Q330,300 384,274 L390,296 Q330,324 270,296 Z"/><path d="M358,302 L384,294 L394,352 L368,358 Z"/>',l:[376,328],sm:1},
+ {r:'gift',c:7,s:'<rect x="462" y="352" width="96" height="66" rx="4"/>',l:[510,388]},
+ {r:'lid',c:5,s:'<rect x="454" y="330" width="112" height="26" rx="5"/>',l:[510,343],sm:1},
+ {d:`<path d="M510,330 Q484,302 491,324 Q495,332 510,330 Q536,302 529,324 Q525,332 510,330 Z" fill="#f9d43a" ${D}/>`}
 ]}
 ];
+/* Každý den jiná sada pěti obrázků. */
+const SETS=[['unicorn','kitten','princess','hearts','bunny'],['snowman','xtree','penguin','ginger','reindeer']];
+const dayNo=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const PICS=SETS[(dayNo()+0)%SETS.length].map(id=>ALL.find(x=>x.id===id));
 const regs=p=>p.L.filter(x=>x.r);
 
 /* ---------- ukládání ---------- */
@@ -457,8 +570,8 @@ const P=()=>S.players.find(p=>p.id===S.active);
 
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function gen(t){for(;;){if(Math.random()<.55){const a=rnd(0,t),b=t-a;if((a===0||b===0)&&Math.random()<.75)continue;return a+' + '+b}const b=rnd(1,Math.min(10-t,5));return (t+b)+' − '+b}}
-function newPic(p,idx){p.cur=idx;p.ex={};regs(PICS[idx]).forEach(x=>p.ex[x.r]=gen(x.c));p.done={};p.fin=false;p.saved=false;p.lives=MAXL}
-function ensure(p){if(!(p.cur>=0&&p.cur<PICS.length))p.cur=0;const ok=p.ex&&regs(PICS[p.cur]).every(x=>typeof p.ex[x.r]==='string');if(!ok)newPic(p,p.cur);p.gal=p.gal||[];p.score=p.score||0;p.best=p.best||0;if(typeof p.lives!=='number')p.lives=MAXL;if(typeof p.stV!=='string'){p.stV=p.score+'|'+p.lives;p.stT=p.stT||0}if(!AVS[p.av])p.av=AVK[hue(p.name)%AVK.length]}
+function newPic(p,idx){p.cur=idx;p.pid=PICS[idx].id;p.ex={};regs(PICS[idx]).forEach(x=>p.ex[x.r]=gen(x.c));p.done={};p.fin=false;p.saved=false;p.lives=MAXL}
+function ensure(p){if(!(p.cur>=0&&p.cur<PICS.length))p.cur=0;{const ix=PICS.findIndex(x=>x.id===(p.pid||SETS[0][p.cur]));if(ix<0){const l=p.lives;newPic(p,0);if(typeof l==='number')p.lives=l}else p.cur=ix;p.pid=PICS[p.cur].id}const ok=p.ex&&regs(PICS[p.cur]).every(x=>typeof p.ex[x.r]==='string');if(!ok)newPic(p,p.cur);p.gal=p.gal||[];p.score=p.score||0;p.best=p.best||0;if(typeof p.lives!=='number')p.lives=MAXL;if(typeof p.stV!=='string'){p.stV=p.score+'|'+p.lives;p.stT=p.stT||0}if(!AVS[p.av])p.av=AVK[hue(p.name)%AVK.length]}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okPhoto=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
@@ -533,7 +646,7 @@ function renderTop(pulse){
 function renderPile(){
   const g=P().gal,last=g.slice(-3);
   $('pileN').textContent=g.length;
-  $('stack').innerHTML=last.length?last.map((it,i)=>{const pic=PICS.find(x=>x.id===it.p)||PICS[0];const r=(i-last.length+1)*7+3;return `<span style="transform:rotate(${r}deg) translate(${i*2}px,${-i}px)">${card(pic)}</span>`}).join(''):'<span class="empty"></span>';
+  $('stack').innerHTML=last.length?last.map((it,i)=>{const pic=ALL.find(x=>x.id===it.p)||ALL[0];const r=(i-last.length+1)*7+3;return `<span style="transform:rotate(${r}deg) translate(${i*2}px,${-i}px)">${card(pic)}</span>`}).join(''):'<span class="empty"></span>';
 }
 function renderBoard(){
   const me=P();
@@ -644,10 +757,10 @@ function renderGal(big){
   const p=people.find(x=>x.id===galFor)||P(),seen=new Map();
   (p.gal||[]).slice().reverse().forEach(it=>{const o=seen.get(it.p);if(o)o.n++;else seen.set(it.p,{p:it.p,t:it.t,n:1})});
   const g=[...seen.values()];
-  if(big!=null){const it=g[big],pic=PICS.find(x=>x.id===it.p)||PICS[0];
+  if(big!=null){const it=g[big],pic=ALL.find(x=>x.id===it.p)||ALL[0];
     $('galBody').innerHTML=`<div class="big"><div class="card">${card(pic)}<i>${esc(pic.name)} · ${it.n>1?it.n+'× vybarveno, naposledy ':''}${esc(it.t)}</i></div><button class="btn" id="galBack">Zpět na všechny</button></div>`;
     $('galBack').addEventListener('click',()=>renderGal());return}
-  $('galBody').innerHTML=g.length?`<div class="gal">${g.map((it,i)=>{const pic=PICS.find(x=>x.id===it.p)||PICS[0];return `<button data-i="${i}"${it.n>1?` aria-label="${esc(pic.name)}, vybarveno ${it.n}krát"`:''}>${it.n>1?`<span class="cnt">${it.n}×</span>`:''}${card(pic)}<b>${esc(pic.name)}</b><small>${esc(it.t)}</small></button>`}).join('')}</div>`:'<p class="emptyG">Zatím žádná pohlednice. Vybarvi celý obrázek a pohlednice se objeví tady.</p>';
+  $('galBody').innerHTML=g.length?`<div class="gal">${g.map((it,i)=>{const pic=ALL.find(x=>x.id===it.p)||ALL[0];return `<button data-i="${i}"${it.n>1?` aria-label="${esc(pic.name)}, vybarveno ${it.n}krát"`:''}>${it.n>1?`<span class="cnt">${it.n}×</span>`:''}${card(pic)}<b>${esc(pic.name)}</b><small>${esc(it.t)}</small></button>`}).join('')}</div>`:'<p class="emptyG">Zatím žádná pohlednice. Vybarvi celý obrázek a pohlednice se objeví tady.</p>';
 }
 $('galTabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){galFor=b.dataset.p;renderGal()}});
 $('galBody').addEventListener('click',e=>{const b=e.target.closest('.gal button');if(b)renderGal(+b.dataset.i)});
