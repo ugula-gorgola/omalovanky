@@ -219,17 +219,23 @@ function pickVoice(){
 if (window.speechSynthesis){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 // Jak má hlas vyslovit (malými písmeny, ať to nehláskuje)
 var SAY = {A:"á", E:"é", I:"í", U:"ú", M:"em", L:"el", Z:"zet", T:"té", AU:"au", MIL:"mil", ALE:"ale", ELA:"ela", EMA:"ema", EMIL:"emil"};
-function speak(t, rate){
-  if (!window.speechSynthesis) return;
-  try {
-    speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(SAY[t] || t.toLowerCase());
-    u.lang = "cs-CZ"; if (voice) u.voice = voice;
-    u.rate = rate || 0.8;
-    speechSynthesis.speak(u);
-  } catch(e){}
+// Nahrávky českým hlasem (Zuzana) v zvuky/<klíč>.m4a; hlas prohlížeče jen jako záloha a jen český
+var FILES = {}; ("a e i u m l z t au mil zitra vyborne hotovo lama mami mimi ela ema emil lili lilie melu ale zima teta tele auta tati zuza leze").split(" ").forEach(function(k){ FILES[k]=1; });
+SYL.forEach(function(x){ FILES[x.toLowerCase()] = 1; });
+var au = new Audio(); au.preload = "auto"; var unlocked = false;
+// iPad pustí zvuk až po prvním dotyku: při prvním klepnutí přehrajeme ztlumený zvuk, pak už to jde
+function unlock(){ if (unlocked) return; unlocked = true; try { au.muted = true; au.src = "zvuky/a.m4a"; var pr = au.play(); if (pr && pr.then) pr.then(function(){ au.pause(); au.muted = false; }, function(){ au.muted = false; unlocked = false; }); else au.muted = false; } catch(e){ au.muted = false; } }
+document.addEventListener("touchend", unlock, true); document.addEventListener("click", unlock, true);
+function stopSound(){ try { au.pause(); } catch(e){} if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch(e){} }
+function speakKey(k, fallback){
+  stopSound();
+  if (FILES[k]) { try { au.muted = false; au.src = "zvuky/" + k + ".m4a"; au.currentTime = 0; var pr = au.play(); if (pr && pr.catch) pr.catch(function(){}); return; } catch(e){} }
+  if (!window.speechSynthesis || !voice) return; // bez českého hlasu radši nic, než špatně
+  try { var u = new SpeechSynthesisUtterance(fallback); u.lang = "cs-CZ"; u.voice = voice; u.rate = 0.85; speechSynthesis.speak(u); } catch(e){}
 }
-function speakText(t){ speak(t, 0.95); }
+function speak(t){ speakKey(String(t).toLowerCase(), SAY[t] || String(t).toLowerCase()); }
+var PHRASE = {"Slova budou zítra":"zitra", "Výborně, všechno napoprvé!":"vyborne", "Hotovo, šikulko!":"hotovo"};
+function speakText(t){ speakKey(PHRASE[t] || "", t); }
 
 // ---------- pomocné ----------
 function $(id){ return document.getElementById(id); }
@@ -267,7 +273,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".mode"), function(b){
     start(m);
   };
 });
-$("back").onclick = function(){ if (window.speechSynthesis) speechSynthesis.cancel(); showMenu(); };
+$("back").onclick = function(){ stopSound(); showMenu(); };
 function showMenu(){ $("game").classList.add("hidden"); $("menu").classList.remove("hidden"); renderMenu(); }
 
 // ---------- hra ----------
