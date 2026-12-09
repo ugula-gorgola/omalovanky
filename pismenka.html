@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Písmenka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+/* Písmenka: slabiky a slova z písmen A, E, I, U, L, M, Z, T (1. třída).
+   Stejný měkký vzhled jako Počítací omalovánky. Bez ??, ?., flatMap, spread, inset (staré Safari). */
+:root{color-scheme:light;--bg:#ffeaf4;--ink:#3d2b56;--soft:#8a76a3;--accent:#ff5fa2;--lilac:#b9a6ff;--mint:#9ee6cf;--butter:#ffe38a;--edge:#f6c4dc;--sky:#a9d8ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:500 18px/1.4 Fredoka,"Baloo 2",system-ui,sans-serif;min-height:100vh;overflow-x:hidden;
+ background:radial-gradient(420px 320px at 8% 6%,#e8ddff 0,transparent 70%),radial-gradient(380px 300px at 96% 18%,#d6f6ea 0,transparent 70%),radial-gradient(460px 360px at 70% 102%,#fff1bf 0,transparent 70%),var(--bg) fixed}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(14px,3vw,30px) 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.title{font-size:clamp(26px,5vw,38px);font-weight:700;margin:0;letter-spacing:.5px}
+.title span{color:var(--accent)}
+.stars{background:#fff;border-radius:999px;box-shadow:0 4px 0 var(--edge);padding:8px 18px;font-weight:700;font-size:22px;white-space:nowrap}
+.btn{min-height:52px;padding:8px 22px;border-radius:999px;border:0;background:#fff;box-shadow:0 4px 0 var(--edge);font-weight:600;font-size:18px;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.btn.main{background:var(--accent);color:#fff;box-shadow:0 5px 0 #d93f82;font-size:20px}
+.hidden{display:none!important}
+.home{text-decoration:none;color:inherit}
+.who{border:0;font-size:20px;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(61,43,86,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.box{background:#fff;border-radius:32px;padding:26px 22px;width:100%;max-width:460px;box-shadow:0 8px 0 var(--edge);text-align:center}
+.box h2{font-size:34px;margin:0 0 16px}
+.names{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:18px}
+.names:empty{display:none}
+.nbtn{border:0;border-radius:999px;background:#fff4f9;box-shadow:0 4px 0 var(--edge);padding:10px 22px;min-height:56px;font-size:22px;font-weight:700}
+.nbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.newname label{display:block;color:var(--soft);margin-bottom:6px}
+.newname .row{display:flex;gap:8px}
+.newname input{flex:1;font:inherit;font-size:20px;border:3px solid var(--edge);border-radius:999px;padding:8px 18px;min-height:52px;color:var(--ink)}
+
+/* menu */
+.known{background:#fff;border-radius:28px;box-shadow:0 5px 0 var(--edge);padding:16px 18px;margin-bottom:22px;text-align:center}
+.known p{margin:0 0 10px;color:var(--soft)}
+.letters{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.let{width:58px;height:66px;border-radius:18px;border:0;font-size:36px;font-weight:700;box-shadow:0 4px 0 rgba(61,43,86,.18)}
+.vow{background:#ffd0e4}.con{background:#d7ccff}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.mode{position:relative;border:0;border-radius:30px;padding:22px 18px 20px;text-align:center;box-shadow:0 6px 0 rgba(61,43,86,.16);transition:transform .08s}
+.mode:active{transform:translateY(4px)}
+.mode .ico{font-size:58px;line-height:1.1}
+.mode h2{margin:6px 0 2px;font-size:28px}
+.mode p{margin:0;color:var(--ink);opacity:.75}
+.mode .best{margin-top:8px;font-size:22px;letter-spacing:2px}
+.m1{background:var(--mint)}.m2{background:var(--butter)}.m3{background:var(--sky)}
+.mode.locked{filter:grayscale(.55);opacity:.8}
+.lock{position:absolute;top:12px;right:14px;background:#fff;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:600}
+
+/* hra */
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.prog{flex:1;height:18px;background:#fff;border-radius:999px;box-shadow:inset 0 2px 0 var(--edge);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lilac),var(--accent));border-radius:999px;transition:width .3s}
+.stage{background:#fff;border-radius:34px;box-shadow:0 6px 0 var(--edge);padding:clamp(16px,4vw,30px);text-align:center}
+.ask{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.say{width:84px;height:84px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:40px;box-shadow:0 5px 0 #d93f82}
+.say:active{transform:translateY(3px);box-shadow:0 2px 0 #d93f82}
+.hint{color:var(--soft);font-size:18px;margin:6px 0 16px}
+.pic{font-size:clamp(70px,16vw,110px);line-height:1.1}
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.card{min-width:120px;height:110px;padding:0 18px;border-radius:26px;border:0;font-size:52px;font-weight:700;letter-spacing:2px;background:#f3eeff;box-shadow:0 6px 0 #cfc2f7;transition:transform .08s}
+.card:active{transform:translateY(4px);box-shadow:0 2px 0 #cfc2f7}
+.card.ok{background:var(--mint);box-shadow:0 6px 0 #5fc4a5}
+.card.bad{background:#ffd2d2;box-shadow:0 6px 0 #f19a9a;animation:shake .4s}
+.card.used{visibility:hidden}
+.slots{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:6px 0 20px;min-height:110px}
+.slot{min-width:110px;height:100px;border-radius:24px;border:4px dashed var(--lilac);display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:700;letter-spacing:2px;padding:0 14px}
+.slot.full{border-style:solid;background:#fff6c9;border-color:var(--butter)}
+.slot.okall{background:var(--mint);border-color:#5fc4a5}
+.word{font-size:clamp(54px,12vw,84px);font-weight:700;letter-spacing:6px;margin:4px 0 16px}
+.pics{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.pcard{width:130px;height:130px;border-radius:28px;border:0;font-size:72px;background:#f3eeff;box-shadow:0 6px 0 #cfc2f7}
+.pcard.ok{background:var(--mint)}.pcard.bad{background:#ffd2d2;animation:shake .4s}
+.under{margin-top:20px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.cheer{font-size:30px;font-weight:700;color:var(--accent);min-height:44px;margin-top:12px}
+.cheer.show{animation:pop .35s}
+
+/* konec */
+.end{text-align:center}
+.end .big{font-size:90px;line-height:1.1}
+.end h2{font-size:34px;margin:8px 0}
+.end .got{font-size:46px;letter-spacing:4px;margin:6px 0 18px}
+.conf{position:fixed;top:-20px;font-size:28px;pointer-events:none;animation:fall linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="stars home" href="./" aria-label="Zpět na výběr her">🏠</a>
+    <h1 class="title">Pís<span>men</span>ka</h1>
+    <button class="stars who" id="whoBtn" aria-label="Změnit hráče"><span id="pName">…</span> · <span id="total">⭐ 0</span></button>
+  </div>
+
+  <!-- MENU -->
+  <section id="menu">
+    <div class="known">
+      <p>Písmenka, která už umím (klepni a uslyšíš je):</p>
+      <div class="letters" id="letters"></div>
+    </div>
+    <div class="modes">
+      <button class="mode m1" data-mode="hear">
+        <div class="ico">👂</div><h2>Najdi slabiku</h2><p>Poslechni a najdi správnou kartičku</p><div class="best" id="b-hear"></div>
+      </button>
+      <button class="mode m2" data-mode="build">
+        <div class="ico">🧩</div><h2>Slož slabiku</h2><p>Dej dohromady dvě písmenka</p><div class="best" id="b-build"></div>
+      </button>
+      <button class="mode m3" data-mode="words" id="wordsBtn">
+        <span class="lock hidden" id="lock">🔒 od zítra</span>
+        <div class="ico">🦙</div><h2>Slova</h2><p>Slož slovo ze slabik</p><div class="best" id="b-words"></div>
+      </button>
+      <button class="mode m1" data-mode="read" id="readBtn" style="background:#ffc9a9">
+        <span class="lock hidden" id="lock2">🔒 od zítra</span>
+        <div class="ico">📖</div><h2>Přečti slovo</h2><p>Přečti a najdi obrázek</p><div class="best" id="b-read"></div>
+      </button>
+    </div>
+  </section>
+
+  <!-- HRA -->
+  <section id="game" class="hidden">
+    <div class="bar">
+      <button class="btn" id="back">⬅ Zpět</button>
+      <div class="prog"><i id="progbar"></i></div>
+    </div>
+    <div class="stage" id="stage"></div>
+  </section>
+</div>
+
+<div class="ov hidden" id="whoOv" role="dialog" aria-modal="true" aria-labelledby="whoH">
+  <div class="box">
+    <h2 id="whoH">Kdo hraje?</h2>
+    <div class="names" id="names"></div>
+    <form id="whoForm" class="newname">
+      <label for="nm" id="nmL">Jiné jméno</label>
+      <div class="row"><input id="nm" maxlength="20" autocomplete="off" placeholder="Napiš jméno"><button class="btn main" type="submit">Hrát</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+// ---------- data ----------
+var VOW = ["A","E","I","U"], CON = ["M","L","Z","T"];
+var SYL = [];
+CON.forEach(function(c){ VOW.forEach(function(v){ SYL.push(c+v); }); });   // MA ME MI MU LA LE LI LU
+// Slova jen z písmen A E I U L M Z T, bez háčků a čárek
+var WORDS = [
+  {w:"LAMA",  s:["LA","MA"],     p:"🦙"},
+  {w:"MAMI",  s:["MA","MI"],     p:"👩"},
+  {w:"MIMI",  s:["MI","MI"],     p:"👶"},
+  {w:"ELA",   s:["E","LA"],      p:"👧"},
+  {w:"EMA",   s:["E","MA"],      p:"👱‍♀️"},
+  {w:"EMIL",  s:["E","MIL"],     p:"👦"},
+  {w:"LILI",  s:["LI","LI"],     p:"👩‍🦰"},
+  {w:"LILIE", s:["LI","LI","E"], p:"🌸"},
+  {w:"MELU",  s:["ME","LU"],     p:"☕"},
+  {w:"ALE",   s:["A","LE"],      p:"🤔"},
+  {w:"ZIMA",  s:["ZI","MA"],     p:"❄️"},
+  {w:"TETA",  s:["TE","TA"],     p:"👵"},
+  {w:"TELE",  s:["TE","LE"],     p:"🐮"},
+  {w:"AUTA",  s:["AU","TA"],     p:"🚗"},
+  {w:"TATI",  s:["TA","TI"],     p:"👨"},
+  {w:"ZUZA",  s:["ZU","ZA"],     p:"👧"},
+  {w:"LEZE",  s:["LE","ZE"],     p:"🐛"}
+];
+// Na „Přečti slovo“ jen slova s jasným obrázkem
+var READ = ["LAMA","MAMI","MIMI","LILIE","MELU","EMIL","ZIMA","TELE","AUTA","TATI","LEZE","TETA"];
+var WORDS_FROM = new Date(2026,11,10); // slova se otevřou 10. 12. 2026
+var ROUND = 8;
+
+// ---------- uložení ----------
+var KEY = "pismenka-v1";
+var DB = {players:{}, active:null}, legacy = null;
+try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw);
+  if (o && o.players) DB = o; else if (o && typeof o.total === "number") legacy = o; } } catch(e){}
+var st = null; // data aktivního hráče {total, best}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){} }
+// Jména, která už na tomhle zařízení existují (Písmenka i Omalovánky)
+function knownNames(){
+  var out = [], low = [];
+  function add(n){ n = String(n||"").trim(); if (n && low.indexOf(n.toLowerCase())<0){ out.push(n); low.push(n.toLowerCase()); } }
+  Object.keys(DB.players).forEach(add);
+  try { var om = JSON.parse(localStorage.getItem("omalovanky-v2")||"null"); if (om && om.players) om.players.forEach(function(p){ add(p.name); }); } catch(e){}
+  return out;
+}
+function setPlayer(name){
+  name = String(name||"").trim(); if (!name) return;
+  var ks = Object.keys(DB.players);
+  for (var i=0;i<ks.length;i++) if (ks[i].toLowerCase()===name.toLowerCase()) name = ks[i];
+  if (!DB.players[name]) { DB.players[name] = legacy ? {total:legacy.total||0, best:legacy.best||{}} : {total:0, best:{}}; legacy = null; }
+  DB.active = name; st = DB.players[name]; save();
+  $("whoOv").classList.add("hidden"); renderMenu();
+}
+function openWho(){
+  var box = $("names"); box.innerHTML = "";
+  knownNames().forEach(function(n){ var b = el("button","nbtn",n); b.onclick = function(){ setPlayer(n); }; box.appendChild(b); });
+  $("nmL").textContent = box.children.length ? "Nebo napiš jiné jméno" : "Jak se jmenuješ?";
+  $("nm").value = ""; $("whoOv").classList.remove("hidden");
+}
+
+// ---------- řeč ----------
+var voice = null;
+function pickVoice(){
+  if (!window.speechSynthesis) return;
+  var vs = speechSynthesis.getVoices();
+  for (var i=0;i<vs.length;i++){ if (/^cs/i.test(vs[i].lang)) { voice = vs[i]; if (/zuzana|iveta/i.test(vs[i].name)) break; } }
+}
+if (window.speechSynthesis){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+// Jak má hlas vyslovit (malými písmeny, ať to nehláskuje)
+var SAY = {A:"á", E:"é", I:"í", U:"ú", M:"em", L:"el", Z:"zet", T:"té", AU:"au", MIL:"mil", ALE:"ale", ELA:"ela", EMA:"ema", EMIL:"emil"};
+function speak(t, rate){
+  if (!window.speechSynthesis) return;
+  try {
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(SAY[t] || t.toLowerCase());
+    u.lang = "cs-CZ"; if (voice) u.voice = voice;
+    u.rate = rate || 0.8;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+function speakText(t){ speak(t, 0.95); }
+
+// ---------- pomocné ----------
+function $(id){ return document.getElementById(id); }
+function shuffle(a){ a = a.slice(); for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function el(tag, cls, txt){ var e=document.createElement(tag); if (cls) e.className=cls; if (txt!=null) e.textContent=txt; return e; }
+function today0(){ var d=new Date(); d.setHours(0,0,0,0); return d; }
+function wordsOpen(){ return today0() >= WORDS_FROM || /odemkni/.test(location.hash); }
+var CHEERS = ["Super!","Výborně!","Paráda!","Jupí!","Bezva!","Skvělé!"];
+var ENC = ["Zkus to znovu","Ještě jednou","Skoro!"];
+
+function renderTotal(){ $("total").textContent = "⭐ " + (st ? st.total : 0); $("pName").textContent = DB.active || "Kdo hraje?"; }
+function starsTxt(n){ var s=""; for (var i=0;i<3;i++) s += i<n ? "⭐" : "☆"; return s; }
+
+// ---------- menu ----------
+function buildLetters(){
+  var box = $("letters"); box.innerHTML = "";
+  ["A","E","I","U","M","L","Z","T"].forEach(function(l){
+    var b = el("button", "let " + (VOW.indexOf(l)>=0 ? "vow":"con"), l);
+    b.onclick = function(){ speak(l); };
+    box.appendChild(b);
+  });
+}
+function renderMenu(){
+  renderTotal();
+  ["hear","build","words","read"].forEach(function(m){ var b = st && st.best[m]; $("b-"+m).textContent = b ? starsTxt(b) : ""; });
+  var open = wordsOpen();
+  $("lock").classList.toggle("hidden", open); $("lock2").classList.toggle("hidden", open);
+  $("wordsBtn").classList.toggle("locked", !open); $("readBtn").classList.toggle("locked", !open);
+}
+Array.prototype.forEach.call(document.querySelectorAll(".mode"), function(b){
+  b.onclick = function(){
+    var m = b.getAttribute("data-mode");
+    if ((m==="words"||m==="read") && !wordsOpen()){ speakText("Slova budou zítra"); b.classList.remove("bad"); void b.offsetWidth; b.style.animation="shake .4s"; setTimeout(function(){ b.style.animation=""; },400); return; }
+    start(m);
+  };
+});
+$("back").onclick = function(){ if (window.speechSynthesis) speechSynthesis.cancel(); showMenu(); };
+function showMenu(){ $("game").classList.add("hidden"); $("menu").classList.remove("hidden"); renderMenu(); }
+
+// ---------- hra ----------
+var G = null;
+function start(mode){
+  if (!st) { openWho(); return; }
+  var qs = [];
+  if (mode==="hear" || mode==="build"){
+    var pool = shuffle(SYL).concat(shuffle(SYL));
+    qs = pool.slice(0, ROUND);
+  } else if (mode==="words"){
+    qs = shuffle(WORDS).slice(0, ROUND);
+  } else {
+    qs = shuffle(READ).concat(shuffle(READ)).slice(0, ROUND);
+  }
+  G = {mode:mode, qs:qs, i:0, miss:0, got:0, firstTry:true};
+  $("menu").classList.add("hidden"); $("game").classList.remove("hidden");
+  next();
+}
+function setProg(){ $("progbar").style.width = (G.i/G.qs.length*100) + "%"; }
+function next(){
+  setProg();
+  if (G.i >= G.qs.length) return finish();
+  G.firstTry = true;
+  var q = G.qs[G.i];
+  if (G.mode==="hear") qHear(q);
+  else if (G.mode==="build") qBuild(q);
+  else if (G.mode==="words") qWords(q);
+  else qRead(q);
+}
+function good(cheerEl){
+  if (G.firstTry) G.got++;
+  st.total++; save(); renderTotal();
+  var c = pick(CHEERS); cheerEl.textContent = c + " ⭐"; cheerEl.classList.remove("show"); void cheerEl.offsetWidth; cheerEl.classList.add("show");
+  setTimeout(function(){ G.i++; next(); }, 1300);
+}
+function bad(cheerEl){
+  G.firstTry = false; G.miss++;
+  cheerEl.textContent = pick(ENC); cheerEl.classList.remove("show"); void cheerEl.offsetWidth; cheerEl.classList.add("show");
+}
+function sayBtn(text, hintTxt){
+  var wrap = el("div"); var ask = el("div","ask");
+  var b = el("button","say","🔊"); b.setAttribute("aria-label","Přehrát znovu");
+  b.onclick = function(){ speak(text); };
+  ask.appendChild(b); wrap.appendChild(ask);
+  wrap.appendChild(el("p","hint",hintTxt));
+  return wrap;
+}
+
+// 1) Najdi slabiku: slyším, klepnu na kartičku
+function qHear(syl){
+  var s = $("stage"); s.innerHTML = "";
+  s.appendChild(sayBtn(syl, "Poslechni si slabiku a klepni na správnou kartičku"));
+  // rušivé: podobné slabiky (stejná souhláska nebo samohláska)
+  var others = shuffle(SYL.filter(function(x){ return x!==syl && (x[0]===syl[0] || x[1]===syl[1]); })).slice(0,3);
+  var cards = el("div","cards");
+  var cheer = el("div","cheer");
+  shuffle([syl].concat(others)).forEach(function(x){
+    var c = el("button","card",x);
+    c.onclick = function(){
+      if (c.disabled) return;
+      if (x===syl){ c.classList.add("ok"); disableAll(cards); speak(x); good(cheer); }
+      else { c.classList.remove("bad"); void c.offsetWidth; c.classList.add("bad"); speak(x); setTimeout(function(){ speak(syl); }, 900); bad(cheer); }
+    };
+    cards.appendChild(c);
+  });
+  s.appendChild(cards); s.appendChild(cheer);
+  setTimeout(function(){ speak(syl); }, 300);
+}
+function disableAll(box){ Array.prototype.forEach.call(box.querySelectorAll("button"), function(b){ b.disabled = true; }); }
+
+// Skládání ze dílků (pro slabiky i slova)
+function assemble(parts, pool, onDone, cheer){
+  var slots = el("div","slots"), cards = el("div","cards");
+  var filled = [];
+  var slotEls = parts.map(function(){ var d = el("div","slot",""); slots.appendChild(d); return d; });
+  pool.forEach(function(x){
+    var c = el("button","card",x);
+    c.onclick = function(){
+      var k = filled.length;
+      if (k >= parts.length) return;
+      if (x === parts[k]){
+        speak(x);
+        filled.push(x); slotEls[k].textContent = x; slotEls[k].classList.add("full"); c.classList.add("used");
+        if (filled.length === parts.length){ slotEls.forEach(function(d){ d.classList.add("okall"); }); disableAll(cards); onDone(); }
+      } else {
+        c.classList.remove("bad"); void c.offsetWidth; c.classList.add("bad"); speak(x); bad(cheer);
+      }
+    };
+    cards.appendChild(c);
+  });
+  return [slots, cards];
+}
+
+// 2) Slož slabiku: souhláska + samohláska
+function qBuild(syl){
+  var s = $("stage"); s.innerHTML = "";
+  s.appendChild(sayBtn(syl, "Slož slabiku: nejdřív první písmenko, pak druhé"));
+  var cheer = el("div","cheer");
+  var parts = [syl[0], syl[1]];
+  var pool = shuffle(CON.concat(VOW));
+  var r = assemble(parts, pool, function(){ setTimeout(function(){ speak(syl); }, 500); good(cheer); }, cheer);
+  s.appendChild(r[0]); s.appendChild(r[1]); s.appendChild(cheer);
+  setTimeout(function(){ speak(syl); }, 300);
+}
+
+// 3) Slova: obrázek + hlas, skládám ze slabik
+function qWords(w){
+  var s = $("stage"); s.innerHTML = "";
+  s.appendChild(el("div","pic",w.p));
+  s.appendChild(sayBtn(w.w, "Slož slovo ze slabik"));
+  var cheer = el("div","cheer");
+  var extra = shuffle(SYL.filter(function(x){ return w.s.indexOf(x)<0; })).slice(0, 4 - Math.min(w.s.length,3));
+  var pool = shuffle(w.s.concat(extra));
+  var r = assemble(w.s, pool, function(){ setTimeout(function(){ speak(w.w); }, 500); good(cheer); }, cheer);
+  s.appendChild(r[0]); s.appendChild(r[1]); s.appendChild(cheer);
+  setTimeout(function(){ speak(w.w); }, 300);
+}
+
+// 4) Přečti slovo: vidím slovo, klepnu na obrázek (bez hlasu, dokud nezkusí)
+function qRead(word){
+  var s = $("stage"); s.innerHTML = "";
+  var w = WORDS.filter(function(x){ return x.w===word; })[0];
+  s.appendChild(el("div","word",word));
+  s.appendChild(el("p","hint","Přečti slovo a klepni na správný obrázek"));
+  var cheer = el("div","cheer");
+  var others = shuffle(READ.filter(function(x){ return x!==word; })).slice(0,2).map(function(x){ return WORDS.filter(function(y){ return y.w===x; })[0]; });
+  var pics = el("div","pics");
+  shuffle([w].concat(others)).forEach(function(o){
+    var b = el("button","pcard",o.p);
+    b.onclick = function(){
+      if (b.disabled) return;
+      if (o===w){ b.classList.add("ok"); disableAll(pics); speak(word); good(cheer); }
+      else { b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); bad(cheer); }
+    };
+    pics.appendChild(b);
+  });
+  s.appendChild(pics);
+  var help = el("button","btn","🔊 Nápověda");
+  help.onclick = function(){ G.firstTry = false; w.s.forEach(function(x,i){ setTimeout(function(){ speak(x); }, i*900); }); };
+  var u = el("div","under"); u.appendChild(help); s.appendChild(u);
+  s.appendChild(cheer);
+}
+
+// ---------- konec kola ----------
+function finish(){
+  var n = G.got >= G.qs.length ? 3 : G.got >= G.qs.length-2 ? 2 : 1;
+  if (!st.best[G.mode] || n > st.best[G.mode]) st.best[G.mode] = n;
+  st.total += 5; save(); renderTotal();
+  var s = $("stage"); s.innerHTML = "";
+  var e = el("div","end");
+  e.appendChild(el("div","big", n===3 ? "🏆" : n===2 ? "🎉" : "🌟"));
+  e.appendChild(el("h2","", n===3 ? "Všechno napoprvé!" : "Hotovo, šikulko!"));
+  e.appendChild(el("div","got", starsTxt(n)));
+  e.appendChild(el("p","hint","+5 hvězdiček za celé kolo"));
+  var u = el("div","under");
+  var again = el("button","btn main","Ještě jednou"); again.onclick = function(){ start(G.mode); };
+  var home = el("button","btn","Vybrat jinou hru"); home.onclick = showMenu;
+  u.appendChild(again); u.appendChild(home); e.appendChild(u);
+  s.appendChild(e);
+  speakText(n===3 ? "Výborně, všechno napoprvé!" : "Hotovo, šikulko!");
+  confetti();
+}
+function confetti(){
+  var bits = ["⭐","🌸","💖","✨","🎈"];
+  for (var i=0;i<26;i++){
+    var c = el("div","conf", pick(bits));
+    c.style.left = Math.random()*100 + "vw";
+    c.style.animationDuration = (2 + Math.random()*2) + "s";
+    c.style.animationDelay = (Math.random()*0.6) + "s";
+    document.body.appendChild(c);
+    (function(c){ setTimeout(function(){ if (c.parentNode) c.parentNode.removeChild(c); }, 5000); })(c);
+  }
+}
+
+$("whoBtn").onclick = openWho;
+$("whoForm").onsubmit = function(e){ e.preventDefault(); setPlayer($("nm").value); };
+buildLetters();
+if (DB.active && DB.players[DB.active]) { st = DB.players[DB.active]; renderMenu(); } else { renderMenu(); openWho(); }
+})();
+</script>
+</body>
+</html>
