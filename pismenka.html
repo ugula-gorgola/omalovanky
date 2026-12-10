@@ -259,10 +259,31 @@ var WORDS = [
   {w:"RAKETA",s:["RA","KE","TA"],p:"🚀"},
   {w:"KYTARA",s:["KY","TA","RA"],p:"🎸"},
   {w:"HODINY",s:["HO","DI","NY"],p:"🕐"},
-  {w:"NOVINY",s:["NO","VI","NY"],p:"📰"}
+  {w:"NOVINY",s:["NO","VI","NY"],p:"📰"},
+  {w:"MOTO", s:["MO","TO"], p:"🏍️"},
+  {w:"LIMO", s:["LI","MO"], p:"🥤"},
+  {w:"ULITA", s:["U","LI","TA"], p:"🐚"},
+  {w:"MASO", s:["MA","SO"], p:"🍖"},
+  {w:"MAPA", s:["MA","PA"], p:"🗺️"},
+  {w:"JETEL", s:["JE","TEL"], p:"🍀"},
+  {w:"KAKTUS", s:["KAK","TUS"], p:"🌵"},
+  {w:"LUNA", s:["LU","NA"], p:"🌙"},
+  {w:"ANANAS", s:["A","NA","NAS"], p:"🍍"},
+  {w:"MEDAILE", s:["ME","DA","I","LE"], p:"🏅"},
+  {w:"TUBA", s:["TU","BA"], p:"🎺"},
+  {w:"ZEBRA", s:["ZE","BRA"], p:"🦓"},
+  {w:"ZUBY", s:["ZU","BY"], p:"🦷"},
+  {w:"VILA", s:["VI","LA"], p:"🧚"},
+  {w:"TRAKTOR", s:["TRAK","TOR"], p:"🚜"},
+  {w:"HOTEL", s:["HO","TEL"], p:"🏨"},
+  {w:"CITRON", s:["CIT","RON"], p:"🍋"},
+  {w:"FOTO", s:["FO","TO"], p:"📷"},
+  {w:"TELEFON", s:["TE","LE","FON"], p:"📞"},
+  {w:"LEGO", s:["LE","GO"], p:"🧱"},
+  {w:"GORILA", s:["GO","RI","LA"], p:"🦍"}
 ];
 // Na „Přečti slovo“ jen slova s jasným obrázkem
-var READ = ["LAMA","MAMI","MIMI","LILIE","MELU","EMIL","ZIMA","TELE","AUTA","TATI","LEZE","TETA","SOVA","KOLO","OKO","BOTA","VODA","RYBA","KOZA","RUKA","HORA","DUHA","LUPA","PUSA","KOALA","BANANY","JAHODA","RAKETA","KYTARA","HODINY","NOVINY"];
+var READ = ["LAMA","MAMI","MIMI","LILIE","MELU","EMIL","ZIMA","TELE","AUTA","TATI","LEZE","TETA","SOVA","KOLO","OKO","BOTA","VODA","RYBA","KOZA","RUKA","HORA","DUHA","LUPA","PUSA","KOALA","BANANY","JAHODA","RAKETA","KYTARA","HODINY","NOVINY","MOTO","LIMO","ULITA","MASO","MAPA","JETEL","KAKTUS","LUNA","ANANAS","MEDAILE","TUBA","ZEBRA","ZUBY","VILA","TRAKTOR","HOTEL","CITRON","FOTO","TELEFON","LEGO","GORILA"];
 var WORDS_FROM = new Date(2026,11,10); // slova se otevřou 10. 12. 2026
 var ROUND = 8;
 // každý hráč si vybírá, která písmenka cvičí (st.off = vypnutá)
@@ -277,6 +298,9 @@ function myCon(){ return CON.filter(on); }
 function mySyl(){ return SYL.filter(wordOn); }
 function myWords(){ return WORDS.filter(function(x){ return wordOn(x.w); }); }
 function myRead(){ return READ.filter(wordOn); }
+function isNew(w){ for (var i=0;i<w.length;i++) if (BASE.indexOf(w.charAt(i)) < 0) return true; return false; }
+// do kola nejdřív slova s přidanými písmenky (nejvýš pět), zbytek doplní ostatní
+function fillNew(a, key){ var nw = shuffle(a.filter(function(x){ return isNew(key(x)); })).slice(0, 5), old = a.filter(function(x){ return !isNew(key(x)); }); return shuffle(nw.concat(fill(old.length ? old : a, ROUND - nw.length))); }
 function wordsEnough(){ return myWords().length >= 3 && myRead().length >= 3; }
 function fill(a, n){ var out = []; while (a.length && out.length < n) out = out.concat(shuffle(a)); return out.slice(0, n); }
 var PICS = window.PISMENKA_PICS || [];
@@ -323,7 +347,7 @@ if (window.speechSynthesis){ pickVoice(); speechSynthesis.onvoiceschanged = pick
 // Jak má hlas vyslovit (malými písmeny, ať to nehláskuje)
 var SAY = {A:"a", E:"e", I:"i", U:"u", M:"em", L:"el", Z:"zet", T:"té", O:"o", Y:"ypsilon", S:"es", P:"pé", J:"jé", K:"ká", N:"en", D:"dé", B:"bé", V:"vé", R:"er", H:"há", C:"cé", F:"ef", G:"gé", AU:"au", MIL:"mil", ALE:"ale", ELA:"ela", EMA:"ema", EMIL:"emil"};
 // Nahrávky českým hlasem (Zuzana) v zvuky/<klíč>.m4a; hlas prohlížeče jen jako záloha a jen český
-var FILES = {}; ("o y s p j k n d b v r h c f g sova kolo oko bota voda ryba koza ruka hora duha lupa pusa koala banany jahoda raketa kytara hodiny noviny a e i u m l z t au mil zitra vyborne hotovo lama mami mimi ela ema emil lili lilie melu ale zima teta tele auta tati zuza leze").split(" ").forEach(function(k){ FILES[k]=1; });
+var FILES = {}; ("moto limo ulita maso mapa jetel kaktus luna ananas medaile tuba zebra zuby vila traktor hotel citron foto telefon lego gorila tel kak tus nas bra trak tor cit ron fon o y s p j k n d b v r h c f g sova kolo oko bota voda ryba koza ruka hora duha lupa pusa koala banany jahoda raketa kytara hodiny noviny a e i u m l z t au mil zitra vyborne hotovo lama mami mimi ela ema emil lili lilie melu ale zima teta tele auta tati zuza leze").split(" ").forEach(function(k){ FILES[k]=1; });
 SYL.forEach(function(x){ FILES[x.toLowerCase()] = 1; });
 var au = new Audio(); au.preload = "auto"; var unlocked = false;
 // iPad pustí zvuk až po prvním dotyku: při prvním klepnutí přehrajeme ztlumený zvuk, pak už to jde
@@ -619,10 +643,10 @@ function start(mode){
     qs = fill(mySyl(), ROUND);
   } else if (mode==="words"){
     if (!wordsEnough()) { showMenu(); return; }
-    qs = fill(myWords(), ROUND);
+    qs = fillNew(myWords(), function(x){ return x.w; });
   } else {
     if (!wordsEnough()) { showMenu(); return; }
-    qs = fill(myRead(), ROUND);
+    qs = fillNew(myRead(), function(x){ return x; });
   }
   editing = false; buildLetters();
   G = {mode:mode, qs:qs, i:0, miss:0, got:0, firstTry:true};
