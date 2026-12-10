@@ -130,6 +130,9 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
 .dw .grow{transition:transform .6s cubic-bezier(.2,.9,.3,1.2)}
 .done-msg{background:var(--butter);border-radius:24px;padding:14px 18px;margin-bottom:18px;text-align:center;font-weight:600;font-size:20px}
 .ibtn{font-size:32px;min-width:72px;min-height:60px;padding:4px 16px;line-height:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3d2b56;color:#fff;font-weight:700;font-size:20px;padding:14px 22px;border-radius:999px;z-index:6;max-width:92%;text-align:center;box-shadow:0 6px 0 rgba(61,43,86,.25)}
+.chal.pop{animation:chalpop .7s cubic-bezier(.2,.9,.3,1.3), bob 1.4s ease-in-out .7s infinite}
+@keyframes chalpop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
 .kbtns{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .rules{list-style:none;margin:0 0 14px;padding:0;text-align:left}
 .rules li{display:flex;align-items:center;gap:14px;padding:9px 0;font-size:20px;line-height:1.3;border-bottom:2px dashed var(--edge)}
@@ -223,6 +226,7 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
   </section>
 </div>
 
+<div class="toast hidden" id="toast" role="status"></div>
 <div class="ov hidden" id="rulesOv" role="dialog" aria-modal="true" aria-labelledby="rulesH">
   <div class="box">
     <h2 id="rulesH">Jak se hraje</h2>
@@ -231,7 +235,7 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
       <li><span class="e" aria-hidden="true">🎮</span><span><b>Hraj, kterou hru chceš.</b>Všechny malují stejné zvířátko.</span></li>
       <li><span class="e" aria-hidden="true">⭐</span><span><b>Správně: hvězdička vybarví kousek.</b>Chyba jeden kousek smaže.</span></li>
       <li><span class="e" aria-hidden="true">🐾</span><span><b>Hotové zvířátko běží do zoo.</b>Najdeš ho nahoře pod tlapkou.</span></li>
-      <li><span class="e" aria-hidden="true">🌳</span><span><b>Chceš víc? Zkus výzvu.</b>Těžší slova a ozdoba do zoo.</span></li>
+      <li><span class="e" aria-hidden="true">🤫</span><span><b>A pak čeká tajemství.</b>Zkus ho najít.</span></li>
     </ul>
     <div class="rbtns"><button class="btn" id="rulesSay"><span aria-hidden="true">🔊</span> Přečíst</button><button class="btn main" id="rulesOk">Jdu hrát</button></div>
   </div>
@@ -385,7 +389,7 @@ if (window.speechSynthesis){ pickVoice(); speechSynthesis.onvoiceschanged = pick
 // Jak má hlas vyslovit (malými písmeny, ať to nehláskuje)
 var SAY = {A:"a", E:"e", I:"i", U:"u", M:"em", L:"el", Z:"zet", T:"té", O:"o", Y:"ypsilon", S:"es", P:"pé", J:"jé", K:"ká", N:"en", D:"dé", B:"bé", V:"vé", R:"er", H:"há", C:"cé", F:"ef", G:"gé", AU:"au", MIL:"mil", ALE:"ale", ELA:"ela", EMA:"ema", EMIL:"emil"};
 // Nahrávky českým hlasem (Zuzana) v zvuky/<klíč>.m4a; hlas prohlížeče jen jako záloha a jen český
-var FILES = {}; ("pravidla moto limo ulita maso mapa jetel kaktus luna ananas medaile tuba zebra zuby vila traktor hotel citron foto telefon lego gorila tel kak tus nas bra trak tor cit ron fon o y s p j k n d b v r h c f g sova kolo oko bota voda ryba koza ruka hora duha lupa pusa koala banany jahoda raketa kytara hodiny noviny a e i u m l z t au mil zitra vyborne hotovo lama mami mimi ela ema emil lili lilie melu ale zima teta tele auta tati zuza leze").split(" ").forEach(function(k){ FILES[k]=1; });
+var FILES = {}; ("pravidla2 zbytek tajna moto limo ulita maso mapa jetel kaktus luna ananas medaile tuba zebra zuby vila traktor hotel citron foto telefon lego gorila tel kak tus nas bra trak tor cit ron fon o y s p j k n d b v r h c f g sova kolo oko bota voda ryba koza ruka hora duha lupa pusa koala banany jahoda raketa kytara hodiny noviny a e i u m l z t au mil zitra vyborne hotovo lama mami mimi ela ema emil lili lilie melu ale zima teta tele auta tati zuza leze").split(" ").forEach(function(k){ FILES[k]=1; });
 SYL.forEach(function(x){ FILES[x.toLowerCase()] = 1; });
 var au = new Audio(); au.preload = "auto"; var unlocked = false;
 // iPad pustí zvuk až po prvním dotyku: při prvním klepnutí přehrajeme ztlumený zvuk, pak už to jde
@@ -686,8 +690,8 @@ function renderMenu(){
   ensurePic(); var pic = curPic(), dn = picDone();
   if (pic){ buildPic($("mpic")); $("tName").textContent = "Dnešní zvířátko: " + pic.name; $("tBar").style.width = ((st && st.pic ? st.pic.n : 0)/pic.total*100) + "%"; $("tCnt").textContent = cntTxt(); }
   $("doneMsg").classList.toggle("hidden", !dn);
-  var co = chalOpen(), nd = nextDeco();
-  $("doneMsg").textContent = co ? "🎉 Dnešní zvířátko už bydlí v zoo. Chceš ještě výzvu?" : "🎉 Dnes máš hotovo. Zítra čeká nové zvířátko!";
+  var co = chalOpen() && st.chalSeen === dayKey(today0()), nd = nextDeco();
+  $("doneMsg").textContent = co ? "🤫 Našla se tajná výzva!" : "🎉 Dnes máš hotovo. Zítra čeká nové zvířátko!";
   $("chalBtn").classList.toggle("hidden", !co);
   if (co){ $("chalIco").textContent = DICO[nd]; $("chalTxt").textContent = "Slož slova po písmenkách a postav do zoo: " + DNAME[nd]; }
   if (dn) Array.prototype.forEach.call(document.querySelectorAll(".mode"), function(b){ b.classList.add("locked"); });
@@ -697,7 +701,17 @@ function renderMenu(){
 Array.prototype.forEach.call(document.querySelectorAll(".mode"), function(b){
   b.onclick = function(){
     var m = b.getAttribute("data-mode");
-    if (picDone()){ b.style.animation="shake .4s"; setTimeout(function(){ b.style.animation=""; },400); return; }
+    if (picDone()){
+      b.style.animation="shake .4s"; setTimeout(function(){ b.style.animation=""; },400);
+      var cb = $("chalBtn");
+      if (chalOpen()){
+        // první klepnutí na zamčenou hru odhalí tajnou výzvu, další na ni jen ukáže
+        if (st.chalSeen !== dayKey(today0())){ st.chalSeen = dayKey(today0()); save(); renderMenu(); confetti(); speakKey("tajna", "Objevila se tajná výzva!"); }
+        cb.classList.remove("pop"); void cb.offsetWidth; cb.classList.add("pop");
+        if (cb.scrollIntoView) cb.scrollIntoView(false);
+      } else { toast("😴 Zbytek zase zítra"); speakKey("zbytek", "Dnes máš hotovo. Zbytek zase zítra."); }
+      return;
+    }
     if ((m==="words"||m==="read") && (!wordsOpen() || !wordsEnough())){ if (!wordsOpen()) speakText("Slova budou zítra"); b.classList.remove("bad"); void b.offsetWidth; b.style.animation="shake .4s"; setTimeout(function(){ b.style.animation=""; },400); return; }
     start(m);
   };
@@ -706,11 +720,13 @@ $("back").onclick = function(){ stopSound(); showMenu(); };
 function showMenu(){ $("game").classList.add("hidden"); $("zooSec").classList.add("hidden"); $("menu").classList.remove("hidden"); renderMenu(); }
 $("chalBtn").onclick = function(){ start("chal"); };
 $("lenBtn").onclick = function(){ if (!st) return; st.long = !st.long; save(); buildLetters(); renderMenu(); };
-var RULES = "Každý den tu čeká jedno zvířátko. Tvůj úkol je vybarvit ho, aby ožilo. Hraj kteroukoli hru. Je to jedno, všechny malují stejné zvířátko. Za správnou odpověď dostaneš hvězdičku a ta vybarví kousek. Chyba jeden kousek smaže. Hotové zvířátko odběhne do tvé zoo. A kdo chce víc, může zkusit výzvu a postavit do zoo strom nebo kytičky.";
+var RULES = "Každý den tu čeká jedno zvířátko. Tvůj úkol je vybarvit ho, aby ožilo. Hraj kteroukoli hru. Je to jedno, všechny malují stejné zvířátko. Za správnou odpověď dostaneš hvězdičku a ta vybarví kousek. Chyba jeden kousek smaže. Hotové zvířátko odběhne do tvé zoo. A pak na tebe čeká ještě jedno tajemství.";
+var toastT = 0;
+function toast(t){ var e = $("toast"); e.textContent = t; e.classList.remove("hidden"); clearTimeout(toastT); toastT = setTimeout(function(){ e.classList.add("hidden"); }, 2600); }
 function openRules(){ $("rulesOv").classList.remove("hidden"); if (st && !st.rules){ st.rules = 1; save(); } }
 function closeRules(){ stopSound(); $("rulesOv").classList.add("hidden"); }
 $("rulesBtn").onclick = openRules; $("rulesOk").onclick = closeRules;
-$("rulesSay").onclick = function(){ speakKey("pravidla", RULES); };
+$("rulesSay").onclick = function(){ speakKey("pravidla2", RULES); };
 $("rulesOv").onclick = function(e){ if (e.target === this) closeRules(); };
 $("zooBtn").onclick = function(){ if (!st) { openWho(); return; } showZoo(); };
 $("zooBack").onclick = showMenu;
@@ -914,17 +930,16 @@ function finish(){
   var p = curPic(), n = st.pic ? st.pic.n : 0, left = p ? p.total - n : 0;
   var s = $("stage"); s.innerHTML = "";
   var e = el("div","end");
-  e.appendChild(el("div","big","🌟"));
-  e.appendChild(el("h2","","Hotovo, šikulko!"));
-  e.appendChild(el("div","got","⭐ " + n + " / " + (p ? p.total : 0)));
-  e.appendChild(el("p","hint", left === 1 ? "Ještě 1 hvězdička a zvířátko poběží do zoo." : left < 5 ? "Ještě " + left + " hvězdičky a zvířátko poběží do zoo." : "Ještě " + left + " hvězdiček a zvířátko poběží do zoo."));
+  // kolo skončilo, ale zvířátko ještě není hotové: žádná oslava, jen kolik zbývá
+  e.appendChild(el("div","big","🖍️"));
+  e.appendChild(el("h2","","Obrázek ještě není celý"));
+  e.appendChild(el("div","got", left === 1 ? "Zbývá 1 ⭐" : "Zbývá " + left + " ⭐"));
+  e.appendChild(el("p","hint","Hraj dál. Až bude vybarvený celý, zvířátko poběží do zoo."));
   var u = el("div","under");
-  var again = el("button","btn main","Ještě jednou"); again.onclick = function(){ start(G.mode); };
-  var home = el("button","btn","Vybrat jinou hru"); home.onclick = showMenu;
+  var again = el("button","btn main","▶ Hrát dál"); again.onclick = function(){ start(G.mode); };
+  var home = el("button","btn","🎮 Jiná hra"); home.onclick = showMenu;
   u.appendChild(again); u.appendChild(home); e.appendChild(u);
   s.appendChild(e);
-  speakText("Hotovo, šikulko!");
-  confetti();
 }
 function confetti(){
   var bits = ["⭐","🌸","💖","✨","🎈"];
