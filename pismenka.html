@@ -113,6 +113,8 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
 .ibtn.bobbing{animation:bob 1s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px)}}
 .spark{position:fixed;pointer-events:none;font-size:22px;animation:sp .8s ease-out forwards;z-index:6}
+.star{position:fixed;pointer-events:none;font-size:34px;z-index:7;animation:starfly .6s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes starfly{0%{transform:translate(0,0) scale(.6)}30%{transform:translate(calc(var(--dx)*.2),calc(var(--dy)*.2 - 40px)) scale(1.5)}100%{transform:translate(var(--dx),var(--dy)) scale(.8)}}
 @keyframes sp{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.2);opacity:0}}
 .gum{position:fixed;pointer-events:none;font-size:64px;z-index:6;animation:rub 1s ease-in-out forwards}
 @keyframes rub{0%{transform:translate(-46px,-20px) rotate(-20deg);opacity:0}12%{opacity:1}25%{transform:translate(30px,0) rotate(10deg)}45%{transform:translate(-30px,6px) rotate(-16deg)}65%{transform:translate(30px,12px) rotate(10deg)}85%{transform:translate(-20px,16px) rotate(-10deg);opacity:1}100%{transform:translate(0,22px);opacity:0}}
@@ -143,7 +145,7 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
       <div id="mpic"></div>
       <div>
         <h2 id="tName">Dnešní zvířátko</h2>
-        <p>Správná odpověď vybarví kousek. Chyba jeden kousek vygumuje. Hotové zvířátko odběhne do zoo.</p>
+        <p>Za správnou odpověď dostaneš hvězdičku ⭐ a ta vybarví kousek. Je jedno, kterou hru hraješ. Chyba jednu hvězdičku vezme.</p>
         <div class="meter"><i id="tBar"></i></div>
         <b id="tCnt"></b>
         <div style="margin-top:12px"><button class="btn ibtn" id="zooBtn" aria-label="Moje zoo">🐾</button></div>
@@ -181,7 +183,7 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
   <section id="game" class="hidden">
     <div class="bar">
       <button class="btn ibtn" id="back" aria-label="Zpět">⬅</button>
-      <div class="prog"><i id="progbar"></i></div>
+      <span aria-hidden="true" style="font-size:26px">⭐</span><div class="prog" role="img" aria-label="Kolik hvězdiček už je v obrázku"><i id="progbar"></i></div>
     </div>
     <div class="play"><div class="side"><div id="gpic"></div><div class="cnt" id="gcnt"></div></div><div class="stage" id="stage"></div></div>
   </section>
@@ -203,7 +205,8 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
 (function(){
 "use strict";
 // ---------- data ----------
-var VOW = ["A","E","I","U"], CON = ["M","L","Z","T"];
+var VOW = ["A","E","I","O","U","Y"], CON = ["M","L","Z","T","S","P","J","K","N","D","B","V","R","H","C","F","G"];
+var BASE = ["A","E","I","U","M","L","Z","T"]; // s těmi se začíná, další si hráč přidá tlačítkem +
 var SYL = [];
 CON.forEach(function(c){ VOW.forEach(function(v){ SYL.push(c+v); }); });   // MA ME MI MU LA LE LI LU
 // Slova jen z písmen A E I U L M Z T, bez háčků a čárek
@@ -224,14 +227,37 @@ var WORDS = [
   {w:"AUTA",  s:["AU","TA"],     p:"🚗"},
   {w:"TATI",  s:["TA","TI"],     p:"👨"},
   {w:"ZUZA",  s:["ZU","ZA"],     p:"👧"},
-  {w:"LEZE",  s:["LE","ZE"],     p:"🐛"}
+  {w:"LEZE",  s:["LE","ZE"],     p:"🐛"},
+  {w:"SOVA",  s:["SO","VA"],     p:"🦉"},
+  {w:"KOLO",  s:["KO","LO"],     p:"🚲"},
+  {w:"OKO",   s:["O","KO"],      p:"👁️"},
+  {w:"BOTA",  s:["BO","TA"],     p:"👢"},
+  {w:"VODA",  s:["VO","DA"],     p:"💧"},
+  {w:"RYBA",  s:["RY","BA"],     p:"🐟"},
+  {w:"KOZA",  s:["KO","ZA"],     p:"🐐"},
+  {w:"RUKA",  s:["RU","KA"],     p:"✋"},
+  {w:"HORA",  s:["HO","RA"],     p:"⛰️"},
+  {w:"DUHA",  s:["DU","HA"],     p:"🌈"},
+  {w:"LUPA",  s:["LU","PA"],     p:"🔍"},
+  {w:"PUSA",  s:["PU","SA"],     p:"💋"},
+  {w:"KOALA", s:["KO","A","LA"], p:"🐨"},
+  {w:"BANANY",s:["BA","NA","NY"],p:"🍌"},
+  {w:"JAHODA",s:["JA","HO","DA"],p:"🍓"},
+  {w:"RAKETA",s:["RA","KE","TA"],p:"🚀"},
+  {w:"KYTARA",s:["KY","TA","RA"],p:"🎸"},
+  {w:"HODINY",s:["HO","DI","NY"],p:"🕐"},
+  {w:"NOVINY",s:["NO","VI","NY"],p:"📰"}
 ];
 // Na „Přečti slovo“ jen slova s jasným obrázkem
-var READ = ["LAMA","MAMI","MIMI","LILIE","MELU","EMIL","ZIMA","TELE","AUTA","TATI","LEZE","TETA"];
+var READ = ["LAMA","MAMI","MIMI","LILIE","MELU","EMIL","ZIMA","TELE","AUTA","TATI","LEZE","TETA","SOVA","KOLO","OKO","BOTA","VODA","RYBA","KOZA","RUKA","HORA","DUHA","LUPA","PUSA","KOALA","BANANY","JAHODA","RAKETA","KYTARA","HODINY","NOVINY"];
 var WORDS_FROM = new Date(2026,11,10); // slova se otevřou 10. 12. 2026
 var ROUND = 8;
 // každý hráč si vybírá, která písmenka cvičí (st.off = vypnutá)
-function on(l){ return !st || !st.off || st.off.indexOf(l) < 0; }
+function ensureOn(){ if (st && !st.on){ var off = st.off || []; st.on = BASE.filter(function(l){ return off.indexOf(l) < 0; }); delete st.off; } }
+function on(l){ ensureOn(); return (st ? st.on : BASE).indexOf(l) >= 0; }
+// MI a MY (BI a BY...) zní stejně, takže se nesmí sejít jako dvě možnosti. Neplatí pro D, T, N.
+function twinV(c, v){ return "DTN".indexOf(c) >= 0 ? "" : v === "I" ? "Y" : v === "Y" ? "I" : ""; }
+function twin(a, b){ return a.length === 2 && b.length === 2 && a[0] === b[0] && twinV(a[0], a[1]) === b[1]; }
 function wordOn(w){ for (var i=0;i<w.length;i++) if (!on(w.charAt(i))) return false; return true; }
 function myVow(){ return VOW.filter(on); }
 function myCon(){ return CON.filter(on); }
@@ -282,9 +308,9 @@ function pickVoice(){
 }
 if (window.speechSynthesis){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 // Jak má hlas vyslovit (malými písmeny, ať to nehláskuje)
-var SAY = {A:"a", E:"e", I:"i", U:"u", M:"em", L:"el", Z:"zet", T:"té", AU:"au", MIL:"mil", ALE:"ale", ELA:"ela", EMA:"ema", EMIL:"emil"};
+var SAY = {A:"a", E:"e", I:"i", U:"u", M:"em", L:"el", Z:"zet", T:"té", O:"o", Y:"ypsilon", S:"es", P:"pé", J:"jé", K:"ká", N:"en", D:"dé", B:"bé", V:"vé", R:"er", H:"há", C:"cé", F:"ef", G:"gé", AU:"au", MIL:"mil", ALE:"ale", ELA:"ela", EMA:"ema", EMIL:"emil"};
 // Nahrávky českým hlasem (Zuzana) v zvuky/<klíč>.m4a; hlas prohlížeče jen jako záloha a jen český
-var FILES = {}; ("a e i u m l z t au mil zitra vyborne hotovo lama mami mimi ela ema emil lili lilie melu ale zima teta tele auta tati zuza leze").split(" ").forEach(function(k){ FILES[k]=1; });
+var FILES = {}; ("o y s p j k n d b v r h c f g sova kolo oko bota voda ryba koza ruka hora duha lupa pusa koala banany jahoda raketa kytara hodiny noviny a e i u m l z t au mil zitra vyborne hotovo lama mami mimi ela ema emil lili lilie melu ale zima teta tele auta tati zuza leze").split(" ").forEach(function(k){ FILES[k]=1; });
 SYL.forEach(function(x){ FILES[x.toLowerCase()] = 1; });
 var au = new Audio(); au.preload = "auto"; var unlocked = false;
 // iPad pustí zvuk až po prvním dotyku: při prvním klepnutí přehrajeme ztlumený zvuk, pak už to jde
@@ -335,7 +361,7 @@ function ensurePic(){
 }
 function curPic(){ return (st && st.pic && picById(st.pic.id)) || PICS[0] || null; }
 function picDone(){ return !!st && !!st.pic && !!st.pic.done; }
-function cntTxt(){ var p = curPic(); return "🖌️ " + (st && st.pic ? st.pic.n : 0) + " / " + (p ? p.total : 0); }
+function cntTxt(){ var p = curPic(); return "⭐ " + (st && st.pic ? st.pic.n : 0) + " / " + (p ? p.total : 0); }
 // postaví obrázek do boxu; vrací části v pořadí vybarvování (střídá okolí a zvířátko, oči nakonec)
 function buildPic(box){
   box.innerHTML = ""; var pic = curPic(); if (!pic) return null;
@@ -363,9 +389,9 @@ function tone(f, t, d, type, f2, vol){
   } catch(e){}
 }
 function snd(k){
-  if (k === "good") tone(520, 0, 0.08, "sine", 240, 0.14);
-  else if (k === "bad"){ tone(220, 0, 0.16, "triangle", 0, 0.12); tone(180, 0.13, 0.16, "triangle", 0, 0.12); }
-  else if (k === "done") [523,659,784,1047].forEach(function(f, i){ tone(f, i*0.16, 0.2, "sine", 0, 0.14); });
+  if (k === "good"){ tone(620, 0, 0.11, "sine", 260, 0.4); tone(880, 0.1, 0.12, "sine", 0, 0.22); }
+  else if (k === "bad"){ tone(240, 0, 0.18, "triangle", 150, 0.4); tone(200, 0.2, 0.2, "triangle", 120, 0.4); }
+  else if (k === "done") [523,659,784,1047].forEach(function(f, i){ tone(f, i*0.16, 0.22, "sine", 0, 0.32); });
 }
 function fly(cls, txt, x, y, dx, dy, ms){
   var s = el("div", cls, txt); s.style.left = x + "px"; s.style.top = y + "px";
@@ -376,14 +402,23 @@ function center(part, wrap){
   var b = part.getBoundingClientRect(), pb = wrap.getBoundingClientRect();
   return [Math.max(pb.left+30, Math.min(pb.right-30, b.left+b.width/2)), Math.max(pb.top+30, Math.min(pb.bottom-30, b.top+b.height/2))];
 }
-function updCnt(){ $("gcnt").textContent = cntTxt(); }
+var tapXY = null;
+document.addEventListener("click", function(e){ if (e.clientX || e.clientY) tapXY = [e.clientX, e.clientY]; }, true);
+function updCnt(){ $("gcnt").textContent = cntTxt(); setProg(); renderTotal(); }
 // správná odpověď: vybarví další část; vrací true, když je zvířátko hotové
 function paint(){
   ensurePic(); if (!GP || picDone() || st.pic.n >= GP.order.length) return false;
-  var p = GP.order[st.pic.n]; p.setAttribute("fill", p.getAttribute("data-f")); st.pic.n++;
-  var c = center(p, GP.wrap); ["✨","⭐","✨"].forEach(function(ch, k){ fly("spark", ch, c[0]-10, c[1]-10, (k-1)*34, -30-k*8, 800); });
+  var idx = st.pic.n, p = GP.order[idx]; st.pic.n++;
+  // hvězdička vyletí z místa, kam dítě klepnulo, doletí do obrázku a vybarví kousek
+  var c = center(p, GP.wrap), from = tapXY || c;
+  fly("star", "⭐", from[0]-17, from[1]-20, c[0]-from[0], c[1]-from[1], 620);
+  setTimeout(function(){
+    if (!st || !st.pic || st.pic.n <= idx) return;
+    p.setAttribute("fill", p.getAttribute("data-f"));
+    ["✨","✨","✨"].forEach(function(ch, k){ fly("spark", ch, c[0]-10, c[1]-10, (k-1)*34, -30-k*8, 800); });
+  }, 600);
   snd("good"); updCnt();
-  if (st.pic.n >= GP.order.length){ st.pic.done = true; st.zoo.push({id:GP.pic.id, day:st.pic.day}); st.total += 20; freshId = GP.pic.id; save(); renderTotal(); return true; }
+  if (st.pic.n >= GP.order.length){ st.pic.done = true; st.zoo.push({id:GP.pic.id, day:st.pic.day}); freshId = GP.pic.id; save(); renderTotal(); return true; }
   save(); return false;
 }
 // chyba: poslední vybarvená část zabliká, přejede ji guma, zbělá a vyletí −1
@@ -396,7 +431,7 @@ function erase(){
   var idx = st.pic.n, part = GP.order[idx], c = center(part, w);
   part.setAttribute("class", "p blink");
   fly("gum", "🧽", c[0]-32, c[1]-40, 0, 0, 1050);
-  setTimeout(function(){ if (st.pic.n <= idx && !picDone()) part.setAttribute("fill", PAPER); fly("minus", "−1", c[0]-16, c[1]-20, 0, -60, 1200); }, 450);
+  setTimeout(function(){ if (st.pic.n <= idx && !picDone()) part.setAttribute("fill", PAPER); fly("minus", "−⭐", c[0]-24, c[1]-20, 0, -60, 1200); }, 450);
   setTimeout(function(){ part.setAttribute("class", "p"); }, 1050);
 }
 // dvířka se otevřou, zvířátko dvakrát vyskočí, doběhne k nim a zmizí
@@ -427,7 +462,7 @@ function celebrate(){
   $("progbar").style.width = "100%"; window.scrollTo(0,0); snd("done");
   setTimeout(function(){ runAway(V, function(){
     e.innerHTML = ""; e.appendChild(el("div","big","🐾")); e.appendChild(el("h2","", pic.name + " už bydlí v zoo"));
-    e.appendChild(el("p","hint","+20 hvězdiček. Zítra čeká nové zvířátko."));
+    e.appendChild(el("p","hint","Zítra čeká nové zvířátko."));
     var u = el("div","under");
     var z = el("button","btn ibtn main bobbing","🐾"); z.setAttribute("aria-label","Moje zoo"); z.onclick = showZoo;
     var h = el("button","btn ibtn","🏠"); h.setAttribute("aria-label","Zpět na výběr"); h.onclick = showMenu;
@@ -507,7 +542,8 @@ function wordsOpen(){ return today0() >= WORDS_FROM || /odemkni/.test(location.h
 var CHEERS = ["Super!","Výborně!","Paráda!","Jupí!","Bezva!","Skvělé!"];
 var ENC = ["Zkus to znovu","Ještě jednou","Skoro!"];
 
-function renderTotal(){ $("total").textContent = "⭐ " + (st ? st.total : 0); $("pName").textContent = DB.active || "Kdo hraje?"; }
+// jedny hvězdičky všude: hvězdička = vybarvený kousek dnešního zvířátka
+function renderTotal(){ $("total").textContent = "⭐ " + (st && st.pic ? st.pic.n : 0); $("pName").textContent = DB.active || "Kdo hraje?"; }
 function starsTxt(n){ var s=""; for (var i=0;i<3;i++) s += i<n ? "⭐" : "☆"; return s; }
 
 // ---------- menu ----------
@@ -515,9 +551,11 @@ var editing = false;
 function buildLetters(){
   var box = $("letters"); box.innerHTML = ""; box.className = "letters" + (editing ? " edit" : "");
   $("letTxt").textContent = editing ? "Klepni na písmenka, která chceš cvičit. Šedá se cvičit nebudou." : "Moje písmenka (klepni a uslyšíš je):";
-  $("letEdit").textContent = editing ? "✔" : "✏️"; $("letEdit").classList.toggle("main", editing);
+  $("letEdit").textContent = editing ? "✔" : "➕"; $("letEdit").classList.toggle("main", editing);
+  $("letEdit").setAttribute("aria-label", editing ? "Hotovo" : "Přidat písmenka");
   VOW.concat(CON).forEach(function(l){
     var isV = VOW.indexOf(l) >= 0;
+    if (!editing && !on(l)) return;
     var b = el("button", "let " + (isV ? "vow":"con") + (on(l) ? "" : " off"), l);
     b.setAttribute("aria-pressed", on(l) ? "true" : "false");
     b.onclick = function(){
@@ -526,8 +564,8 @@ function buildLetters(){
       if (on(l)){
         // aspoň dvě samohlásky a dvě souhlásky, jinak není z čeho skládat
         if ((isV ? myVow() : myCon()).length <= 2){ b.style.animation = "shake .4s"; setTimeout(function(){ b.style.animation = ""; }, 400); return; }
-        st.off = (st.off || []).concat(l);
-      } else st.off = st.off.filter(function(x){ return x !== l; });
+        st.on = st.on.filter(function(x){ return x !== l; });
+      } else st.on = st.on.concat(l);
       save(); buildLetters(); renderMenu();
     };
     box.appendChild(b);
@@ -536,7 +574,7 @@ function buildLetters(){
 $("letEdit").onclick = function(){ if (!st) { openWho(); return; } editing = !editing; buildLetters(); };
 function renderMenu(){
   renderTotal();
-  ["hear","build","words","read"].forEach(function(m){ var b = st && st.best[m]; $("b-"+m).textContent = b ? starsTxt(b) : ""; });
+  ["hear","build","words","read"].forEach(function(m){ var b = st && st.best[m]; $("b-"+m).textContent = ""; });
   var few = !wordsEnough(), open = wordsOpen() && !few;
   $("lock").textContent = $("lock2").textContent = few && wordsOpen() ? "🔒 málo písmenek" : "🔒 od zítra";
   $("lock").classList.toggle("hidden", open); $("lock2").classList.toggle("hidden", open);
@@ -583,7 +621,8 @@ function start(mode){
   GP = buildPic($("gpic")); updCnt();
   next();
 }
-function setProg(){ $("progbar").style.width = (G.i/G.qs.length*100) + "%"; }
+// ukazatel nahoře = kolik je vybarveno z dnešního zvířátka (stejné číslo jako pod obrázkem)
+function setProg(){ var p = curPic(); $("progbar").style.width = (p && st && st.pic ? st.pic.n/p.total*100 : 0) + "%"; }
 function next(){
   setProg();
   if (G.i >= G.qs.length) return finish();
@@ -623,6 +662,7 @@ function qHear(syl){
   s.appendChild(sayBtn(syl, "Poslechni si slabiku a klepni na správnou kartičku"));
   // rušivé: podobné slabiky (stejná souhláska nebo samohláska)
   var mine = mySyl().filter(function(x){ return x!==syl; });
+  mine = mine.filter(function(x){ return !twin(x, syl); });
   var near = shuffle(mine.filter(function(x){ return x[0]===syl[0] || x[1]===syl[1]; }));
   var others = near.concat(shuffle(mine.filter(function(x){ return near.indexOf(x)<0; }))).slice(0,3);
   var cards = el("div","cards");
@@ -632,7 +672,7 @@ function qHear(syl){
     c.onclick = function(){
       if (c.disabled) return;
       if (x===syl){ c.classList.add("ok"); disableAll(cards); speak(x); good(cheer); }
-      else { c.classList.remove("bad"); void c.offsetWidth; c.classList.add("bad"); speak(x); setTimeout(function(){ speak(syl); }, 900); bad(cheer);
+      else { c.classList.remove("bad"); void c.offsetWidth; c.classList.add("bad"); stopSound(); var g0 = G; setTimeout(function(){ if (G === g0) speak(syl); }, 700); bad(cheer);
         Array.prototype.forEach.call(cards.children, function(o){ if (o.textContent === syl) o.classList.add("hintc"); }); }
     };
     cards.appendChild(c);
@@ -657,9 +697,9 @@ function assemble(parts, pool, onDone, cheer){
         filled.push(x); slotEls[k].textContent = x; slotEls[k].classList.remove("ghost"); slotEls[k].classList.add("full"); c.classList.add("used");
         if (filled.length === parts.length){ slotEls.forEach(function(d){ d.classList.add("okall"); }); disableAll(cards); onDone(); }
       } else {
-        c.classList.remove("bad"); void c.offsetWidth; c.classList.add("bad"); speak(x); bad(cheer);
+        c.classList.remove("bad"); void c.offsetWidth; c.classList.add("bad"); stopSound(); bad(cheer);
         slotEls[k].textContent = parts[k]; slotEls[k].classList.add("ghost");
-        var g = G; setTimeout(function(){ if (G === g && filled.length === k) speak(parts[k]); }, 900);
+        var g = G; setTimeout(function(){ if (G === g && filled.length === k) speak(parts[k]); }, 700);
       }
     };
     cards.appendChild(c);
@@ -673,7 +713,11 @@ function qBuild(syl){
   s.appendChild(sayBtn(syl, "Slož slabiku: nejdřív první písmenko, pak druhé"));
   var cheer = el("div","cheer");
   var parts = [syl[0], syl[1]];
-  var pool = shuffle(myCon().concat(myVow()));
+  // nejvýš osm kartiček: dvě správné a pár dalších, ať se v nich dítě neztratí
+  var tv = twinV(syl[0], syl[1]);
+  var oc = shuffle(myCon().filter(function(x){ return x !== syl[0]; })).slice(0, 3);
+  var ov = shuffle(myVow().filter(function(x){ return x !== syl[1] && x !== tv; })).slice(0, 3);
+  var pool = shuffle(parts.concat(oc, ov));
   var r = assemble(parts, pool, function(){ setTimeout(function(){ speak(syl); }, 500); good(cheer); }, cheer);
   s.appendChild(r[0]); s.appendChild(r[1]); s.appendChild(cheer);
   setTimeout(function(){ speak(syl); }, 300);
@@ -685,7 +729,7 @@ function qWords(w){
   s.appendChild(el("div","pic",w.p));
   s.appendChild(sayBtn(w.w, "Slož slovo ze slabik"));
   var cheer = el("div","cheer");
-  var extra = shuffle(mySyl().filter(function(x){ return w.s.indexOf(x)<0; })).slice(0, 4 - Math.min(w.s.length,3));
+  var extra = shuffle(mySyl().filter(function(x){ return w.s.indexOf(x)<0 && !w.s.some(function(y){ return twin(x, y); }); })).slice(0, 4 - Math.min(w.s.length,3));
   var pool = shuffle(w.s.concat(extra));
   var r = assemble(w.s, pool, function(){ setTimeout(function(){ speak(w.w); }, 500); good(cheer); }, cheer);
   s.appendChild(r[0]); s.appendChild(r[1]); s.appendChild(cheer);
@@ -706,8 +750,8 @@ function qRead(word){
     b.onclick = function(){
       if (b.disabled) return;
       if (o===w){ b.classList.add("ok"); disableAll(pics); speak(word); good(cheer); }
-      else { b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); bad(cheer);
-        Array.prototype.forEach.call(pics.children, function(o2){ if (o2.textContent === w.p) o2.classList.add("hintc"); }); speak(word); }
+      else { b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); stopSound(); bad(cheer);
+        Array.prototype.forEach.call(pics.children, function(o2){ if (o2.textContent === w.p) o2.classList.add("hintc"); }); var g1 = G; setTimeout(function(){ if (G === g1) speak(word); }, 700); }
     };
     pics.appendChild(b);
   });
@@ -720,21 +764,20 @@ function qRead(word){
 
 // ---------- konec kola ----------
 function finish(){
-  var n = G.got >= G.qs.length ? 3 : G.got >= G.qs.length-2 ? 2 : 1;
-  if (!st.best[G.mode] || n > st.best[G.mode]) st.best[G.mode] = n;
-  st.total += 5; save(); renderTotal();
+  save(); renderTotal();
+  var p = curPic(), n = st.pic ? st.pic.n : 0, left = p ? p.total - n : 0;
   var s = $("stage"); s.innerHTML = "";
   var e = el("div","end");
-  e.appendChild(el("div","big", n===3 ? "🏆" : n===2 ? "🎉" : "🌟"));
-  e.appendChild(el("h2","", n===3 ? "Všechno napoprvé!" : "Hotovo, šikulko!"));
-  e.appendChild(el("div","got", starsTxt(n)));
-  e.appendChild(el("p","hint","+5 hvězdiček za celé kolo"));
+  e.appendChild(el("div","big","🌟"));
+  e.appendChild(el("h2","","Hotovo, šikulko!"));
+  e.appendChild(el("div","got","⭐ " + n + " / " + (p ? p.total : 0)));
+  e.appendChild(el("p","hint", left === 1 ? "Ještě 1 hvězdička a zvířátko poběží do zoo." : left < 5 ? "Ještě " + left + " hvězdičky a zvířátko poběží do zoo." : "Ještě " + left + " hvězdiček a zvířátko poběží do zoo."));
   var u = el("div","under");
   var again = el("button","btn main","Ještě jednou"); again.onclick = function(){ start(G.mode); };
   var home = el("button","btn","Vybrat jinou hru"); home.onclick = showMenu;
   u.appendChild(again); u.appendChild(home); e.appendChild(u);
   s.appendChild(e);
-  speakText(n===3 ? "Výborně, všechno napoprvé!" : "Hotovo, šikulko!");
+  speakText("Hotovo, šikulko!");
   confetti();
 }
 function confetti(){
