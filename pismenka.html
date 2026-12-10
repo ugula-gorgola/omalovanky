@@ -7,13 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
-/* Písmenka: slabiky a slova z písmen A, E, I, U, L, M, Z, T (1. třída).
+/* Písmenka: slabiky a slova z písmen, která si hráč vybere (1. třída). Začíná se s A, E, I, U, L, M, Z, T.
    Stejný měkký vzhled jako Počítací omalovánky. Bez ??, ?., flatMap, spread, inset (staré Safari). */
-:root{color-scheme:light;--bg:#ffeaf4;--ink:#3d2b56;--soft:#8a76a3;--accent:#ff5fa2;--lilac:#b9a6ff;--mint:#9ee6cf;--butter:#ffe38a;--edge:#f6c4dc;--sky:#a9d8ff}
+:root{color-scheme:light;--bg:#ffeaf4;--ink:#3d2b56;--soft:#75608f;--accent:#ff5fa2;--lilac:#b9a6ff;--mint:#9ee6cf;--butter:#ffe38a;--edge:#f6c4dc;--sky:#a9d8ff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);font:500 18px/1.4 Fredoka,"Baloo 2",system-ui,sans-serif;min-height:100vh;overflow-x:hidden;
  background:radial-gradient(420px 320px at 8% 6%,#e8ddff 0,transparent 70%),radial-gradient(380px 300px at 96% 18%,#d6f6ea 0,transparent 70%),radial-gradient(460px 360px at 70% 102%,#fff1bf 0,transparent 70%),var(--bg) fixed}
 button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+::selection{background:#ffd0e4;color:var(--ink)}
 button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
 .wrap{max-width:900px;margin:0 auto;padding:clamp(14px,3vw,30px) 14px 40px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
@@ -22,10 +23,16 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
 .stars{background:#fff;border-radius:999px;box-shadow:0 4px 0 var(--edge);padding:8px 18px;font-weight:700;font-size:22px;white-space:nowrap}
 .btn{min-height:52px;padding:8px 22px;border-radius:999px;border:0;background:#fff;box-shadow:0 4px 0 var(--edge);font-weight:600;font-size:18px;transition:transform .08s,box-shadow .08s}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
-.btn.main{background:var(--accent);color:#fff;box-shadow:0 5px 0 #d93f82;font-size:20px}
+.btn.main{background:#d6337c;color:#fff;box-shadow:0 5px 0 #a82260;font-size:20px}
+.btn.main:active{box-shadow:0 1px 0 #a82260}
 .hidden{display:none!important}
 .home{text-decoration:none;color:inherit}
-.who{border:0;font-size:20px;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.tr{display:flex;align-items:center;gap:8px}
+.zoo-pill{border:0;font-size:20px;min-height:46px}
+.zoo-pill:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.zoo-pill.bobbing{background:var(--butter);animation:bob 1s ease-in-out infinite}
+@media (max-width:520px){.title{display:none}}
+.who{border:0;font-size:20px;max-width:40vw;overflow:hidden;text-overflow:ellipsis}
 .ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(61,43,86,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
 .box{background:#fff;border-radius:32px;padding:26px 22px;width:100%;max-width:460px;box-shadow:0 8px 0 var(--edge);text-align:center}
 .box h2{font-size:34px;margin:0 0 16px}
@@ -38,24 +45,24 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
 .newname input{flex:1;font:inherit;font-size:20px;border:3px solid var(--edge);border-radius:999px;padding:8px 18px;min-height:52px;color:var(--ink)}
 
 /* menu */
-.known{background:#fff;border-radius:28px;box-shadow:0 5px 0 var(--edge);padding:16px 18px;margin-bottom:22px;text-align:center}
+.known{background:#fff;border-radius:28px;box-shadow:0 5px 0 var(--edge);padding:16px 18px;text-align:center}
 .known p{margin:0 0 10px;color:var(--soft)}
 .letters{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .let{width:58px;height:66px;border-radius:18px;border:0;font-size:36px;font-weight:700;box-shadow:0 4px 0 rgba(61,43,86,.18)}
 .vow{background:#ffd0e4}.con{background:#d7ccff}
-.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.mode{position:relative;border:0;border-radius:30px;padding:22px 18px 20px;text-align:center;box-shadow:0 6px 0 rgba(61,43,86,.16);transition:transform .08s}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
+@media (min-width:700px){.modes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mode{position:relative;border:0;border-radius:26px;padding:16px 8px 14px;text-align:center;box-shadow:0 6px 0 rgba(61,43,86,.16);transition:transform .08s}
 .mode:active{transform:translateY(4px)}
-.mode .ico{font-size:58px;line-height:1.1}
-.mode h2{margin:6px 0 2px;font-size:28px}
-.mode p{margin:0;color:var(--ink);opacity:.75}
-.mode .best{margin-top:8px;font-size:22px;letter-spacing:2px}
+.mode .ico{font-size:46px;line-height:1.1}
+.mode h2{margin:4px 0 0;font-size:21px;line-height:1.15}
+.mode p{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
 .m1{background:var(--mint)}.m2{background:var(--butter)}.m3{background:var(--sky)}
 .let.off{background:#e9e4f0;color:#b3a8c4;box-shadow:none}
 .letters.edit .let{outline:3px dashed #b79cf0;outline-offset:2px}
 .letters.edit .let.off{text-decoration:line-through}
 .mode.locked{filter:grayscale(.55);opacity:.8}
-.lock{position:absolute;top:12px;right:14px;background:#fff;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:600}
+.lock{position:absolute;top:6px;right:6px;background:#fff;border-radius:999px;padding:2px 9px;font-size:14px;font-weight:600}
 
 /* hra */
 .bar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
@@ -99,19 +106,25 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
 .pw{position:relative;width:100%;padding-top:75%;border-radius:24px;overflow:hidden;box-shadow:0 6px 0 var(--edge);background:#fff}
 .pw svg{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
 .pw .p,.pw .p *{transition:fill .7s}
+.pw .lit,.pw .lit *{stroke:#ff2f8f!important;stroke-width:7px!important;transition:fill .7s}
+.ring{position:fixed;pointer-events:none;z-index:6;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:6px solid #ff2f8f;animation:ring .9s ease-out forwards}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(3);opacity:0}}
 .pw.shake{animation:shake .4s}
 .today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center;background:#fff;border-radius:30px;box-shadow:0 5px 0 var(--edge);padding:16px;margin-bottom:22px}
 .today h2{margin:0 0 4px;font-size:26px}.today p{margin:0 0 10px;color:var(--soft)}
 .meter{height:16px;background:#f3eeff;border-radius:999px;overflow:hidden;margin:8px 0 12px}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--lilac),var(--accent));border-radius:999px;transition:width .4s}
 .play{display:grid;gap:16px}
-.side .cnt{text-align:center;font-weight:700;margin-top:8px;color:var(--soft)}
+.bar .cnt{font-size:22px;white-space:nowrap}
 @media (min-width:820px){.play{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
 @media (max-width:819px){.side{max-width:360px;margin:0 auto;width:100%}}
 @media (max-width:560px){.today{grid-template-columns:1fr}}
 .done-msg{background:var(--butter);border-radius:24px;padding:14px 18px;margin-bottom:18px;text-align:center;font-weight:600;font-size:20px}
 .ibtn{font-size:32px;min-width:72px;min-height:60px;padding:4px 16px;line-height:1}
-.ibtn.bobbing{animation:bob 1s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-5px)}}
+.lbtn{font-size:20px;min-height:56px}
+.lbtn.bobbing,.ibtn.bobbing{animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.zoo-new{background:var(--butter);border-radius:24px;padding:14px 18px;margin-bottom:16px;text-align:center;font-weight:700;font-size:24px;animation:pop .45s}
+.zoo-new small{display:block;font-weight:500;font-size:18px}
 .spark{position:fixed;pointer-events:none;font-size:22px;animation:sp .8s ease-out forwards;z-index:6}
 .star{position:fixed;pointer-events:none;font-size:34px;z-index:7;animation:starfly .6s cubic-bezier(.4,0,.6,1) forwards}
 @keyframes starfly{0%{transform:translate(0,0) scale(.6)}30%{transform:translate(calc(var(--dx)*.2),calc(var(--dy)*.2 - 40px)) scale(1.5)}100%{transform:translate(var(--dx),var(--dy)) scale(.8)}}
@@ -135,7 +148,8 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
   <div class="top">
     <a class="stars home" href="index.html" aria-label="Zpět na výběr her">🏠</a>
     <h1 class="title">Pís<span>men</span>ka</h1>
-    <button class="stars who" id="whoBtn" aria-label="Změnit hráče"><span id="pName">…</span> · <span id="total">⭐ 0</span></button>
+    <div class="tr"><button class="stars zoo-pill" id="zooBtn" aria-label="Moje zoo"><span aria-hidden="true">🐾</span> <span id="zooN">0</span></button>
+    <button class="stars who" id="whoBtn" aria-label="Změnit hráče"><span id="pName">…</span> · <span id="total">⭐ 0</span></button></div>
   </div>
 
   <!-- MENU -->
@@ -145,32 +159,31 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
       <div id="mpic"></div>
       <div>
         <h2 id="tName">Dnešní zvířátko</h2>
-        <p>Za správnou odpověď dostaneš hvězdičku ⭐ a ta vybarví kousek. Je jedno, kterou hru hraješ. Chyba jednu hvězdičku vezme.</p>
+        <p>Za správnou odpověď dostaneš hvězdičku ⭐ a ta vybarví kousek. Je jedno, kterou hru hraješ. Chyba jednu hvězdičku vezme. Hotové zvířátko najdeš nahoře pod tlapkou 🐾.</p>
         <div class="meter"><i id="tBar"></i></div>
         <b id="tCnt"></b>
-        <div style="margin-top:12px"><button class="btn ibtn" id="zooBtn" aria-label="Moje zoo">🐾</button></div>
       </div>
+    </div>
+    <div class="modes">
+      <button class="mode m1" data-mode="hear" id="hearBtn">
+        <div class="ico">👂</div><h2>Najdi slabiku</h2><p>Poslechni a najdi správnou kartičku</p>
+      </button>
+      <button class="mode m2" data-mode="build" id="buildBtn">
+        <div class="ico">🧩</div><h2>Slož slabiku</h2><p>Dej dohromady dvě písmenka</p>
+      </button>
+      <button class="mode m3" data-mode="words" id="wordsBtn">
+        <span class="lock hidden" id="lock">🔒 od zítra</span>
+        <div class="ico">🦙</div><h2>Slova</h2><p>Slož slovo ze slabik</p>
+      </button>
+      <button class="mode m1" data-mode="read" id="readBtn" style="background:#ffc9a9">
+        <span class="lock hidden" id="lock2">🔒 od zítra</span>
+        <div class="ico">📖</div><h2>Přečti slovo</h2><p>Přečti a najdi obrázek</p>
+      </button>
     </div>
     <div class="known">
       <p id="letTxt">Moje písmenka (klepni a uslyšíš je):</p>
       <div class="letters" id="letters"></div>
-      <div style="margin-top:12px"><button class="btn ibtn" id="letEdit" aria-label="Vybrat písmenka">✏️</button></div>
-    </div>
-    <div class="modes">
-      <button class="mode m1" data-mode="hear" id="hearBtn">
-        <div class="ico">👂</div><h2>Najdi slabiku</h2><p>Poslechni a najdi správnou kartičku</p><div class="best" id="b-hear"></div>
-      </button>
-      <button class="mode m2" data-mode="build" id="buildBtn">
-        <div class="ico">🧩</div><h2>Slož slabiku</h2><p>Dej dohromady dvě písmenka</p><div class="best" id="b-build"></div>
-      </button>
-      <button class="mode m3" data-mode="words" id="wordsBtn">
-        <span class="lock hidden" id="lock">🔒 od zítra</span>
-        <div class="ico">🦙</div><h2>Slova</h2><p>Slož slovo ze slabik</p><div class="best" id="b-words"></div>
-      </button>
-      <button class="mode m1" data-mode="read" id="readBtn" style="background:#ffc9a9">
-        <span class="lock hidden" id="lock2">🔒 od zítra</span>
-        <div class="ico">📖</div><h2>Přečti slovo</h2><p>Přečti a najdi obrázek</p><div class="best" id="b-read"></div>
-      </button>
+      <div style="margin-top:12px"><button class="btn lbtn" id="letEdit"><span aria-hidden="true">➕</span> Přidat písmenka</button></div>
     </div>
   </section>
 
@@ -183,9 +196,9 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
   <section id="game" class="hidden">
     <div class="bar">
       <button class="btn ibtn" id="back" aria-label="Zpět">⬅</button>
-      <span aria-hidden="true" style="font-size:26px">⭐</span><div class="prog" role="img" aria-label="Kolik hvězdiček už je v obrázku"><i id="progbar"></i></div>
+      <div class="prog" aria-hidden="true"><i id="progbar"></i></div><b class="cnt" id="gcnt"></b>
     </div>
-    <div class="play"><div class="side"><div id="gpic"></div><div class="cnt" id="gcnt"></div></div><div class="stage" id="stage"></div></div>
+    <div class="play"><div class="side"><div id="gpic"></div></div><div class="stage" id="stage"></div></div>
   </section>
 </div>
 
@@ -415,6 +428,9 @@ function paint(){
   setTimeout(function(){
     if (!st || !st.pic || st.pic.n <= idx) return;
     p.setAttribute("fill", p.getAttribute("data-f"));
+    // i malý kousek (střed kytičky) musí být vidět: obtáhne se růžově a rozběhnou se od něj dvě kolečka
+    p.setAttribute("class", "p lit"); setTimeout(function(){ if (p.getAttribute("class") === "p lit") p.setAttribute("class", "p"); }, 1100);
+    fly("ring", "", c[0], c[1], 0, 0, 900); setTimeout(function(){ fly("ring", "", c[0], c[1], 0, 0, 900); }, 250);
     ["✨","✨","✨"].forEach(function(ch, k){ fly("spark", ch, c[0]-10, c[1]-10, (k-1)*34, -30-k*8, 800); });
   }, 600);
   snd("good"); updCnt();
@@ -460,15 +476,8 @@ function celebrate(){
   stopSound(); var V = GP, pic = V.pic, s = $("stage"); s.innerHTML = ""; G = null;
   var e = el("div","end"); e.appendChild(el("div","big","🎉")); e.appendChild(el("h2","", pic.name + " běží do zoo!")); s.appendChild(e);
   $("progbar").style.width = "100%"; window.scrollTo(0,0); snd("done");
-  setTimeout(function(){ runAway(V, function(){
-    e.innerHTML = ""; e.appendChild(el("div","big","🐾")); e.appendChild(el("h2","", pic.name + " už bydlí v zoo"));
-    e.appendChild(el("p","hint","Zítra čeká nové zvířátko."));
-    var u = el("div","under");
-    var z = el("button","btn ibtn main bobbing","🐾"); z.setAttribute("aria-label","Moje zoo"); z.onclick = showZoo;
-    var h = el("button","btn ibtn","🏠"); h.setAttribute("aria-label","Zpět na výběr"); h.onclick = showMenu;
-    u.appendChild(z); u.appendChild(h); e.appendChild(u);
-    speakText("Hotovo, šikulko!");
-  }); }, 900);
+  // dítě nemusí nic hledat: jakmile zvířátko zmizí ve dvířkách, jde se za ním rovnou do zoo
+  setTimeout(function(){ runAway(V, function(){ setTimeout(function(){ showZoo(); confetti(); speakText("Hotovo, šikulko!"); }, 500); }); }, 900);
 }
 
 // ---------- zoo: šikmý pohled shora, zvířátka jsou zmenšené obrázky ----------
@@ -516,8 +525,10 @@ function drawZoo(){
     for (var q = cnt-1; q >= 0; q--) (function(sp, first){
       var x = e.cx + sp[0]*e.rx, y = e.cy + sp[1]*e.ry, s = pic.zs*e.k*sp[2], top = y - 205*s;
       var g = sv("g",{transform:"translate("+x.toFixed(1)+" "+y.toFixed(1)+") scale("+s.toFixed(3)+") translate("+(-pic.foot[0])+" "+(-pic.foot[1])+")", "class":"tap"});
-      g.appendChild(animalNode(pic)); svg.appendChild(g);
+      var an = animalNode(pic); g.appendChild(an); svg.appendChild(g);
       if (first && freshId === pic.id){
+        // nové zvířátko si ve výběhu třikrát poskočí, ať je vidět, kde bydlí
+        (function(){ var t0 = null; function hop(ts){ if (t0 === null) t0 = ts; var t = (ts - t0)/1000; if (t >= 1.8 || !an.parentNode){ an.removeAttribute("transform"); return; } an.setAttribute("transform","translate(0 " + (-Math.abs(Math.sin(t*Math.PI/0.6))*34).toFixed(1) + ")"); requestAnimationFrame(hop); } requestAnimationFrame(hop); })();
         var b = sv("text",{x:x, y:top-4, "text-anchor":"middle", "font-size":24, stroke:"none"}, "✨");
         b.appendChild(sv("animateTransform",{attributeName:"transform", type:"translate", values:"0 0;0 -6;0 0", dur:"1s", repeatCount:"indefinite"})); svg.appendChild(b);
       }
@@ -532,6 +543,7 @@ function drawZoo(){
     fence(svg, e, true);
   });
   svg.appendChild(bubble);
+  if (freshId){ var fp = PICS.filter(function(x){ return x.id === freshId; })[0], nw = el("div","zoo-new", "🎉 " + (fp ? fp.name : "Zvířátko") + " už bydlí v zoo!"); nw.appendChild(el("small","","Zítra čeká nové zvířátko.")); box.insertBefore(nw, box.firstChild); }
   if (!mine.length) box.appendChild(el("div","zoo-empty","Zatím tu nikdo nebydlí. Vybarvi celé dnešní zvířátko a přistěhuje se sem."));
 }
 function showZoo(){
@@ -543,16 +555,14 @@ var CHEERS = ["Super!","Výborně!","Paráda!","Jupí!","Bezva!","Skvělé!"];
 var ENC = ["Zkus to znovu","Ještě jednou","Skoro!"];
 
 // jedny hvězdičky všude: hvězdička = vybarvený kousek dnešního zvířátka
-function renderTotal(){ $("total").textContent = "⭐ " + (st && st.pic ? st.pic.n : 0); $("pName").textContent = DB.active || "Kdo hraje?"; }
-function starsTxt(n){ var s=""; for (var i=0;i<3;i++) s += i<n ? "⭐" : "☆"; return s; }
+function renderTotal(){ $("total").textContent = "⭐ " + (st && st.pic ? st.pic.n : 0); $("pName").textContent = DB.active || "Kdo hraje?"; $("zooN").textContent = st && st.zoo ? st.zoo.length : 0; }
 
 // ---------- menu ----------
 var editing = false;
 function buildLetters(){
   var box = $("letters"); box.innerHTML = ""; box.className = "letters" + (editing ? " edit" : "");
   $("letTxt").textContent = editing ? "Klepni na písmenka, která chceš cvičit. Šedá se cvičit nebudou." : "Moje písmenka (klepni a uslyšíš je):";
-  $("letEdit").textContent = editing ? "✔" : "➕"; $("letEdit").classList.toggle("main", editing);
-  $("letEdit").setAttribute("aria-label", editing ? "Hotovo" : "Přidat písmenka");
+  $("letEdit").innerHTML = editing ? '<span aria-hidden="true">✔</span> Hotovo' : '<span aria-hidden="true">➕</span> Přidat písmenka'; $("letEdit").classList.toggle("main", editing);
   VOW.concat(CON).forEach(function(l){
     var isV = VOW.indexOf(l) >= 0;
     if (!editing && !on(l)) return;
@@ -574,7 +584,6 @@ function buildLetters(){
 $("letEdit").onclick = function(){ if (!st) { openWho(); return; } editing = !editing; buildLetters(); };
 function renderMenu(){
   renderTotal();
-  ["hear","build","words","read"].forEach(function(m){ var b = st && st.best[m]; $("b-"+m).textContent = ""; });
   var few = !wordsEnough(), open = wordsOpen() && !few;
   $("lock").textContent = $("lock2").textContent = few && wordsOpen() ? "🔒 málo písmenek" : "🔒 od zítra";
   $("lock").classList.toggle("hidden", open); $("lock2").classList.toggle("hidden", open);
@@ -585,7 +594,7 @@ function renderMenu(){
   $("doneMsg").classList.toggle("hidden", !dn);
   if (dn) Array.prototype.forEach.call(document.querySelectorAll(".mode"), function(b){ b.classList.add("locked"); });
   else { $("hearBtn").classList.remove("locked"); $("buildBtn").classList.remove("locked"); }
-  $("zooBtn").classList.toggle("main", dn); $("zooBtn").classList.toggle("bobbing", dn);
+  $("zooBtn").classList.toggle("bobbing", dn);
 }
 Array.prototype.forEach.call(document.querySelectorAll(".mode"), function(b){
   b.onclick = function(){
