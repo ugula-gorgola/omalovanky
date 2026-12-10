@@ -51,6 +51,9 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
 .mode p{margin:0;color:var(--ink);opacity:.75}
 .mode .best{margin-top:8px;font-size:22px;letter-spacing:2px}
 .m1{background:var(--mint)}.m2{background:var(--butter)}.m3{background:var(--sky)}
+.let.off{background:#e9e4f0;color:#b3a8c4;box-shadow:none}
+.letters.edit .let{outline:3px dashed #b79cf0;outline-offset:2px}
+.letters.edit .let.off{text-decoration:line-through}
 .mode.locked{filter:grayscale(.55);opacity:.8}
 .lock{position:absolute;top:12px;right:14px;background:#fff;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:600}
 
@@ -92,27 +95,70 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
 .conf{position:fixed;top:-20px;font-size:28px;pointer-events:none;animation:fall linear forwards;z-index:9}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* zvířátko dne: vybarvuje se po částech */
+.pw{position:relative;width:100%;padding-top:75%;border-radius:24px;overflow:hidden;box-shadow:0 6px 0 var(--edge);background:#fff}
+.pw svg{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.pw .p,.pw .p *{transition:fill .7s}
+.pw.shake{animation:shake .4s}
+.today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center;background:#fff;border-radius:30px;box-shadow:0 5px 0 var(--edge);padding:16px;margin-bottom:22px}
+.today h2{margin:0 0 4px;font-size:26px}.today p{margin:0 0 10px;color:var(--soft)}
+.meter{height:16px;background:#f3eeff;border-radius:999px;overflow:hidden;margin:8px 0 12px}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--lilac),var(--accent));border-radius:999px;transition:width .4s}
+.play{display:grid;gap:16px}
+.side .cnt{text-align:center;font-weight:700;margin-top:8px;color:var(--soft)}
+@media (min-width:820px){.play{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
+@media (max-width:819px){.side{max-width:360px;margin:0 auto;width:100%}}
+@media (max-width:560px){.today{grid-template-columns:1fr}}
+.done-msg{background:var(--butter);border-radius:24px;padding:14px 18px;margin-bottom:18px;text-align:center;font-weight:600;font-size:20px}
+.ibtn{font-size:32px;min-width:72px;min-height:60px;padding:4px 16px;line-height:1}
+.ibtn.bobbing{animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.spark{position:fixed;pointer-events:none;font-size:22px;animation:sp .8s ease-out forwards;z-index:6}
+@keyframes sp{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.2);opacity:0}}
+.gum{position:fixed;pointer-events:none;font-size:64px;z-index:6;animation:rub 1s ease-in-out forwards}
+@keyframes rub{0%{transform:translate(-46px,-20px) rotate(-20deg);opacity:0}12%{opacity:1}25%{transform:translate(30px,0) rotate(10deg)}45%{transform:translate(-30px,6px) rotate(-16deg)}65%{transform:translate(30px,12px) rotate(10deg)}85%{transform:translate(-20px,16px) rotate(-10deg);opacity:1}100%{transform:translate(0,22px);opacity:0}}
+.minus{position:fixed;pointer-events:none;z-index:6;font-size:34px;font-weight:700;color:#e0355f;animation:sp 1.2s ease-out forwards}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+.blink{animation:blink .25s 3}
+.card.hintc,.pcard.hintc{outline:5px solid #5fc4a5;outline-offset:2px;animation:bob .6s ease-in-out 3}
+.slot.ghost{color:#cbbfe8}
+/* zoo v šikmém pohledu */
+.zmap{position:relative;width:100%;padding-top:75%;border-radius:26px;overflow:hidden;box-shadow:0 6px 0 #78bf63;background:#a8dd88}
+.zmap svg{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.zmap .tap{cursor:pointer}
+.zoo-empty{color:var(--soft);text-align:center;padding:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="stars home" href="./" aria-label="Zpět na výběr her">🏠</a>
+    <a class="stars home" href="index.html" aria-label="Zpět na výběr her">🏠</a>
     <h1 class="title">Pís<span>men</span>ka</h1>
     <button class="stars who" id="whoBtn" aria-label="Změnit hráče"><span id="pName">…</span> · <span id="total">⭐ 0</span></button>
   </div>
 
   <!-- MENU -->
   <section id="menu">
+    <div class="done-msg hidden" id="doneMsg">🎉 Dnešní zvířátko už bydlí v zoo. Zítra čeká nové!</div>
+    <div class="today">
+      <div id="mpic"></div>
+      <div>
+        <h2 id="tName">Dnešní zvířátko</h2>
+        <p>Správná odpověď vybarví kousek. Chyba jeden kousek vygumuje. Hotové zvířátko odběhne do zoo.</p>
+        <div class="meter"><i id="tBar"></i></div>
+        <b id="tCnt"></b>
+        <div style="margin-top:12px"><button class="btn ibtn" id="zooBtn" aria-label="Moje zoo">🐾</button></div>
+      </div>
+    </div>
     <div class="known">
-      <p>Písmenka, která už umím (klepni a uslyšíš je):</p>
+      <p id="letTxt">Moje písmenka (klepni a uslyšíš je):</p>
       <div class="letters" id="letters"></div>
+      <div style="margin-top:12px"><button class="btn ibtn" id="letEdit" aria-label="Vybrat písmenka">✏️</button></div>
     </div>
     <div class="modes">
-      <button class="mode m1" data-mode="hear">
+      <button class="mode m1" data-mode="hear" id="hearBtn">
         <div class="ico">👂</div><h2>Najdi slabiku</h2><p>Poslechni a najdi správnou kartičku</p><div class="best" id="b-hear"></div>
       </button>
-      <button class="mode m2" data-mode="build">
+      <button class="mode m2" data-mode="build" id="buildBtn">
         <div class="ico">🧩</div><h2>Slož slabiku</h2><p>Dej dohromady dvě písmenka</p><div class="best" id="b-build"></div>
       </button>
       <button class="mode m3" data-mode="words" id="wordsBtn">
@@ -126,13 +172,18 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
     </div>
   </section>
 
+  <section id="zooSec" class="hidden">
+    <div class="bar"><button class="btn ibtn" id="zooBack" aria-label="Zpět">⬅</button><h2 style="margin:0">🐾 Moje zoo</h2></div>
+    <div class="zoo" id="zoo"></div>
+  </section>
+
   <!-- HRA -->
   <section id="game" class="hidden">
     <div class="bar">
-      <button class="btn" id="back">⬅ Zpět</button>
+      <button class="btn ibtn" id="back" aria-label="Zpět">⬅</button>
       <div class="prog"><i id="progbar"></i></div>
     </div>
-    <div class="stage" id="stage"></div>
+    <div class="play"><div class="side"><div id="gpic"></div><div class="cnt" id="gcnt"></div></div><div class="stage" id="stage"></div></div>
   </section>
 </div>
 
@@ -147,6 +198,7 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
   </div>
 </div>
 
+<script src="pismenka-obrazky.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -178,6 +230,18 @@ var WORDS = [
 var READ = ["LAMA","MAMI","MIMI","LILIE","MELU","EMIL","ZIMA","TELE","AUTA","TATI","LEZE","TETA"];
 var WORDS_FROM = new Date(2026,11,10); // slova se otevřou 10. 12. 2026
 var ROUND = 8;
+// každý hráč si vybírá, která písmenka cvičí (st.off = vypnutá)
+function on(l){ return !st || !st.off || st.off.indexOf(l) < 0; }
+function wordOn(w){ for (var i=0;i<w.length;i++) if (!on(w.charAt(i))) return false; return true; }
+function myVow(){ return VOW.filter(on); }
+function myCon(){ return CON.filter(on); }
+function mySyl(){ return SYL.filter(wordOn); }
+function myWords(){ return WORDS.filter(function(x){ return wordOn(x.w); }); }
+function myRead(){ return READ.filter(wordOn); }
+function wordsEnough(){ return myWords().length >= 3 && myRead().length >= 3; }
+function fill(a, n){ var out = []; while (a.length && out.length < n) out = out.concat(shuffle(a)); return out.slice(0, n); }
+var PICS = window.PISMENKA_PICS || [];
+var PIC_START = new Date(2026,11,10);  // 10. 12. 2026 = první obrázek
 
 // ---------- uložení ----------
 var KEY = "pismenka-v1";
@@ -199,8 +263,8 @@ function setPlayer(name){
   var ks = Object.keys(DB.players);
   for (var i=0;i<ks.length;i++) if (ks[i].toLowerCase()===name.toLowerCase()) name = ks[i];
   if (!DB.players[name]) { DB.players[name] = legacy ? {total:legacy.total||0, best:legacy.best||{}} : {total:0, best:{}}; legacy = null; }
-  DB.active = name; st = DB.players[name]; save();
-  $("whoOv").classList.add("hidden"); renderMenu();
+  DB.active = name; st = DB.players[name]; ensurePic(); save();
+  $("whoOv").classList.add("hidden"); editing = false; buildLetters(); renderMenu();
 }
 function openWho(){
   var box = $("names"); box.innerHTML = "";
@@ -218,7 +282,7 @@ function pickVoice(){
 }
 if (window.speechSynthesis){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 // Jak má hlas vyslovit (malými písmeny, ať to nehláskuje)
-var SAY = {A:"á", E:"é", I:"í", U:"ú", M:"em", L:"el", Z:"zet", T:"té", AU:"au", MIL:"mil", ALE:"ale", ELA:"ela", EMA:"ema", EMIL:"emil"};
+var SAY = {A:"a", E:"e", I:"i", U:"u", M:"em", L:"el", Z:"zet", T:"té", AU:"au", MIL:"mil", ALE:"ale", ELA:"ela", EMA:"ema", EMIL:"emil"};
 // Nahrávky českým hlasem (Zuzana) v zvuky/<klíč>.m4a; hlas prohlížeče jen jako záloha a jen český
 var FILES = {}; ("a e i u m l z t au mil zitra vyborne hotovo lama mami mimi ela ema emil lili lilie melu ale zima teta tele auta tati zuza leze").split(" ").forEach(function(k){ FILES[k]=1; });
 SYL.forEach(function(x){ FILES[x.toLowerCase()] = 1; });
@@ -229,7 +293,7 @@ document.addEventListener("touchend", unlock, true); document.addEventListener("
 function stopSound(){ try { au.pause(); } catch(e){} if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch(e){} }
 function speakKey(k, fallback){
   stopSound();
-  if (FILES[k]) { try { au.muted = false; au.src = "zvuky/" + k + ".m4a"; au.currentTime = 0; var pr = au.play(); if (pr && pr.catch) pr.catch(function(){}); return; } catch(e){} }
+  if (FILES[k]) { try { au.muted = false; au.src = "zvuky/" + k + ".m4a?v=3"; au.currentTime = 0; var pr = au.play(); if (pr && pr.catch) pr.catch(function(){}); return; } catch(e){} }
   if (!window.speechSynthesis || !voice) return; // bez českého hlasu radši nic, než špatně
   try { var u = new SpeechSynthesisUtterance(fallback); u.lang = "cs-CZ"; u.voice = voice; u.rate = 0.85; speechSynthesis.speak(u); } catch(e){}
 }
@@ -242,7 +306,203 @@ function $(id){ return document.getElementById(id); }
 function shuffle(a){ a = a.slice(); for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
 function el(tag, cls, txt){ var e=document.createElement(tag); if (cls) e.className=cls; if (txt!=null) e.textContent=txt; return e; }
-function today0(){ var d=new Date(); d.setHours(0,0,0,0); return d; }
+function today0(){ var d=new Date(); var m=/den=(-?\d+)/.exec(location.hash); if (m) d.setDate(d.getDate()+(+m[1])); d.setHours(0,0,0,0); return d; }
+function dayKey(d){ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+// ---------- zvířátko dne: vybarvuje se po částech ----------
+var NS = "http://www.w3.org/2000/svg", PAPER = "#ffffff", GP = null, freshId = null;
+var SVG_AT = 'viewBox="0 0 480 360" stroke="#3d2b56" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+var GATE = '<g class="gate" style="display:none"><rect x="392" y="222" width="66" height="78" fill="#ffe9b0"/>' +
+  '<g class="dl" fill="#c98f52"><rect x="392" y="222" width="33" height="78" rx="3"/><path d="M403 222 v78 M414 222 v78" fill="none" stroke-width="2"/></g>' +
+  '<g class="dr" fill="#c98f52"><rect x="425" y="222" width="33" height="78" rx="3"/><path d="M436 222 v78 M447 222 v78" fill="none" stroke-width="2"/></g>' +
+  '<rect x="380" y="204" width="12" height="98" rx="4" fill="#8a5a33"/><rect x="458" y="204" width="12" height="98" rx="4" fill="#8a5a33"/>' +
+  '<rect x="372" y="176" width="106" height="32" rx="12" fill="#ffd84d"/><text x="425" y="199" text-anchor="middle" font-size="20" font-weight="700" stroke="none" fill="#3d2b56">ZOO</text></g>';
+function sv(tag, at, txt){ var e = document.createElementNS(NS, tag), k; for (k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
+function all(root, sel){ return Array.prototype.slice.call(root.querySelectorAll(sel)); }
+function picById(id){ for (var i=0;i<PICS.length;i++) if (PICS[i].id === id) return PICS[i]; return null; }
+function owns(id){ return st.zoo.some(function(z){ return z.id === id; }); }
+// dnešní zvířátko: podle data, ale přednost má to, které hráč ještě nemá
+function pickToday(){
+  var n = Math.round((today0()-PIC_START)/864e5), L = PICS.length, i0 = ((n%L)+L)%L, k, c;
+  for (k=0;k<L;k++){ c = PICS[(i0+k)%L]; if (!owns(c.id)) return c; }
+  return PICS[i0];
+}
+function ensurePic(){
+  if (!st || !PICS.length) return;
+  if (!st.zoo) st.zoo = [];
+  st.zoo = st.zoo.filter(function(z){ return !!picById(z.id); });
+  var k = dayKey(today0());
+  if (!st.pic || st.pic.day !== k || typeof st.pic.n !== "number" || !picById(st.pic.id)) st.pic = {day:k, id:pickToday().id, n:0, done:false};
+}
+function curPic(){ return (st && st.pic && picById(st.pic.id)) || PICS[0] || null; }
+function picDone(){ return !!st && !!st.pic && !!st.pic.done; }
+function cntTxt(){ var p = curPic(); return "🖌️ " + (st && st.pic ? st.pic.n : 0) + " / " + (p ? p.total : 0); }
+// postaví obrázek do boxu; vrací části v pořadí vybarvování (střídá okolí a zvířátko, oči nakonec)
+function buildPic(box){
+  box.innerHTML = ""; var pic = curPic(); if (!pic) return null;
+  var w = el("div","pw");
+  w.innerHTML = '<svg ' + SVG_AT + ' aria-hidden="true">' + pic.bg + GATE + '<g class="ani">' + pic.ani + '</g></svg>';
+  box.appendChild(w);
+  var bs = [], as = [], es = [], order = [], bi = 0, ai = 0;
+  all(w, ".p").forEach(function(p){ var g = p.getAttribute("data-g"); (g === "b" ? bs : g === "e" ? es : as).push(p); });
+  while (bi < bs.length || ai < as.length){ if (ai >= as.length || (bi < bs.length && bi*as.length <= ai*bs.length)) order.push(bs[bi++]); else order.push(as[ai++]); }
+  order = order.concat(es);
+  var n = st && st.pic ? st.pic.n : 0;
+  order.forEach(function(p, i){ p.setAttribute("fill", i < n ? p.getAttribute("data-f") : PAPER); });
+  return {wrap:w, order:order, pic:pic, ani:w.querySelector(".ani"), gate:w.querySelector(".gate")};
+}
+// tiché zvuky přímo z prohlížeče (stejné jako v omalovánkách), žádné cinkání
+var AC = null;
+function tone(f, t, d, type, f2, vol){
+  try {
+    var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    if (!AC) AC = new C(); if (AC.state === "suspended" && AC.resume) AC.resume();
+    var o = AC.createOscillator(), g = AC.createGain(), s0 = AC.currentTime + t;
+    o.type = type; o.frequency.setValueAtTime(f, s0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, s0 + d);
+    g.gain.setValueAtTime(0.0001, s0); g.gain.exponentialRampToValueAtTime(vol, s0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, s0 + d);
+    o.connect(g); g.connect(AC.destination); o.start(s0); o.stop(s0 + d + 0.03);
+  } catch(e){}
+}
+function snd(k){
+  if (k === "good") tone(520, 0, 0.08, "sine", 240, 0.14);
+  else if (k === "bad"){ tone(220, 0, 0.16, "triangle", 0, 0.12); tone(180, 0.13, 0.16, "triangle", 0, 0.12); }
+  else if (k === "done") [523,659,784,1047].forEach(function(f, i){ tone(f, i*0.16, 0.2, "sine", 0, 0.14); });
+}
+function fly(cls, txt, x, y, dx, dy, ms){
+  var s = el("div", cls, txt); s.style.left = x + "px"; s.style.top = y + "px";
+  try { s.style.setProperty("--dx", dx + "px"); s.style.setProperty("--dy", dy + "px"); } catch(e){}
+  document.body.appendChild(s); setTimeout(function(){ if (s.parentNode) s.parentNode.removeChild(s); }, ms);
+}
+function center(part, wrap){
+  var b = part.getBoundingClientRect(), pb = wrap.getBoundingClientRect();
+  return [Math.max(pb.left+30, Math.min(pb.right-30, b.left+b.width/2)), Math.max(pb.top+30, Math.min(pb.bottom-30, b.top+b.height/2))];
+}
+function updCnt(){ $("gcnt").textContent = cntTxt(); }
+// správná odpověď: vybarví další část; vrací true, když je zvířátko hotové
+function paint(){
+  ensurePic(); if (!GP || picDone() || st.pic.n >= GP.order.length) return false;
+  var p = GP.order[st.pic.n]; p.setAttribute("fill", p.getAttribute("data-f")); st.pic.n++;
+  var c = center(p, GP.wrap); ["✨","⭐","✨"].forEach(function(ch, k){ fly("spark", ch, c[0]-10, c[1]-10, (k-1)*34, -30-k*8, 800); });
+  snd("good"); updCnt();
+  if (st.pic.n >= GP.order.length){ st.pic.done = true; st.zoo.push({id:GP.pic.id, day:st.pic.day}); st.total += 20; freshId = GP.pic.id; save(); renderTotal(); return true; }
+  save(); return false;
+}
+// chyba: poslední vybarvená část zabliká, přejede ji guma, zbělá a vyletí −1
+function erase(){
+  snd("bad");
+  if (!GP || picDone()) return;
+  var w = GP.wrap; w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
+  if (st.pic.n <= 0) return;
+  st.pic.n--; save(); updCnt();
+  var idx = st.pic.n, part = GP.order[idx], c = center(part, w);
+  part.setAttribute("class", "p blink");
+  fly("gum", "🧽", c[0]-32, c[1]-40, 0, 0, 1050);
+  setTimeout(function(){ if (st.pic.n <= idx && !picDone()) part.setAttribute("fill", PAPER); fly("minus", "−1", c[0]-16, c[1]-20, 0, -60, 1200); }, 450);
+  setTimeout(function(){ part.setAttribute("class", "p"); }, 1050);
+}
+// dvířka se otevřou, zvířátko dvakrát vyskočí, doběhne k nim a zmizí
+function runAway(V, cb){
+  var fx = V.pic.foot[0], fy = V.pic.foot[1], dx = 425 - fx, t0 = null;
+  var legs = all(V.ani, "[data-sw]"), tail = V.ani.querySelector("[data-wg]"), head = V.ani.querySelector("[data-hd]");
+  var dl = V.gate.querySelector(".dl"), dr = V.gate.querySelector(".dr");
+  function doors(k){ dl.setAttribute("transform","translate(392 0) scale(" + k.toFixed(3) + " 1) translate(-392 0)"); dr.setAttribute("transform","translate(458 0) scale(" + k.toFixed(3) + " 1) translate(-458 0)"); }
+  function rot(g, a, pv){ if (g) g.setAttribute("transform","rotate(" + a.toFixed(1) + " " + pv + ")"); }
+  V.gate.style.display = ""; doors(1);
+  function frame(ts){
+    if (t0 === null) t0 = ts; var t = (ts - t0)/1000, x = 0, y = 0, sw = 0, sc = 1, u = 0;
+    doors(Math.max(0.12, 1 - Math.max(0, t - 0.3)/0.7*0.88));
+    if (t < 1.2){ y = -Math.abs(Math.sin(t*Math.PI/0.6))*26; if (head) rot(head, Math.sin(t*12)*6, head.getAttribute("data-hd")); }
+    else { u = Math.min(1, (t - 1.2)/1.9); x = dx*u; sc = 1 - 0.5*u; y = -Math.abs(Math.sin(u*14))*16*(1-u*0.5); sw = Math.sin(u*34)*28;
+      if (head) rot(head, 0, head.getAttribute("data-hd")); V.ani.style.opacity = u > 0.85 ? ((1-u)/0.15).toFixed(2) : ""; }
+    legs.forEach(function(l){ rot(l, sw*(+l.getAttribute("data-sw")), l.getAttribute("data-pv")); });
+    if (tail) rot(tail, Math.sin(t*14)*14, tail.getAttribute("data-wg"));
+    V.ani.setAttribute("transform","translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") translate(" + fx + " " + fy + ") scale(" + sc.toFixed(3) + ") translate(" + (-fx) + " " + (-fy) + ")");
+    if (u < 1) requestAnimationFrame(frame);
+    else { V.ani.style.display = "none"; var k = 0.12; (function close(){ k += 0.08; doors(Math.min(1,k)); if (k < 1) requestAnimationFrame(close); else cb(); })(); }
+  }
+  requestAnimationFrame(frame);
+}
+function celebrate(){
+  stopSound(); var V = GP, pic = V.pic, s = $("stage"); s.innerHTML = ""; G = null;
+  var e = el("div","end"); e.appendChild(el("div","big","🎉")); e.appendChild(el("h2","", pic.name + " běží do zoo!")); s.appendChild(e);
+  $("progbar").style.width = "100%"; window.scrollTo(0,0); snd("done");
+  setTimeout(function(){ runAway(V, function(){
+    e.innerHTML = ""; e.appendChild(el("div","big","🐾")); e.appendChild(el("h2","", pic.name + " už bydlí v zoo"));
+    e.appendChild(el("p","hint","+20 hvězdiček. Zítra čeká nové zvířátko."));
+    var u = el("div","under");
+    var z = el("button","btn ibtn main bobbing","🐾"); z.setAttribute("aria-label","Moje zoo"); z.onclick = showZoo;
+    var h = el("button","btn ibtn","🏠"); h.setAttribute("aria-label","Zpět na výběr"); h.onclick = showMenu;
+    u.appendChild(z); u.appendChild(h); e.appendChild(u);
+    speakText("Hotovo, šikulko!");
+  }); }, 900);
+}
+
+// ---------- zoo: šikmý pohled shora, zvířátka jsou zmenšené obrázky ----------
+var PENS = [
+  {cx:95,  cy:128, rx:58,  ry:18, h:8,  k:0.55}, {cx:385, cy:128, rx:58, ry:18, h:8,  k:0.55},
+  {cx:95,  cy:205, rx:78,  ry:26, h:11, k:0.75}, {cx:390, cy:205, rx:78, ry:26, h:11, k:0.75},
+  {cx:118, cy:300, rx:105, ry:40, h:14, k:1},    {cx:402, cy:305, rx:70, ry:34, h:14, k:0.9}
+];
+var PENMAP = [4, 5, 2, 3, 0, 1];                           // které zvířátko (pořadí v PICS) bydlí ve kterém výběhu
+var SPOTS = [[0,0.4,1],[-0.52,-0.3,0.62],[0.52,-0.3,0.62]]; // místo ve výběhu: [dx, dy, zmenšení]
+function fence(svg, e, front){
+  var n = Math.round(e.rx/8), i, a, x, y, g = sv("g",{stroke:"#8a5a33", fill:"none"});
+  for (i=0;i<=n;i++){ a = Math.PI*i/n; x = e.cx - e.rx*Math.cos(a); y = e.cy + (front?1:-1)*e.ry*Math.sin(a); g.appendChild(sv("path",{d:"M"+x.toFixed(1)+" "+y.toFixed(1)+" v-"+(e.h+3)})); }
+  g.appendChild(sv("path",{d:"M"+(e.cx-e.rx)+" "+(e.cy-e.h)+" A"+e.rx+" "+e.ry+" 0 0 "+(front?0:1)+" "+(e.cx+e.rx)+" "+(e.cy-e.h)}));
+  svg.appendChild(g);
+}
+function swing(g, pv, a, b, dur){ g.appendChild(sv("animateTransform",{attributeName:"transform", type:"rotate", values:a+" "+pv+";"+b+" "+pv+";"+a+" "+pv, dur:dur, repeatCount:"indefinite"})); }
+function animalNode(pic){
+  var d = document.createElement("div"); d.innerHTML = '<svg xmlns="' + NS + '"><g>' + pic.ani + '</g></svg>';
+  var g = d.firstChild.firstChild;
+  all(g, ".p").forEach(function(p){ p.setAttribute("fill", p.getAttribute("data-f")); p.removeAttribute("class"); });
+  var tail = g.querySelector("[data-wg]"), head = g.querySelector("[data-hd]");
+  if (tail) swing(tail, tail.getAttribute("data-wg"), -7, 9, "1.6s");
+  if (head) swing(head, head.getAttribute("data-hd"), -2, 3, "3.2s");
+  return g;
+}
+function drawZoo(){
+  var box = $("zoo"); box.innerHTML = "";
+  var w = el("div","zmap");
+  w.innerHTML = '<svg ' + SVG_AT + ' role="img" aria-label="Moje zoo">' +
+    '<rect x="-2" y="-2" width="484" height="100" fill="#aee3ff" stroke="none"/>' +
+    '<path d="M-2 84 Q80 40 170 78 T330 70 T482 80 V110 H-2Z" fill="#b9a6e0"/>' +
+    '<path d="M-2 96 Q120 78 240 92 T482 90 V362 H-2Z" fill="#a8dd88"/>' +
+    '<path d="M240 362 Q240 300 244 200 Q246 150 240 96 L252 96 Q268 150 276 200 Q300 300 320 362Z" fill="#f3dfa6"/>' +
+    '<g><rect x="186" y="84" width="6" height="22" fill="#8a5a33"/><circle cx="189" cy="78" r="15" fill="#4fae5c"/><rect x="296" y="86" width="6" height="20" fill="#8a5a33"/><circle cx="299" cy="80" r="13" fill="#6cc65c"/>' +
+    '<rect x="455" y="150" width="7" height="26" fill="#8a5a33"/><circle cx="458" cy="142" r="18" fill="#4fae5c"/><rect x="18" y="236" width="7" height="26" fill="#8a5a33"/><circle cx="21" cy="228" r="18" fill="#6cc65c"/></g></svg>';
+  box.appendChild(w);
+  var svg = w.firstChild, bubble = sv("g",{style:"display:none"}), mine = st && st.zoo ? st.zoo : [];
+  PENS.forEach(function(e, i){
+    var j = PENMAP.indexOf(i), pic = j >= 0 && j < PICS.length ? PICS[j] : null;
+    var cnt = pic ? Math.min(3, mine.filter(function(z){ return z.id === pic.id; }).length) : 0;
+    svg.appendChild(sv("ellipse",{cx:e.cx, cy:e.cy, rx:e.rx, ry:e.ry, fill: cnt && pic.pf ? pic.pf : "#d9f0c4", stroke:"#b88a55"}));
+    fence(svg, e, false);
+    if (!cnt) svg.appendChild(sv("text",{x:e.cx, y:e.cy+e.ry*0.45, "text-anchor":"middle", "font-size":e.ry*1.2, "font-weight":700, fill:"#9cc98a", stroke:"none"}, "?"));
+    for (var q = cnt-1; q >= 0; q--) (function(sp, first){
+      var x = e.cx + sp[0]*e.rx, y = e.cy + sp[1]*e.ry, s = pic.zs*e.k*sp[2], top = y - 205*s;
+      var g = sv("g",{transform:"translate("+x.toFixed(1)+" "+y.toFixed(1)+") scale("+s.toFixed(3)+") translate("+(-pic.foot[0])+" "+(-pic.foot[1])+")", "class":"tap"});
+      g.appendChild(animalNode(pic)); svg.appendChild(g);
+      if (first && freshId === pic.id){
+        var b = sv("text",{x:x, y:top-4, "text-anchor":"middle", "font-size":24, stroke:"none"}, "✨");
+        b.appendChild(sv("animateTransform",{attributeName:"transform", type:"translate", values:"0 0;0 -6;0 0", dur:"1s", repeatCount:"indefinite"})); svg.appendChild(b);
+      }
+      g.onclick = function(){
+        var nm = pic.name, wd = nm.length*9 + 24, by = Math.max(4, top - 26);
+        bubble.innerHTML = ""; while (bubble.firstChild) bubble.removeChild(bubble.firstChild);
+        bubble.appendChild(sv("rect",{x:x-wd/2, y:by, width:wd, height:24, rx:12, fill:"#fff", "stroke-width":2}));
+        bubble.appendChild(sv("text",{x:x, y:by+17, "text-anchor":"middle", "font-size":14, "font-weight":700, fill:"#3d2b56", stroke:"none"}, nm));
+        bubble.style.display = ""; svg.appendChild(bubble);
+      };
+    })(SPOTS[q], q === 0);
+    fence(svg, e, true);
+  });
+  svg.appendChild(bubble);
+  if (!mine.length) box.appendChild(el("div","zoo-empty","Zatím tu nikdo nebydlí. Vybarvi celé dnešní zvířátko a přistěhuje se sem."));
+}
+function showZoo(){
+  stopSound(); $("menu").classList.add("hidden"); $("game").classList.add("hidden"); $("zooSec").classList.remove("hidden");
+  drawZoo(); freshId = null; window.scrollTo(0,0);
+}
 function wordsOpen(){ return today0() >= WORDS_FROM || /odemkni/.test(location.hash); }
 var CHEERS = ["Super!","Výborně!","Paráda!","Jupí!","Bezva!","Skvělé!"];
 var ENC = ["Zkus to znovu","Ještě jednou","Skoro!"];
@@ -251,53 +511,83 @@ function renderTotal(){ $("total").textContent = "⭐ " + (st ? st.total : 0); $
 function starsTxt(n){ var s=""; for (var i=0;i<3;i++) s += i<n ? "⭐" : "☆"; return s; }
 
 // ---------- menu ----------
+var editing = false;
 function buildLetters(){
-  var box = $("letters"); box.innerHTML = "";
-  ["A","E","I","U","M","L","Z","T"].forEach(function(l){
-    var b = el("button", "let " + (VOW.indexOf(l)>=0 ? "vow":"con"), l);
-    b.onclick = function(){ speak(l); };
+  var box = $("letters"); box.innerHTML = ""; box.className = "letters" + (editing ? " edit" : "");
+  $("letTxt").textContent = editing ? "Klepni na písmenka, která chceš cvičit. Šedá se cvičit nebudou." : "Moje písmenka (klepni a uslyšíš je):";
+  $("letEdit").textContent = editing ? "✔" : "✏️"; $("letEdit").classList.toggle("main", editing);
+  VOW.concat(CON).forEach(function(l){
+    var isV = VOW.indexOf(l) >= 0;
+    var b = el("button", "let " + (isV ? "vow":"con") + (on(l) ? "" : " off"), l);
+    b.setAttribute("aria-pressed", on(l) ? "true" : "false");
+    b.onclick = function(){
+      speak(l);
+      if (!editing || !st) return;
+      if (on(l)){
+        // aspoň dvě samohlásky a dvě souhlásky, jinak není z čeho skládat
+        if ((isV ? myVow() : myCon()).length <= 2){ b.style.animation = "shake .4s"; setTimeout(function(){ b.style.animation = ""; }, 400); return; }
+        st.off = (st.off || []).concat(l);
+      } else st.off = st.off.filter(function(x){ return x !== l; });
+      save(); buildLetters(); renderMenu();
+    };
     box.appendChild(b);
   });
 }
+$("letEdit").onclick = function(){ if (!st) { openWho(); return; } editing = !editing; buildLetters(); };
 function renderMenu(){
   renderTotal();
   ["hear","build","words","read"].forEach(function(m){ var b = st && st.best[m]; $("b-"+m).textContent = b ? starsTxt(b) : ""; });
-  var open = wordsOpen();
+  var few = !wordsEnough(), open = wordsOpen() && !few;
+  $("lock").textContent = $("lock2").textContent = few && wordsOpen() ? "🔒 málo písmenek" : "🔒 od zítra";
   $("lock").classList.toggle("hidden", open); $("lock2").classList.toggle("hidden", open);
   $("wordsBtn").classList.toggle("locked", !open); $("readBtn").classList.toggle("locked", !open);
+  // zvířátko dne: po domalování se hra do zítřka zamkne
+  ensurePic(); var pic = curPic(), dn = picDone();
+  if (pic){ buildPic($("mpic")); $("tName").textContent = "Dnešní zvířátko: " + pic.name; $("tBar").style.width = ((st && st.pic ? st.pic.n : 0)/pic.total*100) + "%"; $("tCnt").textContent = cntTxt(); }
+  $("doneMsg").classList.toggle("hidden", !dn);
+  if (dn) Array.prototype.forEach.call(document.querySelectorAll(".mode"), function(b){ b.classList.add("locked"); });
+  else { $("hearBtn").classList.remove("locked"); $("buildBtn").classList.remove("locked"); }
+  $("zooBtn").classList.toggle("main", dn); $("zooBtn").classList.toggle("bobbing", dn);
 }
 Array.prototype.forEach.call(document.querySelectorAll(".mode"), function(b){
   b.onclick = function(){
     var m = b.getAttribute("data-mode");
-    if ((m==="words"||m==="read") && !wordsOpen()){ speakText("Slova budou zítra"); b.classList.remove("bad"); void b.offsetWidth; b.style.animation="shake .4s"; setTimeout(function(){ b.style.animation=""; },400); return; }
+    if (picDone()){ b.style.animation="shake .4s"; setTimeout(function(){ b.style.animation=""; },400); return; }
+    if ((m==="words"||m==="read") && (!wordsOpen() || !wordsEnough())){ if (!wordsOpen()) speakText("Slova budou zítra"); b.classList.remove("bad"); void b.offsetWidth; b.style.animation="shake .4s"; setTimeout(function(){ b.style.animation=""; },400); return; }
     start(m);
   };
 });
 $("back").onclick = function(){ stopSound(); showMenu(); };
-function showMenu(){ $("game").classList.add("hidden"); $("menu").classList.remove("hidden"); renderMenu(); }
+function showMenu(){ $("game").classList.add("hidden"); $("zooSec").classList.add("hidden"); $("menu").classList.remove("hidden"); renderMenu(); }
+$("zooBtn").onclick = function(){ if (!st) { openWho(); return; } showZoo(); };
+$("zooBack").onclick = showMenu;
 
 // ---------- hra ----------
 var G = null;
 function start(mode){
   if (!st) { openWho(); return; }
+  ensurePic(); if (picDone()) { showMenu(); return; }
   var qs = [];
   if (mode==="hear" || mode==="build"){
-    var pool = shuffle(SYL).concat(shuffle(SYL));
-    qs = pool.slice(0, ROUND);
+    qs = fill(mySyl(), ROUND);
   } else if (mode==="words"){
-    qs = shuffle(WORDS).slice(0, ROUND);
+    if (!wordsEnough()) { showMenu(); return; }
+    qs = fill(myWords(), ROUND);
   } else {
-    qs = shuffle(READ).concat(shuffle(READ)).slice(0, ROUND);
+    if (!wordsEnough()) { showMenu(); return; }
+    qs = fill(myRead(), ROUND);
   }
+  editing = false; buildLetters();
   G = {mode:mode, qs:qs, i:0, miss:0, got:0, firstTry:true};
   $("menu").classList.add("hidden"); $("game").classList.remove("hidden");
+  GP = buildPic($("gpic")); updCnt();
   next();
 }
 function setProg(){ $("progbar").style.width = (G.i/G.qs.length*100) + "%"; }
 function next(){
   setProg();
   if (G.i >= G.qs.length) return finish();
-  G.firstTry = true;
+  G.firstTry = true; G.req = false;
   var q = G.qs[G.i];
   if (G.mode==="hear") qHear(q);
   else if (G.mode==="build") qBuild(q);
@@ -308,10 +598,14 @@ function good(cheerEl){
   if (G.firstTry) G.got++;
   st.total++; save(); renderTotal();
   var c = pick(CHEERS); cheerEl.textContent = c + " ⭐"; cheerEl.classList.remove("show"); void cheerEl.offsetWidth; cheerEl.classList.add("show");
-  setTimeout(function(){ G.i++; next(); }, 1300);
+  var fin = paint(), g = G;
+  setTimeout(function(){ if (G !== g) return; if (fin) celebrate(); else { G.i++; next(); } }, 1300);
 }
 function bad(cheerEl){
   G.firstTry = false; G.miss++;
+  erase();
+  // co se nepovedlo, přijde v tomhle kole ještě jednou
+  if (!G.req && G.qs.length < ROUND + 4){ G.req = true; G.qs.push(G.qs[G.i]); setProg(); }
   cheerEl.textContent = pick(ENC); cheerEl.classList.remove("show"); void cheerEl.offsetWidth; cheerEl.classList.add("show");
 }
 function sayBtn(text, hintTxt){
@@ -328,7 +622,9 @@ function qHear(syl){
   var s = $("stage"); s.innerHTML = "";
   s.appendChild(sayBtn(syl, "Poslechni si slabiku a klepni na správnou kartičku"));
   // rušivé: podobné slabiky (stejná souhláska nebo samohláska)
-  var others = shuffle(SYL.filter(function(x){ return x!==syl && (x[0]===syl[0] || x[1]===syl[1]); })).slice(0,3);
+  var mine = mySyl().filter(function(x){ return x!==syl; });
+  var near = shuffle(mine.filter(function(x){ return x[0]===syl[0] || x[1]===syl[1]; }));
+  var others = near.concat(shuffle(mine.filter(function(x){ return near.indexOf(x)<0; }))).slice(0,3);
   var cards = el("div","cards");
   var cheer = el("div","cheer");
   shuffle([syl].concat(others)).forEach(function(x){
@@ -336,7 +632,8 @@ function qHear(syl){
     c.onclick = function(){
       if (c.disabled) return;
       if (x===syl){ c.classList.add("ok"); disableAll(cards); speak(x); good(cheer); }
-      else { c.classList.remove("bad"); void c.offsetWidth; c.classList.add("bad"); speak(x); setTimeout(function(){ speak(syl); }, 900); bad(cheer); }
+      else { c.classList.remove("bad"); void c.offsetWidth; c.classList.add("bad"); speak(x); setTimeout(function(){ speak(syl); }, 900); bad(cheer);
+        Array.prototype.forEach.call(cards.children, function(o){ if (o.textContent === syl) o.classList.add("hintc"); }); }
     };
     cards.appendChild(c);
   });
@@ -345,7 +642,7 @@ function qHear(syl){
 }
 function disableAll(box){ Array.prototype.forEach.call(box.querySelectorAll("button"), function(b){ b.disabled = true; }); }
 
-// Skládání ze dílků (pro slabiky i slova)
+// Skládání z kartiček (pro slabiky i slova)
 function assemble(parts, pool, onDone, cheer){
   var slots = el("div","slots"), cards = el("div","cards");
   var filled = [];
@@ -357,10 +654,12 @@ function assemble(parts, pool, onDone, cheer){
       if (k >= parts.length) return;
       if (x === parts[k]){
         speak(x);
-        filled.push(x); slotEls[k].textContent = x; slotEls[k].classList.add("full"); c.classList.add("used");
+        filled.push(x); slotEls[k].textContent = x; slotEls[k].classList.remove("ghost"); slotEls[k].classList.add("full"); c.classList.add("used");
         if (filled.length === parts.length){ slotEls.forEach(function(d){ d.classList.add("okall"); }); disableAll(cards); onDone(); }
       } else {
         c.classList.remove("bad"); void c.offsetWidth; c.classList.add("bad"); speak(x); bad(cheer);
+        slotEls[k].textContent = parts[k]; slotEls[k].classList.add("ghost");
+        var g = G; setTimeout(function(){ if (G === g && filled.length === k) speak(parts[k]); }, 900);
       }
     };
     cards.appendChild(c);
@@ -374,7 +673,7 @@ function qBuild(syl){
   s.appendChild(sayBtn(syl, "Slož slabiku: nejdřív první písmenko, pak druhé"));
   var cheer = el("div","cheer");
   var parts = [syl[0], syl[1]];
-  var pool = shuffle(CON.concat(VOW));
+  var pool = shuffle(myCon().concat(myVow()));
   var r = assemble(parts, pool, function(){ setTimeout(function(){ speak(syl); }, 500); good(cheer); }, cheer);
   s.appendChild(r[0]); s.appendChild(r[1]); s.appendChild(cheer);
   setTimeout(function(){ speak(syl); }, 300);
@@ -386,7 +685,7 @@ function qWords(w){
   s.appendChild(el("div","pic",w.p));
   s.appendChild(sayBtn(w.w, "Slož slovo ze slabik"));
   var cheer = el("div","cheer");
-  var extra = shuffle(SYL.filter(function(x){ return w.s.indexOf(x)<0; })).slice(0, 4 - Math.min(w.s.length,3));
+  var extra = shuffle(mySyl().filter(function(x){ return w.s.indexOf(x)<0; })).slice(0, 4 - Math.min(w.s.length,3));
   var pool = shuffle(w.s.concat(extra));
   var r = assemble(w.s, pool, function(){ setTimeout(function(){ speak(w.w); }, 500); good(cheer); }, cheer);
   s.appendChild(r[0]); s.appendChild(r[1]); s.appendChild(cheer);
@@ -400,14 +699,15 @@ function qRead(word){
   s.appendChild(el("div","word",word));
   s.appendChild(el("p","hint","Přečti slovo a klepni na správný obrázek"));
   var cheer = el("div","cheer");
-  var others = shuffle(READ.filter(function(x){ return x!==word; })).slice(0,2).map(function(x){ return WORDS.filter(function(y){ return y.w===x; })[0]; });
+  var others = shuffle(myRead().filter(function(x){ return x!==word; })).slice(0,2).map(function(x){ return WORDS.filter(function(y){ return y.w===x; })[0]; });
   var pics = el("div","pics");
   shuffle([w].concat(others)).forEach(function(o){
     var b = el("button","pcard",o.p);
     b.onclick = function(){
       if (b.disabled) return;
       if (o===w){ b.classList.add("ok"); disableAll(pics); speak(word); good(cheer); }
-      else { b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); bad(cheer); }
+      else { b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); bad(cheer);
+        Array.prototype.forEach.call(pics.children, function(o2){ if (o2.textContent === w.p) o2.classList.add("hintc"); }); speak(word); }
     };
     pics.appendChild(b);
   });
@@ -452,7 +752,7 @@ function confetti(){
 $("whoBtn").onclick = openWho;
 $("whoForm").onsubmit = function(e){ e.preventDefault(); setPlayer($("nm").value); };
 buildLetters();
-if (DB.active && DB.players[DB.active]) { st = DB.players[DB.active]; renderMenu(); } else { renderMenu(); openWho(); }
+if (DB.active && DB.players[DB.active]) { st = DB.players[DB.active]; ensurePic(); renderMenu(); } else { renderMenu(); openWho(); }
 })();
 </script>
 </body>

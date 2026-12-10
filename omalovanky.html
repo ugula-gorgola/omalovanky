@@ -64,7 +64,7 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:0 0 6px;font-weight:
 </style>
 <div class="wrap">
 <div class="top">
-  <a class="pill home" href="./" aria-label="Zpět na výběr her">🏠</a>
+  <a class="pill home" href="index.html" aria-label="Zpět na výběr her">🏠</a>
   <button class="pill chip" id="whoBtn" aria-label="Změnit hráče"><span class="av" id="pAv"></span><span><small>Hraje</small><b id="pName">…</b></span></button>
   <div class="pill lives" id="lives" aria-label="Životy"></div>
   <div class="pill score" aria-live="polite"><small>Body</small><span class="row2"><b id="score">0</b><small id="best">nejvíc 0</small></span></div>
@@ -269,6 +269,14 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:0 0 6px;font-weight:
 .who .pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .who .pick{display:flex;align-items:center;gap:12px;border:0;background:#fff4f9;border-radius:999px;padding:6px 18px 6px 6px;cursor:pointer;text-align:start;min-height:64px}
 .who .pick .av{width:52px;height:52px}
+.who .pick.hit{outline:4px solid #e0457b;outline-offset:2px;background:#ffe3ef}
+.lbl{font-weight:600}
+#matesBox .lbl{display:block;margin-top:4px}
+.clsf{border-top:3px dotted #f3c6dc;padding:16px 0 18px;display:grid;gap:8px}
+.clsf label{font-weight:600;font-size:16px;display:block;margin-bottom:8px}
+.clsf .clsin{display:flex;gap:8px;flex-wrap:wrap}.clsf .clsin input{flex:1;min-width:150px}
+#clsNow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:18px}#clsNow[hidden]{display:none}
+.dup{background:#ffe3ef;border-radius:16px;padding:10px 14px;margin:10px 0 0;font-weight:600}
 .who .pick b{font-size:20px;display:block;line-height:1.1;font-weight:700}.who .pick small{color:var(--soft)}
 .form{display:grid;gap:0;border-top:3px dotted #f3c6dc;padding-top:20px}
 .form label,.form .lbl{font-weight:600;font-size:16px;margin:22px 0 8px}
@@ -300,13 +308,18 @@ h1{font-size:clamp(30px,4.8vw,44px);line-height:1.05;margin:0 0 6px;font-weight:
     <h2 id="whoH" style="font-size:36px">Kdo hraje?</h2>
     <div id="meAv"><span class="lbl" id="meAvL">Tvůj avatar</span><div class="avs" id="myAvs" role="group" aria-labelledby="meAvL"></div><button type="button" class="btn" id="myAvMore" aria-expanded="false" aria-controls="myAvs">Další avataři</button></div>
     <div class="who" id="whoList"></div>
+    <div id="matesBox" hidden><span class="lbl" id="matesL"></span><div class="who" id="mates"></div></div>
+    <form class="clsf" id="clsForm">
+      <div id="clsNow" hidden><span>Třída <b id="clsName"></b></span> <button type="button" class="btn" id="clsChange">Jiná třída</button></div>
+      <div id="clsRow"><label for="cls">Kód třídy (nepovinný)</label>
+        <div class="clsin"><input type="text" id="cls" maxlength="24" placeholder="např. 1A-LIPOVA" autocomplete="off" style="text-transform:uppercase" aria-describedby="clsHint"><button class="btn" type="submit">Připojit</button></div>
+        <small class="hint" id="clsHint">Kód třídy stačí zadat jednou. Pak uvidíš spolužáky a vybereš se klepnutím.</small></div>
+    </form>
     <form class="form" id="addForm">
       <label for="nm">Nový hráč</label>
       <input type="text" id="nm" maxlength="20" placeholder="Jméno nebo přezdívka" autocomplete="off" required>
       <div class="sug" id="nmSug"></div>
-      <label for="cls">Kód třídy (nepovinný)</label>
-      <input type="text" id="cls" maxlength="24" placeholder="např. 1A-LIPOVA" autocomplete="off" style="text-transform:uppercase" aria-describedby="clsHint">
-      <small class="hint" id="clsHint">Pomocí kódu se připojíš jako hráč do své třídy.</small>
+      <p class="dup" id="nmMsg" role="alert" hidden></p>
       <span class="lbl">Vyber si avatara</span>
       <div class="avs" id="avs"></div>
       <button type="button" class="btn" id="avMore" aria-expanded="false" aria-controls="avs">Další avataři</button>
@@ -1692,8 +1705,8 @@ $('myAvs').addEventListener('click',e=>{const b=e.target.closest('button'),p=P()
   const keep=$('myAvs').classList.contains('all');openWho();myAvMore(keep)});
 function openWho(){
   $('whoX').style.display=P()?'':'none';
-  $('whoList').innerHTML=S.players.map(p=>`<div class="pl"><button class="pick" data-p="${esc(p.id)}"><span class="av" style="${avStyle(p)}">${avatar(p)}</span><span><b>${esc(p.name)}</b><small>rekord ${p.best||0}, ${(p.gal||[]).length} pohlednic${p.cls?', třída '+esc(p.cls):''}</small></span></button><button class="btn" data-del="${esc(p.id)}">${armDel===p.id?'Opravdu smazat?':'Smazat'}</button></div>`).join('');
-  markAv(AVMAIN[rnd(0,AVMAIN.length-1)]);$('cls').value=S.lastCls||'';$('avs').classList.remove('all');$('avMore').setAttribute('aria-expanded','false');$('avMore').textContent='Další avataři';$('whoOv').classList.add('on');
+  $('whoList').innerHTML=S.players.map(p=>`<div class="pl"><button class="pick${dupKey&&nmKey(p)===dupKey?' hit':''}" data-p="${esc(p.id)}"><span class="av" style="${avStyle(p)}">${avatar(p)}</span><span><b>${esc(p.name)}</b><small>rekord ${p.best||0}, ${(p.gal||[]).length} pohlednic${p.cls?', třída '+esc(p.cls):''}</small></span></button><button class="btn" data-del="${esc(p.id)}">${armDel===p.id?'Opravdu smazat?':'Smazat'}</button></div>`).join('');
+  markAv(AVMAIN[rnd(0,AVMAIN.length-1)]);renderCls();renderMates();loadMates();$('avs').classList.remove('all');$('avMore').setAttribute('aria-expanded','false');$('avMore').textContent='Další avataři';$('whoOv').classList.add('on');
   markMyAv();const p=P();myAvMore(!!p&&!AVMAIN.includes(p.av));
   sugNames();
 }
@@ -1712,18 +1725,54 @@ $('whoList').addEventListener('click',e=>{
     S.players=S.players.filter(p=>p.id!==id);armDel=null;if(S.active===id)S.active=null;save();if(P())renderAll();openWho()}
 });
 $('whoX').addEventListener('click',()=>{if(P())$('whoOv').classList.remove('on')});
+/* třída zařízení: kód se zadá jednou, další hráči už ho nepíšou. Spolužáky ze třídy jde vybrat klepnutím. */
+let MATES=null,matesFor='',matesT=0,clsEdit=false,dupKey='',clsBusy=false;
+const mates=()=>{const c=S.lastCls||'';if(!c||matesFor!==c||!MATES)return [];return MATES.filter(d=>!S.players.some(p=>p.cls===c&&nmKey(p)===nmKey(d)))};
+function renderCls(){const c=S.lastCls||'',ed=clsEdit||!c;$('clsNow').hidden=ed;$('clsRow').hidden=!ed;$('clsName').textContent=c;if(ed&&document.activeElement!==$('cls'))$('cls').value=''}
+function renderMates(){const m=mates();$('matesBox').hidden=!m.length;$('matesL').textContent='Spolužáci ze třídy '+(S.lastCls||'')+'. Jsi tu? Klepni na sebe.';
+  $('mates').innerHTML=m.map(d=>`<div class="pl"><button type="button" class="pick${dupKey&&nmKey(d)===dupKey?' hit':''}" data-m="${esc(nmKey(d))}"><span class="av">${avSvg(d.av)}</span><span><b>${esc(d.name)}</b><small>rekord ${d.best||0}</small></span></button></div>`).join('')}
+async function loadMates(force){
+  const c=S.lastCls||'';if(!c){MATES=null;matesFor='';renderMates();return}
+  const p=P();if(p&&p.cls===c&&CLASS){MATES=CLASS;matesFor=c;renderMates();return}
+  if(!force&&matesFor===c&&Date.now()-matesT<60000)return;
+  try{if(fbReady)await fbReady;if(!fb)return;
+    const q=await fb.fs.getDocs(fb.fs.query(fb.fs.collection(fb.db,'classes',c,'players'),fb.fs.limit(60)));
+    if((S.lastCls||'')!==c)return;MATES=mergeRows(q.docs.map(cleanRow),'');matesFor=c;matesT=Date.now()}catch(e){}
+  if($('whoOv').classList.contains('on'))renderMates();
+}
+$('clsChange').addEventListener('click',()=>{clsEdit=true;renderCls();$('cls').focus()});
+$('clsForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(clsBusy)return;const c=normCls($('cls').value);
+  if(!c){clsEdit=false;renderCls();return}
+  clsBusy=true;
+  try{if(await okCls(c)){S.lastCls=c;save();clsEdit=false;$('cls').value='';dupKey='';renderCls();renderMates();await loadMates(true)}}catch(err){}finally{clsBusy=false}
+});
+/* klepnutí na spolužáka: hraju jako on, rekord a pohlednice se dotáhnou ze třídy */
+$('mates').addEventListener('click',e=>{
+  const b=e.target.closest('[data-m]');if(!b)return;const c=S.lastCls||'',d=mates().find(x=>nmKey(x)===b.dataset.m);if(!d||!c)return;
+  let p=S.players.find(x=>!x.cls&&nmKey(x)===nmKey(d));
+  if(p){if(p.av!==d.av){p.was=(p.was||[]).filter(x=>x!==d.av&&x!==p.av).concat(p.av).slice(-8);p.av=d.av}p.cls=c}
+  else{p={id:'p'+Date.now().toString(36)+rnd(100,999),name:d.name,photo:null,av:d.av,cls:c,cur:0,ex:null,done:{},gal:[],score:0,best:d.best||0,lives:MAXL};ensure(p);S.players.push(p)}
+  p.avT=d.avT||0;S.active=p.id;dupKey='';save();$('nmMsg').hidden=true;$('whoOv').classList.remove('on');sel=null;renderAll();listen();
+});
+$('nm').addEventListener('input',()=>{if(dupKey){dupKey='';$('nmMsg').hidden=true;document.querySelectorAll('#whoOv .pick.hit').forEach(x=>x.classList.remove('hit'))}});
 $('whoBtn').addEventListener('click',openWho);
 let adding=false;
 $('addForm').addEventListener('submit',async e=>{
   e.preventDefault();const name=$('nm').value.trim();if(!name||adding)return;
-  adding=true;
-  try{const c=normCls($('cls').value);if(!(await okCls(c)))return}catch(err){}finally{adding=false}
-  const p={id:'p'+Date.now().toString(36)+rnd(100,999),name,photo:null,av:pickAv||AVK[0],cls:normCls($('cls').value),cur:0,ex:null,done:{},gal:[],score:0,best:0,lives:MAXL};
+  adding=true;const c=S.lastCls||'',key=nmKey({name});
+  try{if(c&&matesFor!==c)await loadMates(true)}catch(err){}finally{adding=false}
+  /* jedno jméno = jeden hráč: stejné jméno ve třídě ani na zařízení nejde založit podruhé */
+  if(S.players.some(x=>nmKey(x)===key)||mates().some(x=>nmKey(x)===key)){
+    dupKey=key;const keep=name,av=pickAv;openWho();markAv(av);$('nm').value=keep;
+    $('nmMsg').textContent=name+' už tu je. Jsi to ty? Klepni nahoře na svůj obrázek. Jestli ne, uprav si jméno, třeba „'+name+' 2“.';$('nmMsg').hidden=false;
+    const h=document.querySelector('#whoOv .pick.hit');if(h&&h.scrollIntoView)h.scrollIntoView({block:'center'});return}
+  const p={id:'p'+Date.now().toString(36)+rnd(100,999),name,photo:null,av:pickAv||AVK[0],cls:c,cur:0,ex:null,done:{},gal:[],score:0,best:0,lives:MAXL};
   if(legacy&&!S.players.length){p.ex=legacy.ex;p.done=legacy.done||{};legacy=null}
   ensure(p);
   if(regs(PICS[0]).every(x=>p.done[x.r])){p.fin=true}
   if(p.cls)S.lastCls=p.cls;S.players.push(p);S.active=p.id;save();listen();
-  $('nm').value='';
+  $('nm').value='';dupKey='';$('nmMsg').hidden=true;
   $('whoOv').classList.remove('on');sel=null;renderAll();
   if(p.fin&&!p.saved)setTimeout(showCele,400);
 });
