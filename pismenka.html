@@ -34,7 +34,7 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
 @media (max-width:520px){.title{display:none}}
 .who{border:0;font-size:20px;max-width:40vw;overflow:hidden;text-overflow:ellipsis}
 .ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(61,43,86,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
-.box{background:#fff;border-radius:32px;padding:26px 22px;width:100%;max-width:460px;box-shadow:0 8px 0 var(--edge);text-align:center}
+.box{background:#fff;border-radius:32px;padding:26px 22px;width:100%;max-width:460px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 8px 0 var(--edge);text-align:center}
 .box h2{font-size:34px;margin:0 0 16px}
 .names{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:18px}
 .names:empty{display:none}
@@ -118,8 +118,26 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
 @media (min-width:820px){.play{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
 @media (max-width:819px){.side{max-width:360px;margin:0 auto;width:100%}}
 @media (max-width:560px){.today{grid-template-columns:1fr}}
+.chal{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;border:0;border-radius:28px;padding:14px 18px;margin-bottom:18px;background:#fff;box-shadow:0 6px 0 var(--edge);text-align:left;animation:bob 1.4s ease-in-out infinite}
+.chal:active{transform:translateY(4px);box-shadow:0 2px 0 var(--edge)}
+.chal .ico{font-size:52px;line-height:1}
+.chal b{display:block;font-size:26px}
+.chal span{color:var(--soft)}
+.slots.sp{gap:6px}.slots.sp .slot{min-width:62px;height:78px;font-size:40px;padding:0 6px;border-radius:18px;letter-spacing:0}
+.cards.sp{gap:10px}.cards.sp .card{min-width:76px;height:84px;font-size:42px;padding:0 10px;border-radius:20px;letter-spacing:0}
+.dw{position:relative;width:100%;padding-top:75%;border-radius:24px;overflow:hidden;box-shadow:0 6px 0 #78bf63;background:#a8dd88}
+.dw svg{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.dw .grow{transition:transform .6s cubic-bezier(.2,.9,.3,1.2)}
 .done-msg{background:var(--butter);border-radius:24px;padding:14px 18px;margin-bottom:18px;text-align:center;font-weight:600;font-size:20px}
 .ibtn{font-size:32px;min-width:72px;min-height:60px;padding:4px 16px;line-height:1}
+.kbtns{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.rules{list-style:none;margin:0 0 14px;padding:0;text-align:left}
+.rules li{display:flex;align-items:center;gap:14px;padding:9px 0;font-size:20px;line-height:1.3;border-bottom:2px dashed var(--edge)}
+.rules li:last-child{border-bottom:0}
+.rules .e{font-size:38px;line-height:1;flex:none;width:48px;text-align:center}
+.rules b{display:block}
+.rbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.today .lbtn{font-size:18px;min-height:48px;margin-top:10px}
 .lbtn{font-size:20px;min-height:56px}
 .lbtn.bobbing,.ibtn.bobbing{animation:bob 1s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-6px)}}
@@ -159,11 +177,13 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
       <div id="mpic"></div>
       <div>
         <h2 id="tName">Dnešní zvířátko</h2>
-        <p>Za správnou odpověď dostaneš hvězdičku ⭐ a ta vybarví kousek. Je jedno, kterou hru hraješ. Chyba jednu hvězdičku vezme. Hotové zvířátko najdeš nahoře pod tlapkou 🐾.</p>
+        <p>Vybarvi ho, ať ožije. Je jedno, kterou hru hraješ.</p>
         <div class="meter"><i id="tBar"></i></div>
         <b id="tCnt"></b>
+        <div><button class="btn lbtn" id="rulesBtn"><span aria-hidden="true">❓</span> Jak se hraje</button></div>
       </div>
     </div>
+    <button class="chal hidden" id="chalBtn"><span class="ico" id="chalIco" aria-hidden="true">🌳</span><span><b>Výzva</b><span id="chalTxt"></span></span></button>
     <div class="modes">
       <button class="mode m1" data-mode="hear" id="hearBtn">
         <div class="ico">👂</div><h2>Najdi slabiku</h2><p>Poslechni a najdi správnou kartičku</p>
@@ -183,7 +203,8 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
     <div class="known">
       <p id="letTxt">Moje písmenka (klepni a uslyšíš je):</p>
       <div class="letters" id="letters"></div>
-      <div style="margin-top:12px"><button class="btn lbtn" id="letEdit"><span aria-hidden="true">➕</span> Přidat písmenka</button></div>
+      <div class="kbtns"><button class="btn lbtn" id="letEdit"><span aria-hidden="true">➕</span> Přidat písmenka</button>
+      <button class="btn lbtn" id="lenBtn" aria-pressed="false"></button></div>
     </div>
   </section>
 
@@ -202,6 +223,19 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
   </section>
 </div>
 
+<div class="ov hidden" id="rulesOv" role="dialog" aria-modal="true" aria-labelledby="rulesH">
+  <div class="box">
+    <h2 id="rulesH">Jak se hraje</h2>
+    <ul class="rules">
+      <li><span class="e" aria-hidden="true">🦁</span><span><b>Každý den jedno zvířátko.</b>Tvůj úkol: vybarvit ho, ať ožije.</span></li>
+      <li><span class="e" aria-hidden="true">🎮</span><span><b>Hraj, kterou hru chceš.</b>Všechny malují stejné zvířátko.</span></li>
+      <li><span class="e" aria-hidden="true">⭐</span><span><b>Správně: hvězdička vybarví kousek.</b>Chyba jeden kousek smaže.</span></li>
+      <li><span class="e" aria-hidden="true">🐾</span><span><b>Hotové zvířátko běží do zoo.</b>Najdeš ho nahoře pod tlapkou.</span></li>
+      <li><span class="e" aria-hidden="true">🌳</span><span><b>Chceš víc? Zkus výzvu.</b>Těžší slova a ozdoba do zoo.</span></li>
+    </ul>
+    <div class="rbtns"><button class="btn" id="rulesSay"><span aria-hidden="true">🔊</span> Přečíst</button><button class="btn main" id="rulesOk">Jdu hrát</button></div>
+  </div>
+</div>
 <div class="ov hidden" id="whoOv" role="dialog" aria-modal="true" aria-labelledby="whoH">
   <div class="box">
     <h2 id="whoH">Kdo hraje?</h2>
@@ -296,8 +330,11 @@ function wordOn(w){ for (var i=0;i<w.length;i++) if (!on(w.charAt(i))) return fa
 function myVow(){ return VOW.filter(on); }
 function myCon(){ return CON.filter(on); }
 function mySyl(){ return SYL.filter(wordOn); }
-function myWords(){ return WORDS.filter(function(x){ return wordOn(x.w); }); }
-function myRead(){ return READ.filter(wordOn); }
+var SHORT = 5; // krátká slova = nejvýš pět písmen; dlouhá si hráč zapne přepínačem, výzva je bere vždy
+function lenOk(w){ return (st && st.long) || w.length <= SHORT; }
+function allWords(){ return WORDS.filter(function(x){ return wordOn(x.w); }); }
+function myWords(){ return allWords().filter(function(x){ return lenOk(x.w); }); }
+function myRead(){ return READ.filter(function(w){ return wordOn(w) && lenOk(w); }); }
 function isNew(w){ for (var i=0;i<w.length;i++) if (BASE.indexOf(w.charAt(i)) < 0) return true; return false; }
 // do kola nejdřív slova s přidanými písmenky (nejvýš pět), zbytek doplní ostatní
 function fillNew(a, key){ var nw = shuffle(a.filter(function(x){ return isNew(key(x)); })).slice(0, 5), old = a.filter(function(x){ return !isNew(key(x)); }); return shuffle(nw.concat(fill(old.length ? old : a, ROUND - nw.length))); }
@@ -328,6 +365,7 @@ function setPlayer(name){
   if (!DB.players[name]) { DB.players[name] = legacy ? {total:legacy.total||0, best:legacy.best||{}} : {total:0, best:{}}; legacy = null; }
   DB.active = name; st = DB.players[name]; ensurePic(); save();
   $("whoOv").classList.add("hidden"); editing = false; buildLetters(); renderMenu();
+  if (!st.rules && !st.total) openRules();
 }
 function openWho(){
   var box = $("names"); box.innerHTML = "";
@@ -347,7 +385,7 @@ if (window.speechSynthesis){ pickVoice(); speechSynthesis.onvoiceschanged = pick
 // Jak má hlas vyslovit (malými písmeny, ať to nehláskuje)
 var SAY = {A:"a", E:"e", I:"i", U:"u", M:"em", L:"el", Z:"zet", T:"té", O:"o", Y:"ypsilon", S:"es", P:"pé", J:"jé", K:"ká", N:"en", D:"dé", B:"bé", V:"vé", R:"er", H:"há", C:"cé", F:"ef", G:"gé", AU:"au", MIL:"mil", ALE:"ale", ELA:"ela", EMA:"ema", EMIL:"emil"};
 // Nahrávky českým hlasem (Zuzana) v zvuky/<klíč>.m4a; hlas prohlížeče jen jako záloha a jen český
-var FILES = {}; ("moto limo ulita maso mapa jetel kaktus luna ananas medaile tuba zebra zuby vila traktor hotel citron foto telefon lego gorila tel kak tus nas bra trak tor cit ron fon o y s p j k n d b v r h c f g sova kolo oko bota voda ryba koza ruka hora duha lupa pusa koala banany jahoda raketa kytara hodiny noviny a e i u m l z t au mil zitra vyborne hotovo lama mami mimi ela ema emil lili lilie melu ale zima teta tele auta tati zuza leze").split(" ").forEach(function(k){ FILES[k]=1; });
+var FILES = {}; ("pravidla moto limo ulita maso mapa jetel kaktus luna ananas medaile tuba zebra zuby vila traktor hotel citron foto telefon lego gorila tel kak tus nas bra trak tor cit ron fon o y s p j k n d b v r h c f g sova kolo oko bota voda ryba koza ruka hora duha lupa pusa koala banany jahoda raketa kytara hodiny noviny a e i u m l z t au mil zitra vyborne hotovo lama mami mimi ela ema emil lili lilie melu ale zima teta tele auta tati zuza leze").split(" ").forEach(function(k){ FILES[k]=1; });
 SYL.forEach(function(x){ FILES[x.toLowerCase()] = 1; });
 var au = new Audio(); au.preload = "auto"; var unlocked = false;
 // iPad pustí zvuk až po prvním dotyku: při prvním klepnutí přehrajeme ztlumený zvuk, pak už to jde
@@ -441,7 +479,7 @@ function center(part, wrap){
 }
 var tapXY = null;
 document.addEventListener("click", function(e){ if (e.clientX || e.clientY) tapXY = [e.clientX, e.clientY]; }, true);
-function updCnt(){ $("gcnt").textContent = cntTxt(); setProg(); renderTotal(); }
+function updCnt(){ $("gcnt").textContent = isChal() ? DICO[nextDeco()] + " " + Math.min(G.i, G.qs.length) + " / " + G.qs.length : cntTxt(); setProg(); renderTotal(); }
 // správná odpověď: vybarví další část; vrací true, když je zvířátko hotové
 function paint(){
   ensurePic(); if (!GP || picDone() || st.pic.n >= GP.order.length) return false;
@@ -566,13 +604,22 @@ function drawZoo(){
     })(SPOTS[q], q === 0);
     fence(svg, e, true);
   });
+  decos().forEach(function(d, i){
+    var sp = DSPOTS[i]; if (!sp) return;
+    var g = sv("g",{transform:"translate(" + sp[1] + " " + sp[2] + ") scale(" + sp[3] + ")"}); g.innerHTML = decoSvg(sp[0]);
+    if (!g.firstChild){ var tmp = document.createElement("div"); tmp.innerHTML = '<svg xmlns="' + NS + '"><g>' + decoSvg(sp[0]) + '</g></svg>'; g.appendChild(tmp.firstChild.firstChild); }
+    svg.appendChild(g);
+    if (i === freshDeco){ var b = sv("text",{x:sp[1], y:sp[2]-52*sp[3], "text-anchor":"middle", "font-size":24, stroke:"none"}, "✨");
+      b.appendChild(sv("animateTransform",{attributeName:"transform", type:"translate", values:"0 0;0 -6;0 0", dur:"1s", repeatCount:"indefinite"})); svg.appendChild(b); }
+  });
   svg.appendChild(bubble);
+  if (freshDeco >= 0 && DSPOTS[freshDeco]){ var dn = el("div","zoo-new", "🎉 Nové v zoo: " + DNAME[DSPOTS[freshDeco][0]] + "!"); dn.appendChild(el("small","", nextDeco() ? "Zítra můžeš postavit další." : "Zoo je celé ozdobené.")); box.insertBefore(dn, box.firstChild); }
   if (freshId){ var fp = PICS.filter(function(x){ return x.id === freshId; })[0], nw = el("div","zoo-new", "🎉 " + (fp ? fp.name : "Zvířátko") + " už bydlí v zoo!"); nw.appendChild(el("small","","Zítra čeká nové zvířátko.")); box.insertBefore(nw, box.firstChild); }
   if (!mine.length) box.appendChild(el("div","zoo-empty","Zatím tu nikdo nebydlí. Vybarvi celé dnešní zvířátko a přistěhuje se sem."));
 }
 function showZoo(){
   stopSound(); $("menu").classList.add("hidden"); $("game").classList.add("hidden"); $("zooSec").classList.remove("hidden");
-  drawZoo(); freshId = null; window.scrollTo(0,0);
+  drawZoo(); freshId = null; freshDeco = -1; window.scrollTo(0,0);
 }
 function wordsOpen(){ return today0() >= WORDS_FROM || /odemkni/.test(location.hash); }
 var CHEERS = ["Super!","Výborně!","Paráda!","Jupí!","Bezva!","Skvělé!"];
@@ -581,12 +628,35 @@ var ENC = ["Zkus to znovu","Ještě jednou","Skoro!"];
 // jedny hvězdičky všude: hvězdička = vybarvený kousek dnešního zvířátka
 function renderTotal(){ $("total").textContent = "⭐ " + (st && st.pic ? st.pic.n : 0); $("pName").textContent = DB.active || "Kdo hraje?"; $("zooN").textContent = st && st.zoo ? st.zoo.length : 0; }
 
+// ---------- výzva: po domalování zvířátka šest slov po písmenkách, odměna je ozdoba do zoo (jedna denně) ----------
+var CHAL = 6, freshDeco = -1;
+var DNAME = {tree:"strom", flowers:"kytičky", pond:"jezírko", fountain:"fontána", lamp:"lampa", bush:"keř", balloon:"balónek"};
+var DICO = {tree:"🌳", flowers:"🌷", pond:"💧", fountain:"⛲", lamp:"💡", bush:"🌿", balloon:"🎈"};
+// místa v zoo v pořadí, jak se zaplňují: [druh, x, y, zvětšení]
+var DSPOTS = [["tree",203,158,0.9],["flowers",300,165,0.9],["pond",212,240,1],["fountain",305,258,1],["lamp",231,304,1.1],["bush",332,350,1.1],["flowers",26,168,0.9],["tree",462,262,1],["balloon",132,58,0.9],["flowers",208,350,1.1]];
+function decoSvg(k){
+  if (k === "tree") return '<rect x="-4" y="-24" width="8" height="24" fill="#8a5a33"/><circle cx="-9" cy="-30" r="11" fill="#4fae5c"/><circle cx="9" cy="-30" r="11" fill="#4fae5c"/><circle cx="0" cy="-40" r="13" fill="#6cc65c"/>';
+  if (k === "flowers") return '<path d="M-10 0 V-12 M0 0 V-17 M10 0 V-11" fill="none" stroke="#3f8f4a"/><circle cx="-10" cy="-14" r="5" fill="#ff8fc0"/><circle cx="0" cy="-19" r="5.5" fill="#ffe38a"/><circle cx="10" cy="-13" r="5" fill="#b9a6ff"/>';
+  if (k === "pond") return '<ellipse cx="0" cy="-6" rx="22" ry="9" fill="#7cc8f5"/><ellipse cx="6" cy="-6" rx="6" ry="2.5" fill="#6cc65c"/><circle cx="7" cy="-8" r="2.5" fill="#ff8fc0"/>';
+  if (k === "fountain") return '<path d="M-7 -20 Q-16 -30 -15 -9 M7 -20 Q16 -30 15 -9 M0 -22 V-34" fill="none" stroke="#7cc8f5" stroke-width="4"/><rect x="-4" y="-22" width="8" height="14" fill="#d9d3e8"/><ellipse cx="0" cy="-5" rx="20" ry="7" fill="#7cc8f5"/><path d="M-20 -5 Q-20 4 0 4 Q20 4 20 -5" fill="#d9d3e8"/>';
+  if (k === "lamp") return '<rect x="-2.5" y="-34" width="5" height="34" fill="#6b5a86"/><circle cx="0" cy="-40" r="8" fill="#ffe38a"/>';
+  if (k === "bush") return '<circle cx="-10" cy="-8" r="9" fill="#4fae5c"/><circle cx="10" cy="-8" r="9" fill="#4fae5c"/><circle cx="0" cy="-13" r="11" fill="#6cc65c"/><circle cx="-4" cy="-14" r="2" fill="#ff5fa2" stroke="none"/><circle cx="7" cy="-9" r="2" fill="#ff5fa2" stroke="none"/>';
+  return '<path d="M0 0 Q4 -12 0 -22" fill="none"/><ellipse cx="0" cy="-33" rx="10" ry="12" fill="#ff5f7a"/>';
+}
+function decos(){ if (st && !st.deco) st.deco = []; return st ? st.deco : []; }
+function nextDeco(){ var n = decos().length; return n < DSPOTS.length ? DSPOTS[n][0] : null; }
+function chalToday(){ var d = decos(); return d.length > 0 && d[d.length-1].day === dayKey(today0()); }
+function chalOpen(){ return picDone() && !chalToday() && !!nextDeco() && allWords().length >= 3; }
+// nejdelší slova, která jdou z hráčových písmenek složit
+function chalWords(){ var w = shuffle(allWords()); w.sort(function(a, b){ return b.w.length - a.w.length; }); return shuffle(w.slice(0, CHAL)); }
+
 // ---------- menu ----------
 var editing = false;
 function buildLetters(){
   var box = $("letters"); box.innerHTML = ""; box.className = "letters" + (editing ? " edit" : "");
   $("letTxt").textContent = editing ? "Klepni na písmenka, která chceš cvičit. Šedá se cvičit nebudou." : "Moje písmenka (klepni a uslyšíš je):";
   $("letEdit").innerHTML = editing ? '<span aria-hidden="true">✔</span> Hotovo' : '<span aria-hidden="true">➕</span> Přidat písmenka'; $("letEdit").classList.toggle("main", editing);
+  $("lenBtn").innerHTML = st && st.long ? '<span aria-hidden="true">📏</span> Slova: i dlouhá' : '<span aria-hidden="true">📏</span> Slova: krátká'; $("lenBtn").setAttribute("aria-pressed", st && st.long ? "true" : "false");
   VOW.concat(CON).forEach(function(l){
     var isV = VOW.indexOf(l) >= 0;
     if (!editing && !on(l)) return;
@@ -616,6 +686,10 @@ function renderMenu(){
   ensurePic(); var pic = curPic(), dn = picDone();
   if (pic){ buildPic($("mpic")); $("tName").textContent = "Dnešní zvířátko: " + pic.name; $("tBar").style.width = ((st && st.pic ? st.pic.n : 0)/pic.total*100) + "%"; $("tCnt").textContent = cntTxt(); }
   $("doneMsg").classList.toggle("hidden", !dn);
+  var co = chalOpen(), nd = nextDeco();
+  $("doneMsg").textContent = co ? "🎉 Dnešní zvířátko už bydlí v zoo. Chceš ještě výzvu?" : "🎉 Dnes máš hotovo. Zítra čeká nové zvířátko!";
+  $("chalBtn").classList.toggle("hidden", !co);
+  if (co){ $("chalIco").textContent = DICO[nd]; $("chalTxt").textContent = "Slož slova po písmenkách a postav do zoo: " + DNAME[nd]; }
   if (dn) Array.prototype.forEach.call(document.querySelectorAll(".mode"), function(b){ b.classList.add("locked"); });
   else { $("hearBtn").classList.remove("locked"); $("buildBtn").classList.remove("locked"); }
   $("zooBtn").classList.toggle("bobbing", dn);
@@ -630,6 +704,14 @@ Array.prototype.forEach.call(document.querySelectorAll(".mode"), function(b){
 });
 $("back").onclick = function(){ stopSound(); showMenu(); };
 function showMenu(){ $("game").classList.add("hidden"); $("zooSec").classList.add("hidden"); $("menu").classList.remove("hidden"); renderMenu(); }
+$("chalBtn").onclick = function(){ start("chal"); };
+$("lenBtn").onclick = function(){ if (!st) return; st.long = !st.long; save(); buildLetters(); renderMenu(); };
+var RULES = "Každý den tu čeká jedno zvířátko. Tvůj úkol je vybarvit ho, aby ožilo. Hraj kteroukoli hru. Je to jedno, všechny malují stejné zvířátko. Za správnou odpověď dostaneš hvězdičku a ta vybarví kousek. Chyba jeden kousek smaže. Hotové zvířátko odběhne do tvé zoo. A kdo chce víc, může zkusit výzvu a postavit do zoo strom nebo kytičky.";
+function openRules(){ $("rulesOv").classList.remove("hidden"); if (st && !st.rules){ st.rules = 1; save(); } }
+function closeRules(){ stopSound(); $("rulesOv").classList.add("hidden"); }
+$("rulesBtn").onclick = openRules; $("rulesOk").onclick = closeRules;
+$("rulesSay").onclick = function(){ speakKey("pravidla", RULES); };
+$("rulesOv").onclick = function(e){ if (e.target === this) closeRules(); };
 $("zooBtn").onclick = function(){ if (!st) { openWho(); return; } showZoo(); };
 $("zooBack").onclick = showMenu;
 
@@ -637,9 +719,11 @@ $("zooBack").onclick = showMenu;
 var G = null;
 function start(mode){
   if (!st) { openWho(); return; }
-  ensurePic(); if (picDone()) { showMenu(); return; }
+  ensurePic(); if (mode === "chal" ? !chalOpen() : picDone()) { showMenu(); return; }
   var qs = [];
-  if (mode==="hear" || mode==="build"){
+  if (mode==="chal"){
+    qs = chalWords();
+  } else if (mode==="hear" || mode==="build"){
     qs = fill(mySyl(), ROUND);
   } else if (mode==="words"){
     if (!wordsEnough()) { showMenu(); return; }
@@ -651,17 +735,29 @@ function start(mode){
   editing = false; buildLetters();
   G = {mode:mode, qs:qs, i:0, miss:0, got:0, firstTry:true};
   $("menu").classList.add("hidden"); $("game").classList.remove("hidden");
-  GP = buildPic($("gpic")); updCnt();
+  if (mode === "chal"){ GP = null; buildDeco($("gpic")); } else GP = buildPic($("gpic"));
+  updCnt();
   next();
 }
 // ukazatel nahoře = kolik je vybarveno z dnešního zvířátka (stejné číslo jako pod obrázkem)
-function setProg(){ var p = curPic(); $("progbar").style.width = (p && st && st.pic ? st.pic.n/p.total*100 : 0) + "%"; }
+function isChal(){ return !!G && G.mode === "chal"; }
+// obrázek ozdoby, která s každým slovem povyroste
+function buildDeco(box){
+  var k = nextDeco(); box.innerHTML = "";
+  var w = el("div","dw");
+  w.innerHTML = '<svg ' + SVG_AT + ' aria-hidden="true"><path d="M-2 250 Q120 225 240 245 T482 240 V362 H-2Z" fill="#8fd070" stroke="none"/><ellipse cx="240" cy="300" rx="70" ry="12" fill="#7cc35e" stroke="none"/><g transform="translate(240 300)"><g class="grow" id="growG" transform="scale(1.3)">' + decoSvg(k) + '</g></g></svg>';
+  box.appendChild(w);
+}
+function setProg(){
+  if (isChal()){ var k = Math.min(1, G.i/G.qs.length), g = $("growG"); $("progbar").style.width = (k*100) + "%"; if (g) g.setAttribute("transform","scale(" + (1.3 + 3.7*k).toFixed(2) + ")"); return; }
+  var p = curPic(); $("progbar").style.width = (p && st && st.pic ? st.pic.n/p.total*100 : 0) + "%"; }
 function next(){
-  setProg();
-  if (G.i >= G.qs.length) return finish();
+  if (isChal()) updCnt(); else setProg();
+  if (G.i >= G.qs.length) return isChal() ? finishChal() : finish();
   G.firstTry = true; G.req = false;
   var q = G.qs[G.i];
-  if (G.mode==="hear") qHear(q);
+  if (G.mode==="chal") qSpell(q);
+  else if (G.mode==="hear") qHear(q);
   else if (G.mode==="build") qBuild(q);
   else if (G.mode==="words") qWords(q);
   else qRead(q);
@@ -767,6 +863,23 @@ function qWords(w){
   var r = assemble(w.s, pool, function(){ setTimeout(function(){ speak(w.w); }, 500); good(cheer); }, cheer);
   s.appendChild(r[0]); s.appendChild(r[1]); s.appendChild(cheer);
   setTimeout(function(){ speak(w.w); }, 300);
+}
+
+// Výzva: obrázek + hlas, skládám po písmenkách
+function qSpell(w){
+  var s = $("stage"); s.innerHTML = "";
+  s.appendChild(el("div","pic",w.p));
+  s.appendChild(sayBtn(w.w, "Slož slovo po písmenkách"));
+  var cheer = el("div","cheer"), parts = w.w.split("");
+  var extra = shuffle(myVow().concat(myCon()).filter(function(x){ return parts.indexOf(x) < 0 && !(x === "Y" && parts.indexOf("I") >= 0) && !(x === "I" && parts.indexOf("Y") >= 0); })).slice(0, parts.length > 5 ? 2 : 3);
+  var r = assemble(parts, shuffle(parts.concat(extra)), function(){ setTimeout(function(){ speak(w.w); }, 500); good(cheer); }, cheer);
+  r[0].className += " sp"; r[1].className += " sp";
+  s.appendChild(r[0]); s.appendChild(r[1]); s.appendChild(cheer);
+  setTimeout(function(){ speak(w.w); }, 300);
+}
+function finishChal(){
+  var k = nextDeco(); freshDeco = decos().length; st.deco.push({k:k, day:dayKey(today0())}); save();
+  var g = G; setTimeout(function(){ if (G !== g) return; G = null; showZoo(); confetti(); speakText("Hotovo, šikulko!"); }, 900);
 }
 
 // 4) Přečti slovo: vidím slovo, klepnu na obrázek (bez hlasu, dokud nezkusí)
