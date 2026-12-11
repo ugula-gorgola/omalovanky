@@ -148,6 +148,11 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
 @keyframes bob{50%{transform:translateY(-6px)}}
 .zoo-new{background:var(--butter);border-radius:24px;padding:14px 18px;margin-bottom:16px;text-align:center;font-weight:700;font-size:24px;animation:pop .45s}
 .zoo-new small{display:block;font-weight:500;font-size:18px}
+.ztabs{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;padding:2px 2px 6px}
+.ztab{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:92px;padding:8px 10px;border:3px solid transparent;border-radius:18px;background:#fff;color:inherit;font:inherit;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 3px 0 rgba(61,43,86,.15)}
+.ztab .zti{font-size:26px;line-height:1}
+.ztab small{font-weight:600;font-size:14px;opacity:.7}
+.ztab.on{border-color:#3d2b56;background:var(--butter)}
 .zline{text-align:center;font-weight:600;font-size:20px;margin:14px 0 6px}
 .zwho{background:#fff;border:3px solid var(--edge);border-radius:24px;padding:14px 16px;margin-top:12px}
 .zwho b{display:block;font-size:20px;margin-bottom:10px}
@@ -262,7 +267,7 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
   </div>
 </div>
 
-<script src="pismenka-obrazky.js?v=2"></script>
+<script src="pismenka-obrazky.js?v=3"></script>
 <script src="avatary.js?v=2"></script>
 <script>
 (function(){
@@ -655,6 +660,7 @@ var PENS = [
   {cx:95,  cy:205, rx:78,  ry:26, h:11, k:0.75}, {cx:390, cy:205, rx:78, ry:26, h:11, k:0.75},
   {cx:118, cy:300, rx:105, ry:40, h:14, k:1},    {cx:402, cy:305, rx:70, ry:34, h:14, k:0.9}
 ];
+var AREAS = [["🦁","Savana"],["🌲","Les"],["🐮","Statek"],["🦆","Louka a rybník"],["🌍","Daleké kraje"]], zooAr = -1; // oblasti zoo, v každé 6 výběhů
 var PENMAP = [4, 5, 2, 3, 0, 1];                           // které zvířátko (pořadí v PICS) bydlí ve kterém výběhu
 var SPOTS = [[0,0.4,1],[-0.52,-0.3,0.62],[0.52,-0.3,0.62]]; // místo ve výběhu: [dx, dy, zmenšení]
 function fence(svg, e, front){
@@ -675,6 +681,20 @@ function animalNode(pic){
 }
 function drawZoo(){
   var box = $("zoo"); box.innerHTML = "";
+  var mine0 = st && st.zoo ? st.zoo : [], fr0 = freshId ? picById(freshId) : null;
+  // která oblast se ukáže: ta s novým zvířátkem, jinak naposledy otevřená, jinak první, kde už někdo bydlí
+  if (fr0) zooAr = fr0.ar || 0;
+  if (zooAr < 0){ zooAr = 0; if (mine0.length){ var lp = picById(mine0[mine0.length-1].id); if (lp) zooAr = lp.ar || 0; } }
+  var APICS = PICS.filter(function(x){ return (x.ar || 0) === zooAr; });
+  var tabs = el("div","ztabs");
+  AREAS.forEach(function(ar, ai){
+    var inAr = PICS.filter(function(x){ return (x.ar || 0) === ai; }), have = inAr.filter(function(x){ return mine0.some(function(z){ return z.id === x.id; }); }).length;
+    var tb = el("button","ztab" + (ai === zooAr ? " on" : ""), ""); tb.setAttribute("aria-pressed", ai === zooAr ? "true" : "false");
+    tb.appendChild(el("span","zti",ar[0])); tb.appendChild(el("span","",ar[1])); tb.appendChild(el("small","", have + "/" + inAr.length));
+    tb.onclick = function(){ zooAr = ai; zooPen = null; drawZoo(); };
+    tabs.appendChild(tb);
+  });
+  box.appendChild(tabs);
   var w = el("div","zmap");
   w.innerHTML = '<svg ' + SVG_AT + ' role="img" aria-label="Moje zoo">' +
     '<rect x="-2" y="-2" width="484" height="100" fill="#aee3ff" stroke="none"/>' +
@@ -696,7 +716,7 @@ function drawZoo(){
     bubble.style.display = ""; svg.appendChild(bubble);
   }
   PENS.forEach(function(e, i){
-    var j = PENMAP.indexOf(i), pic = j >= 0 && j < PICS.length ? PICS[j] : null;
+    var j = PENMAP.indexOf(i), pic = j >= 0 && j < APICS.length ? APICS[j] : null;
     var myN = pic ? mine.filter(function(z){ return z.id === pic.id; }).length : 0;
     // kdo ve výběhu bydlí: ve třídě já (jednou, vepředu) a spolužáci, bez třídy moje zvířátka jako dřív
     var who = [], q0;
@@ -707,7 +727,7 @@ function drawZoo(){
     fence(svg, e, false);
     if (!cnt) svg.appendChild(sv("text",{x:e.cx, y:e.cy+e.ry*0.45, "text-anchor":"middle", "font-size":e.ry*1.2, "font-weight":700, fill:"#9cc98a", stroke:"none"}, "?"));
     for (var q = cnt-1; q >= 0; q--) (function(sp, first, own){
-      var x = e.cx + sp[0]*e.rx, y = e.cy + sp[1]*e.ry, s = pic.zs*e.k*sp[2], top = y - 205*s;
+      var x = e.cx + sp[0]*e.rx, y = e.cy + sp[1]*e.ry, s = pic.zs*e.k*sp[2], top = y - (pic.th || 205)*s;
       var g = sv("g",{transform:"translate("+x.toFixed(1)+" "+y.toFixed(1)+") scale("+s.toFixed(3)+") translate("+(-pic.foot[0])+" "+(-pic.foot[1])+")", "class":"tap"});
       var an = animalNode(pic); g.appendChild(an); svg.appendChild(g);
       if (cls){
