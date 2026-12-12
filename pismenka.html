@@ -750,28 +750,35 @@ function drawMap(box, mine, ms){
   w.innerHTML = h; box.appendChild(w);
   var svg = w.firstChild;
   AREAS.forEach(function(ar, ai){
-    var c = MAPP[ai], th = THEME[ai], inAr = PICS.filter(function(x){ return (x.ar || 0) === ai; }), have = 0, isNew = false;
+    var c = MAPP[ai], th = THEME[ai], inAr = PICS.filter(function(x){ return (x.ar || 0) === ai; }), have = areaCount(ai, mine, ms), isNew = false;
+    // prázdný pavilon (nikdo tam nemá zvířátko) je zašedlý, ale dá se otevřít
+    var off = !have; if (off) th = {ground:"#e3e1e6", pen:"#f0eef2", q:"#a9a4b0", deco:th.deco};
     var g = sv("g",{"class":"tap", role:"button", tabindex:"0"});
-    g.appendChild(sv("ellipse",{cx:c[0], cy:c[1]+12, rx:76, ry:54, fill:th.ground, stroke:"#b88a55"}));
+    g.appendChild(sv("ellipse",{cx:c[0], cy:c[1]+12, rx:76, ry:54, fill:th.ground, stroke: off ? "#b3aebb" : "#b88a55"}));
     var dg = sv("g",{}); dg.innerHTML = zdeco(th.deco[0], c[0]-66, c[1]-6, 0.45) + zdeco(th.deco[2], c[0]+66, c[1]-4, 0.45);
     if (!dg.firstChild){ var tmp = document.createElement("div"); tmp.innerHTML = '<svg xmlns="' + NS + '"><g>' + zdeco(th.deco[0], c[0]-66, c[1]-6, 0.45) + zdeco(th.deco[2], c[0]+66, c[1]-4, 0.45) + '</g></svg>'; dg = tmp.firstChild.firstChild; }
+    if (off) dg.setAttribute("opacity", 0.3);
     g.appendChild(dg);
     inAr.forEach(function(pic, k){
       var x = c[0] + (k%3 - 1)*40, y = c[1] + 14 + Math.floor(k/3)*34, own = mine.filter(function(z){ return z.id === pic.id; });
-      var theirs = !own.length && ms.some(function(m){ return m.zoo.some(function(z){ return z.id === pic.id; }); });
-      if (!own.length && !theirs){
+      var nT = ms.filter(function(m){ return m.zoo.some(function(z){ return z.id === pic.id; }); }).length, nAll = nT + (own.length ? 1 : 0);
+      if (!nAll){
         g.appendChild(sv("circle",{cx:x, cy:y-9, r:9, fill:th.pen, stroke:th.q, "stroke-width":2}));
         g.appendChild(sv("text",{x:x, y:y-4, "text-anchor":"middle", "font-size":13, "font-weight":700, fill:th.q, stroke:"none"}, "?"));
         return;
       }
       var fresh = own.some(function(z){ return z.day === today; }); if (fresh) isNew = true;
-      var s = 0.15, a = sv("g",{opacity: theirs ? 0.45 : 1, transform:"translate(" + x + " " + y + ") scale(" + s + ") translate(" + (-pic.foot[0]) + " " + (-pic.foot[1]) + ")"});
-      a.appendChild(animalNode(pic)); g.appendChild(a);
+      // tolik zvířátek, kolik jich tam bydlí (nejvýš 3 vedle sebe, zbytek řekne číslo na cedulce)
+      var nShow = Math.min(3, nAll), s = nShow > 1 ? 0.12 : 0.15, j;
+      for (j = nShow - 1; j >= 0; j--){
+        var ox = (j - (nShow-1)/2) * 11, oy = j === 0 ? 0 : -3;
+        var a = sv("g",{transform:"translate(" + (x + ox) + " " + (y + oy) + ") scale(" + s + ") translate(" + (-pic.foot[0]) + " " + (-pic.foot[1]) + ")"});
+        a.appendChild(animalNode(pic)); g.appendChild(a);
+      }
     });
-    have = areaCount(ai, mine, ms);
     var txt = ar[0] + " " + ar[1] + " " + have, wd = txt.length*7.4 + 22, sy = c[1] - 54;
-    g.appendChild(sv("rect",{x:c[0]-wd/2, y:sy, width:wd, height:25, rx:12.5, fill: isNew ? "#ffe38a" : "#fff", "stroke-width":2.5}));
-    g.appendChild(sv("text",{x:c[0], y:sy+17.5, "text-anchor":"middle", "font-size":13.5, "font-weight":700, fill:"#3d2b56", stroke:"none"}, txt));
+    g.appendChild(sv("rect",{x:c[0]-wd/2, y:sy, width:wd, height:25, rx:12.5, fill: isNew ? "#ffe38a" : off ? "#f0eef2" : "#fff", stroke: off ? "#a9a4b0" : "#3d2b56", "stroke-width":2.5}));
+    g.appendChild(sv("text",{x:c[0], y:sy+17.5, "text-anchor":"middle", "font-size":13.5, "font-weight":700, fill: off ? "#7d7786" : "#3d2b56", stroke:"none"}, txt));
     if (isNew){
       var b = sv("g",{}); b.appendChild(sv("rect",{x:c[0]+wd/2-26, y:sy-15, width:52, height:20, rx:10, fill:"#ff8a5c", "stroke-width":2}));
       b.appendChild(sv("text",{x:c[0]+wd/2, y:sy-1, "text-anchor":"middle", "font-size":12, "font-weight":700, fill:"#fff", stroke:"none"}, "NOVÉ"));
