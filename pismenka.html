@@ -148,9 +148,8 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
 @keyframes bob{50%{transform:translateY(-6px)}}
 .zoo-new{background:var(--butter);border-radius:24px;padding:14px 18px;margin-bottom:16px;text-align:center;font-weight:700;font-size:24px;animation:pop .45s}
 .zoo-new small{display:block;font-weight:500;font-size:18px}
-.zhead{display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:26px;flex-wrap:wrap}
-.zhead small{font-weight:600;font-size:16px;color:var(--soft)}
-.zhead .zback{min-height:48px;font-size:18px}
+.zhead{margin:-4px 0 12px}
+.zhead small{font-weight:600;font-size:18px;color:var(--soft)}
 .zmap .tap:focus-visible ellipse{stroke:#3d2b56;stroke-width:5}
 .zline{text-align:center;font-weight:600;font-size:20px;margin:14px 0 6px}
 .zwho{background:#fff;border:3px solid var(--edge);border-radius:24px;padding:14px 16px;margin-top:12px}
@@ -158,6 +157,10 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
 .zchips{display:flex;flex-wrap:wrap;gap:10px}
 .zchip{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:999px;padding:5px 14px 5px 5px;font-weight:600;font-size:18px}
 .zchip svg{width:36px;height:36px;display:block}
+.zchip.zgo{border:0;font:inherit;font-weight:700;font-size:18px;color:inherit;cursor:pointer;background:var(--butter);box-shadow:0 4px 0 var(--edge);min-height:52px;padding:6px 18px 6px 8px}
+.zchip.zgo svg{width:44px;height:44px}
+.zchip.zgo:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.zsoft{font-size:17px;font-weight:500;color:var(--soft)}
 .zcls{display:flex;justify-content:center;margin-top:14px}
 .zcls .btn{font-size:18px;min-height:48px}
 .zcls span{color:var(--soft);font-size:16px}
@@ -184,7 +187,7 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
   <div class="top">
     <a class="stars home" href="index.html" aria-label="Zpět na výběr her">🏠</a>
     <h1 class="title">Pís<span>men</span>ka</h1>
-    <div class="tr"><button class="stars zoo-pill" id="zooBtn" aria-label="Moje zoo"><span aria-hidden="true">🐾</span> <span id="zooN">0</span></button>
+    <div class="tr"><button class="stars zoo-pill" id="zooBtn" aria-label="Zoo"><span aria-hidden="true">🗺️</span> Zoo <span id="zooN">0</span></button>
     <button class="stars who" id="whoBtn" aria-label="Změnit hráče"><span id="pName">…</span> · <span id="total">⭐ 0</span></button></div>
   </div>
 
@@ -201,6 +204,7 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
         <div><button class="btn lbtn" id="rulesBtn"><span aria-hidden="true">❓</span> Jak se hraje</button></div>
       </div>
     </div>
+    <button class="btn hidden" id="catchBtn" style="display:block;margin:0 auto 14px"><span aria-hidden="true">🗺️</span> Dodělat zvířátko, které mi chybí</button>
     <button class="chal hidden" id="chalBtn"><span class="ico" id="chalIco" aria-hidden="true">🌳</span><span><b>Výzva</b><span id="chalTxt"></span></span></button>
     <div class="modes">
       <button class="mode m1" data-mode="hear" id="hearBtn">
@@ -227,7 +231,7 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
   </section>
 
   <section id="zooSec" class="hidden">
-    <div class="bar"><button class="btn ibtn" id="zooBack" aria-label="Zpět">⬅</button><h2 style="margin:0" id="zooTitle">🐾 Moje zoo</h2></div>
+    <div class="bar"><button class="btn ibtn" id="zooBack" aria-label="Zpět">⬅</button><h2 style="margin:0" id="zooTitle">🗺️ Moje zoo</h2></div>
     <div class="zoo" id="zoo"></div>
   </section>
 
@@ -249,7 +253,7 @@ button:focus-visible{outline:4px solid #7fb6ff;outline-offset:3px}
       <li><span class="e" aria-hidden="true">🦁</span><span><b>Každý den jedno zvířátko.</b>Tvůj úkol: vybarvit ho, ať ožije.</span></li>
       <li><span class="e" aria-hidden="true">🎮</span><span><b>Hraj, kterou hru chceš.</b>Všechny malují stejné zvířátko.</span></li>
       <li><span class="e" aria-hidden="true">⭐</span><span><b>Správně: hvězdička vybarví kousek.</b>Chyba jeden kousek smaže.</span></li>
-      <li><span class="e" aria-hidden="true">🐾</span><span><b>Hotové zvířátko běží do zoo.</b>Najdeš ho nahoře pod tlapkou.</span></li>
+      <li><span class="e" aria-hidden="true">🗺️</span><span><b>Hotové zvířátko běží do zoo.</b>Najdeš ho nahoře pod mapkou.</span></li>
       <li><span class="e" aria-hidden="true">🤫</span><span><b>A pak čeká tajemství.</b>Zkus ho najít.</span></li>
     </ul>
     <div class="rbtns"><button class="btn" id="rulesSay"><span aria-hidden="true">🔊</span> Přečíst</button><button class="btn main" id="rulesOk">Jdu hrát</button></div>
@@ -465,6 +469,17 @@ function ensurePic(){
   st.zoo = st.zoo.filter(function(z){ return !!picById(z.id); });
   var k = dayKey(today0());
   if (!st.pic || st.pic.day !== k || typeof st.pic.n !== "number" || !picById(st.pic.id)) st.pic = {day:k, id:pickToday().id, n:0, done:false};
+}
+// zvířátka, která už byla na řadě a já je nemám (třeba proto, že jsem přišla později)
+function missed(){
+  if (!st) return [];
+  var n = Math.round((today0()-PIC_START)/864e5), lim = Math.max(0, Math.min(n, PICS.length));
+  return PICS.slice(0, lim).filter(function(x){ return !owns(x.id); });
+}
+function catchLeft(){ return !!st && st.extraDay !== dayKey(today0()); }   // jedno dodělané zvířátko denně
+function startCatch(id){
+  if (!st || !picDone() || !catchLeft() || !picById(id) || owns(id)) return;
+  var k = dayKey(today0()); st.pic = {day:k, id:id, n:0, done:false, extra:1}; st.extraDay = k; save(); showMenu(); window.scrollTo(0,0);
 }
 function curPic(){ return (st && st.pic && picById(st.pic.id)) || PICS[0] || null; }
 function picDone(){ return !!st && !!st.pic && !!st.pic.done; }
@@ -717,8 +732,15 @@ function zdeco(k, x, y, s){
   return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + (m[k] || "") + '</g>';
 }
 // úvodní mapka zoo: pět pavilonů, v každém malá zvířátka, která už tam bydlí; klepnutí otevře pavilon
+function areaCount(ai, mine, ms){
+  var n = 0;
+  PICS.forEach(function(x){ if ((x.ar || 0) !== ai) return;
+    if (mine.some(function(z){ return z.id === x.id; })) n++;
+    ms.forEach(function(m){ if (m.zoo.some(function(z){ return z.id === x.id; })) n++; }); });
+  return n;
+}
 var MAPP = [[92,96],[240,80],[388,96],[122,262],[358,262]];
-function drawMap(box, mine){
+function drawMap(box, mine, ms){
   var w = el("div","zmap"), today = dayKey(today0()), i;
   var h = '<svg ' + SVG_AT + ' role="img" aria-label="Mapa zoo">' +
     '<rect x="-2" y="-2" width="484" height="364" fill="#a8dd88" stroke="none"/>' +
@@ -736,16 +758,18 @@ function drawMap(box, mine){
     g.appendChild(dg);
     inAr.forEach(function(pic, k){
       var x = c[0] + (k%3 - 1)*40, y = c[1] + 14 + Math.floor(k/3)*34, own = mine.filter(function(z){ return z.id === pic.id; });
-      if (!own.length){
+      var theirs = !own.length && ms.some(function(m){ return m.zoo.some(function(z){ return z.id === pic.id; }); });
+      if (!own.length && !theirs){
         g.appendChild(sv("circle",{cx:x, cy:y-9, r:9, fill:th.pen, stroke:th.q, "stroke-width":2}));
         g.appendChild(sv("text",{x:x, y:y-4, "text-anchor":"middle", "font-size":13, "font-weight":700, fill:th.q, stroke:"none"}, "?"));
         return;
       }
-      have++; var fresh = own.some(function(z){ return z.day === today; }); if (fresh) isNew = true;
-      var s = 0.15, a = sv("g",{transform:"translate(" + x + " " + y + ") scale(" + s + ") translate(" + (-pic.foot[0]) + " " + (-pic.foot[1]) + ")"});
+      var fresh = own.some(function(z){ return z.day === today; }); if (fresh) isNew = true;
+      var s = 0.15, a = sv("g",{opacity: theirs ? 0.45 : 1, transform:"translate(" + x + " " + y + ") scale(" + s + ") translate(" + (-pic.foot[0]) + " " + (-pic.foot[1]) + ")"});
       a.appendChild(animalNode(pic)); g.appendChild(a);
     });
-    var txt = ar[0] + " " + ar[1] + " " + have + "/" + inAr.length, wd = txt.length*7.4 + 22, sy = c[1] - 54;
+    have = areaCount(ai, mine, ms);
+    var txt = ar[0] + " " + ar[1] + " " + have, wd = txt.length*7.4 + 22, sy = c[1] - 54;
     g.appendChild(sv("rect",{x:c[0]-wd/2, y:sy, width:wd, height:25, rx:12.5, fill: isNew ? "#ffe38a" : "#fff", "stroke-width":2.5}));
     g.appendChild(sv("text",{x:c[0], y:sy+17.5, "text-anchor":"middle", "font-size":13.5, "font-weight":700, fill:"#3d2b56", stroke:"none"}, txt));
     if (isNew){
@@ -753,7 +777,7 @@ function drawMap(box, mine){
       b.appendChild(sv("text",{x:c[0]+wd/2, y:sy-1, "text-anchor":"middle", "font-size":12, "font-weight":700, fill:"#fff", stroke:"none"}, "NOVÉ"));
       b.appendChild(sv("animateTransform",{attributeName:"transform", type:"translate", values:"0 0;0 -4;0 0", dur:"1s", repeatCount:"indefinite"})); g.appendChild(b);
     }
-    g.setAttribute("aria-label", ar[1] + ", " + have + " z " + inAr.length + " zvířátek" + (isNew ? ", nové zvířátko" : ""));
+    g.setAttribute("aria-label", ar[1] + ", bydlí tu zvířátek: " + have + (isNew ? ", nové zvířátko" : ""));
     function open(){ zooAr = ai; zooPen = null; drawZoo(); }
     g.onclick = open; g.onkeydown = function(ev){ if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); open(); } };
     svg.appendChild(g);
@@ -768,13 +792,13 @@ function drawZoo(){
   else if (freshDeco >= 0 && zooAr < 0){ zooAr = 0; if (mine0.length){ var lp = picById(mine0[mine0.length-1].id); if (lp) zooAr = lp.ar || 0; } }
   var mine = mine0, cls = st ? clsOf : "", ms = cls ? mates() : [], total = mine.length, kids = mine.length ? 1 : 0;
   ms.forEach(function(m){ total += m.zoo.length; if (m.zoo.length) kids++; });
-  $("zooTitle").textContent = cls ? "🐾 Zoo naší třídy" : "🐾 Moje zoo";
-  if (zooAr < 0) drawMap(box, mine); else {
+  $("zooTitle").textContent = cls ? "🗺️ Zoo naší třídy" : "🗺️ Moje zoo";
+  $("zooBack").setAttribute("aria-label", zooAr < 0 ? "Zpět do hry" : "Zpět na mapu zoo");
+  if (zooAr < 0) drawMap(box, mine, ms); else {
   var APICS = PICS.filter(function(x){ return (x.ar || 0) === zooAr; }), TH = THEME[zooAr] || THEME[2];
-  var head = el("div","zhead"), bk = el("button","btn zback","← Mapa zoo");
-  bk.onclick = function(){ zooAr = -1; zooPen = null; drawZoo(); window.scrollTo(0,0); };
-  head.appendChild(bk); head.appendChild(el("b","", AREAS[zooAr][0] + " " + AREAS[zooAr][1]));
-  head.appendChild(el("small","", APICS.filter(function(x){ return mine.some(function(z){ return z.id === x.id; }); }).length + " z " + APICS.length));
+  var head = el("div","zhead"), arN = areaCount(zooAr, mine, ms);
+  $("zooTitle").textContent = AREAS[zooAr][0] + " " + AREAS[zooAr][1];
+  head.appendChild(el("small","", "Bydlí tu " + arN + " " + (arN === 1 ? "zvířátko" : arN > 1 && arN < 5 ? "zvířátka" : "zvířátek")));
   box.appendChild(head);
   var w = el("div","zmap");
   w.innerHTML = '<svg ' + SVG_AT + ' role="img" aria-label="Moje zoo">' +
@@ -787,10 +811,17 @@ function drawZoo(){
   box.appendChild(w);
   var svg = w.firstChild, bubble = sv("g",{style:"display:none"});
   function say(x, top, nm){
-    var wd = nm.length*9 + 24, by = Math.max(4, top - 26), bx = Math.max(wd/2 + 4, Math.min(476 - wd/2, x));
+    // druhé klepnutí na stejné zvířátko nebo klepnutí na jmenovku (křížek) ji zavře
+    var key = x.toFixed(1) + "|" + top.toFixed(1);
+    if (bubble.style.display !== "none" && bubble.getAttribute("data-k") === key){ bubble.style.display = "none"; return; }
+    var wd = nm.length*9 + 46, by = Math.max(4, top - 28), bx = Math.max(wd/2 + 4, Math.min(476 - wd/2, x));
     while (bubble.firstChild) bubble.removeChild(bubble.firstChild);
-    bubble.appendChild(sv("rect",{x:bx-wd/2, y:by, width:wd, height:24, rx:12, fill:"#fff", "stroke-width":2}));
-    bubble.appendChild(sv("text",{x:bx, y:by+17, "text-anchor":"middle", "font-size":14, "font-weight":700, fill:"#3d2b56", stroke:"none"}, nm));
+    bubble.appendChild(sv("rect",{x:bx-wd/2, y:by, width:wd, height:26, rx:13, fill:"#fff", "stroke-width":2}));
+    bubble.appendChild(sv("text",{x:bx-11, y:by+18, "text-anchor":"middle", "font-size":14, "font-weight":700, fill:"#3d2b56", stroke:"none"}, nm));
+    bubble.appendChild(sv("circle",{cx:bx+wd/2-14, cy:by+13, r:9, fill:"#f3e9ff", "stroke-width":1.5}));
+    bubble.appendChild(sv("path",{d:"M" + (bx+wd/2-18) + " " + (by+9) + " l8 8 m0 -8 l-8 8", fill:"none", "stroke-width":2.2}));
+    bubble.setAttribute("data-k", key); bubble.setAttribute("class","tap"); bubble.setAttribute("role","button"); bubble.setAttribute("aria-label","Zavřít jmenovku");
+    bubble.onclick = function(){ bubble.style.display = "none"; };
     bubble.style.display = ""; svg.appendChild(bubble);
   }
   PENS.forEach(function(e, i){
@@ -822,11 +853,11 @@ function drawZoo(){
       g.onclick = function(){ say(x, top, cls ? pic.name + " · " + (own ? own.name : "já") : pic.name); };
       if (cls && own && ab) ab.onclick = g.onclick;
     })(SPOTS[q], q === 0, who[q]);
-    if (more > 0) (function(){
-      // víc dětí než míst: kolečko +N, klepnutí vypíše všechny pod mapou
-      var mx = e.cx + e.rx - 4, my = e.cy + e.ry - 2, mg = sv("g",{"class":"tap"});
-      mg.appendChild(sv("circle",{cx:mx, cy:my, r:13, fill:"#ffe38a", "stroke-width":2}));
-      mg.appendChild(sv("text",{x:mx, y:my+5, "text-anchor":"middle", "font-size":13, "font-weight":700, fill:"#3d2b56", stroke:"none"}, "+" + more));
+    if (cls && who.length) (function(){
+      // štítek u výběhu: kolik zvířátek tu bydlí celkem; hvězdička a žlutá = jedno z nich je moje. Klepnutí vypíše všechny pod mapou
+      var tx = (myN ? "⭐ " : "") + who.length, bw = myN ? 46 : 28, mx = e.cx + e.rx - 6, my = e.cy + e.ry - 2, mg = sv("g",{"class":"tap", role:"button", "aria-label": pic.name + ": zvířátek " + who.length + (myN ? ", jedno je moje" : "")});
+      mg.appendChild(sv("rect",{x:mx-bw/2, y:my-13, width:bw, height:26, rx:13, fill: myN ? "#ffe38a" : "#fff", "stroke-width":2}));
+      mg.appendChild(sv("text",{x:mx, y:my+5, "text-anchor":"middle", "font-size":13, "font-weight":700, fill:"#3d2b56", stroke:"none"}, tx));
       mg.onclick = function(){ zooPen = zooPen === pic.id ? null : pic.id; drawZoo(); var p = $("zwho"); if (p && p.scrollIntoView) p.scrollIntoView({behavior:"smooth", block:"nearest"}); };
       svg.appendChild(mg);
     })();
@@ -845,6 +876,21 @@ function drawZoo(){
   if (freshDeco >= 0 && DSPOTS[freshDeco]){ var dn = el("div","zoo-new", "🎉 Nové v zoo: " + DNAME[DSPOTS[freshDeco][0]] + "!"); dn.appendChild(el("small","", nextDeco() ? "Zítra můžeš postavit další." : "Zoo je celé ozdobené.")); box.insertBefore(dn, box.firstChild); }
   if (freshId){ var fp = PICS.filter(function(x){ return x.id === freshId; })[0], nw = el("div","zoo-new", "🎉 " + (fp ? fp.name : "Zvířátko") + " už bydlí v zoo!"); nw.appendChild(el("small","","Zítra čeká nové zvířátko.")); box.insertBefore(nw, box.firstChild); }
   if (cls && total) box.appendChild(el("div","zline", "V zoo bydlí " + total + " " + (total === 1 ? "zvířátko" : total < 5 ? "zvířátka" : "zvířátek") + " od " + kids + " " + (kids === 1 ? "dítěte" : "dětí") + "."));
+  // chybějící zvířátka: v pavilonu jdou dodělat (jedno denně, až po dnešním), na mapce jen napoví
+  var ms0 = missed(), msA = zooAr >= 0 ? ms0.filter(function(x){ return (x.ar || 0) === zooAr; }) : [];
+  if (zooAr < 0 && ms0.length) box.appendChild(el("div","zline zsoft", "Chybí ti " + ms0.length + " " + (ms0.length === 1 ? "zvířátko" : ms0.length < 5 ? "zvířátka" : "zvířátek") + ", která už tu byla. V pavilonu si je můžeš dodělat."));
+  if (msA.length){
+    var can = picDone() && catchLeft(), mp = el("div","zwho"), mc = el("div","zchips");
+    mp.appendChild(el("b","", can ? "Tahle zvířátka ti tu chybí. Které si dnes doděláš?" : !picDone() ? "Tahle zvířátka ti tu chybí. Nejdřív vybarvi dnešní zvířátko, pak si jedno doděláš." : "Tahle zvířátka ti tu chybí. Další si doděláš zítra."));
+    msA.forEach(function(x){
+      var c = el(can ? "button" : "div", "zchip" + (can ? " zgo" : ""));
+      c.innerHTML = '<svg ' + SVG_AT + ' aria-hidden="true"><g transform="translate(240 180) scale(1.55) translate(' + (-x.foot[0]) + ' ' + (-x.foot[1] + (x.th || 205)/2) + ')"></g></svg>';
+      c.firstChild.firstChild.appendChild(animalNode(x)); c.appendChild(el("span","", x.name));
+      if (can) c.onclick = function(){ startCatch(x.id); };
+      mc.appendChild(c);
+    });
+    mp.appendChild(mc); box.appendChild(mp);
+  }
   var zp = zooPen && cls && zooAr >= 0 ? picById(zooPen) : null;
   if (zp){
     var pn = el("div","zwho"), ch = el("div","zchips"); pn.id = "zwho"; pn.appendChild(el("b","", zp.name + ": kdo ho vybarvil"));
@@ -928,7 +974,7 @@ function renderMenu(){
   $("wordsBtn").classList.toggle("locked", !open); $("readBtn").classList.toggle("locked", !open);
   // zvířátko dne: po domalování se hra do zítřka zamkne
   ensurePic(); var pic = curPic(), dn = picDone();
-  if (pic){ buildPic($("mpic")); $("tName").textContent = "Dnešní zvířátko: " + pic.name; $("tBar").style.width = ((st && st.pic ? st.pic.n : 0)/pic.total*100) + "%"; $("tCnt").textContent = cntTxt(); }
+  if (pic){ buildPic($("mpic")); $("tName").textContent = (st && st.pic && st.pic.extra ? "Dodělávám: " : "Dnešní zvířátko: ") + pic.name; $("tBar").style.width = ((st && st.pic ? st.pic.n : 0)/pic.total*100) + "%"; $("tCnt").textContent = cntTxt(); }
   $("doneMsg").classList.toggle("hidden", !dn);
   var co = chalOpen() && st.chalSeen === dayKey(today0()), nd = nextDeco();
   $("doneMsg").textContent = co ? "🤫 Našla se tajná výzva!" : "🎉 Dnes máš hotovo. Zítra čeká nové zvířátko!";
@@ -937,6 +983,8 @@ function renderMenu(){
   if (dn) Array.prototype.forEach.call(document.querySelectorAll(".mode"), function(b){ b.classList.add("locked"); });
   else { $("hearBtn").classList.remove("locked"); $("buildBtn").classList.remove("locked"); }
   $("zooBtn").classList.toggle("bobbing", dn);
+  var cm = dn && catchLeft() ? missed() : [];
+  $("catchBtn").classList.toggle("hidden", !cm.length);
 }
 Array.prototype.forEach.call(document.querySelectorAll(".mode"), function(b){
   b.onclick = function(){
@@ -959,6 +1007,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".mode"), function(b){
 $("back").onclick = function(){ stopSound(); showMenu(); };
 function showMenu(){ $("game").classList.add("hidden"); $("zooSec").classList.add("hidden"); $("menu").classList.remove("hidden"); renderMenu(); }
 $("chalBtn").onclick = function(){ start("chal"); };
+$("catchBtn").onclick = showZoo;
 $("lenBtn").onclick = function(){ if (!st) return; st.long = !st.long; save(); buildLetters(); renderMenu(); };
 var RULES = "Každý den tu čeká jedno zvířátko. Tvůj úkol je vybarvit ho, aby ožilo. Hraj kteroukoli hru. Je to jedno, všechny malují stejné zvířátko. Za správnou odpověď dostaneš hvězdičku a ta vybarví kousek. Chyba jeden kousek smaže. Hotové zvířátko odběhne do tvé zoo. A pak na tebe čeká ještě jedno tajemství.";
 var toastT = 0;
@@ -969,7 +1018,7 @@ $("rulesBtn").onclick = openRules; $("rulesOk").onclick = closeRules;
 $("rulesSay").onclick = function(){ speakKey("pravidla2", RULES); };
 $("rulesOv").onclick = function(e){ if (e.target === this) closeRules(); };
 $("zooBtn").onclick = function(){ if (!st) { openWho(); return; } showZoo(); };
-$("zooBack").onclick = showMenu;
+$("zooBack").onclick = function(){ if (zooAr >= 0){ zooAr = -1; zooPen = null; drawZoo(); window.scrollTo(0,0); } else showMenu(); };
 
 // ---------- hra ----------
 var G = null;
