@@ -529,7 +529,7 @@ function paint(){
     ["✨","✨","✨"].forEach(function(ch, k){ fly("spark", ch, c[0]-10, c[1]-10, (k-1)*34, -30-k*8, 800); });
   }, 600);
   snd("good"); updCnt();
-  if (st.pic.n >= GP.order.length){ st.pic.done = true; st.zoo.push({id:GP.pic.id, day:st.pic.day}); freshId = GP.pic.id; save(); renderTotal(); syncZoo(); return true; }
+  if (st.pic.n >= GP.order.length){ st.pic.done = true; if (!st.zoo.some(function(z){ return z.id === GP.pic.id && z.day === st.pic.day; })) st.zoo.push({id:GP.pic.id, day:st.pic.day}); freshId = GP.pic.id; save(); renderTotal(); syncZoo(); return true; }
   save(); return false;
 }
 // chyba: poslední vybarvená část zabliká, přejede ji guma, zbělá a vyletí −1
@@ -610,14 +610,26 @@ function listenCls(){
   var c = st ? myCls() : "";
   if (unsubZ){ unsubZ(); unsubZ = null; }
   CLS = null; clsOf = c; zooPen = null;
-  if (FAKE){ CLS = c ? FAKE : null; return; }
+  if (FAKE){ CLS = c ? FAKE : null; mergeMine(); return; }
   if (!c) return;
   initFb().then(function(){
     if (!fb || clsOf !== c || unsubZ) return;
     unsubZ = fb.fs.onSnapshot(fb.fs.query(fb.fs.collection(fb.db,"classes",c,"zoo"), fb.fs.limit(80)),
-      function(snap){ CLS = snap.docs.map(cleanZ); if (zooOn()) drawZoo(); }, function(){ CLS = null; });
+      function(snap){ CLS = snap.docs.map(cleanZ); if (mergeMine()) syncZoo(); if (zooOn()) drawZoo(); }, function(){ CLS = null; });
     syncZoo();
   });
+}
+// moje zvířátka dohraná na jiném zařízení (stejné jméno ve stejné třídě) přidám do zoo i tady
+function mergeMine(){
+  if (!st || !st.zoo || !CLS) return false;
+  var me = nmKey(DB.active), seen = {}, add = 0;
+  function dn(d){ var a = String(d).split("-"); return (+a[0])*372 + (+a[1])*31 + (+a[2]); }
+  st.zoo.forEach(function(z){ seen[z.id + "|" + z.day] = 1; });
+  CLS.forEach(function(r){ if (nmKey(r.name) !== me) return;
+    r.zoo.forEach(function(z){ var k = z.id + "|" + z.day; if (!seen[k]){ seen[k] = 1; st.zoo.push({id:z.id, day:z.day}); add++; } }); });
+  if (!add) return false;
+  st.zoo.sort(function(a, b){ return dn(a.day) - dn(b.day); });
+  save(); renderTotal(); return true;
 }
 function syncZoo(){
   if (FAKE || !fb || !st || !clsOf || !st.zoo || !st.zoo.length) return;
