@@ -1944,16 +1944,27 @@ ALL.push(
  R('pom',8,c(440,160,20),440,160,1)
 ]},
 /* ===== sada: zimní radovánky ===== */
-{id:'mittens',name:'Rukavice na šňůře',L:[...sc({gy:390,gc:8,sx:530,cl:[[30,80,.5]],sl:[40,200],sr:[560,220],gl:[300,430]}),
- ...tree(80,390,30),
- ln('M10,116 Q300,140 590,116',3),
- R('m1',1,p('M150,130 L250,130 L254,300 Q254,350 200,350 Q146,350 146,300 L146,250 Q112,240 116,210 Q122,186 146,200 Z'),204,290),
- R('c1',8,q(144,120,112,40,8),200,140,1),
- R('h1',8,heart(204,236,26),204,234,1),
- R('m2',5,p('M450,130 L350,130 L346,300 Q346,350 400,350 Q454,350 454,300 L454,250 Q488,240 484,210 Q478,186 454,200 Z'),396,290),
- R('c2',8,q(344,120,112,40,8),400,140,1),
- R('s2',3,star(398,236,28,12),398,238,1),
- fx('#f5922f',q(192,104,16,26,3)+q(392,104,16,26,3))
+{id:'treegifts',name:'Stromeček s dárky',L:[
+ R('wallL',7,q(0,0,300,340),40,40),R('wallR',7,q(300,0,300,340),560,40),
+ R('floor',2,q(0,340,600,112),50,430),
+ R('win',5,q(450,70,110,130,8),505,110),
+ wh(c(480,96,5)+c(530,150,6)+c(500,176,4)),
+ ln('M505,70 V200 M450,135 H560',3),
+ R('trunk',2,q(280,300,40,50,4),300,318,1),
+ R('t3',4,p('M140,310 L300,170 L460,310 Z'),210,292),
+ R('t2',4,p('M170,220 L300,100 L430,220 Z'),220,205),
+ R('t1',4,p('M210,130 L300,50 L390,130 Z'),300,112),
+ R('gar',3,p('M228,186 Q300,214 382,182 L386,194 Q300,228 224,198 Z')+p('M196,270 Q300,300 410,264 L414,276 Q300,314 192,282 Z'),326,204,1),
+ R('bb',1,c(258,150,14)+c(346,240,15)+c(236,232,14)+c(392,294,14),346,240,1),
+ R('bb2',5,c(330,148,14)+c(270,262,15),270,262,1),
+ R('star',3,star(300,52,34,14),300,54,1),
+ R('g1',1,q(90,350,120,80,6),118,410),
+ R('r1',3,q(142,350,16,80)+q(90,382,120,16),150,372,1),
+ R('g2',5,q(380,370,140,64,6),410,415),
+ R('r2',8,q(442,370,16,64)+q(380,394,140,14),450,384,1),
+ R('g3',6,q(240,384,110,52,6),268,420),
+ R('r3',3,q(288,384,14,52),295,398,1),
+ R('bow',7,p('M150,350 Q120,318 112,334 Q110,352 150,350 Z M150,350 Q180,318 188,334 Q190,352 150,350 Z'),126,340,1)
 ]},
 {id:'skates',name:'Brusle',L:[...sc({gy:330,gc:8,sx:70,cl:[[380,90,.6]],sl:[100,210],sr:[550,240],gl:[80,420]}),
  R('st',3,star(520,150,28,12),520,152,1),
@@ -2282,7 +2293,7 @@ ALL.push(
 /* Každý den jiná sada pěti obrázků. */
 const SETS=[['unicorn','kitten','princess','hearts','bunny'],['snowman','xtree','penguin','ginger','reindeer'],['fox','sled','cottage','bird','gifts'],['wreath','polar','cocoa','angel','owl'],['market','stocking','globe','doe','cookies'],['hedgehog','squirrel','shroom','bear','snail'],['cake','icecream','cupcake','lolly','donut'],['cow','pig','hen','tractor','sheep'],['rocket','ufo','planets','moonie','alien'],['whale','fishes','octopus','boat','turtle'],['dragon','castle','frog','carriage','fairy'],
 ['lion','eleph','giraf','monkey','parrot'],['car','train','plane','balloon','bus'],['bfly','ladybug','bee','tulips','appletree'],['apple','pear','strawb','cherries','melon'],['tent','robot','kite','duck','blocks'],['house','mill','lighthouse','umbrella','sandcastle'],
-['bethlehem','carp','bells','bauble','santadeer'],['mittens','skates','igloo','bullfinch','wintercap'],['drum','guitar','trumpet','xylo','radio'],['puppy','fishbowl','hamster','budgie','pony'],['heli','bike','scooter','firetruck','sub'],['trex','stego','dinoegg','volcano','ptero'],['fireworks','clock','partyhat','horseshoe','balloons']];
+['bethlehem','carp','bells','bauble','santadeer'],['treegifts','skates','igloo','bullfinch','wintercap'],['drum','guitar','trumpet','xylo','radio'],['puppy','fishbowl','hamster','budgie','pony'],['heli','bike','scooter','firetruck','sub'],['trex','stego','dinoegg','volcano','ptero'],['fireworks','clock','partyhat','horseshoe','balloons']];
 const dayNo=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 /* Sady jdou po sobě podle data: 7. 12. 2026 = sada 0, 8. 12. = sada 1 atd. Novou sadu přidávej na konec.
    Po poslední sadě se začne znovu od první. */
